@@ -71,7 +71,7 @@ class CategoryController extends Controller
             default => $query->orderByDesc('products.id'),
         };
 
-        $with = ['variations'];
+        $with = ['variations', 'brand'];
         if (method_exists(Product::class, 'reviews')) {
             $with[] = 'reviews';
         }

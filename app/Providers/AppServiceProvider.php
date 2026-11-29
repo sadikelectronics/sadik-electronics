@@ -40,7 +40,7 @@ class AppServiceProvider extends ServiceProvider
         // Local only: log every place that loads a relation inside a loop (N+1 queries)
         Model::preventLazyLoading(!$this->app->isProduction());
         Model::handleLazyLoadingViolationUsing(function ($model, $relation) {
-            logger()->warning('Lazy loading: ' . get_class($model) . '::' . $relation);
+            logger()->warning('Lazy loading: ' . get_class($model) . '::' . $relation . ' @ ' . request()->fullUrl());
         });
 
         // Order List: "Website" pill under the code, status pill under "Assigned to".
@@ -71,7 +71,7 @@ class AppServiceProvider extends ServiceProvider
                 }
             </style>')
         );
-        
+
         // Mark the product feed as outdated whenever a product or variation changes.
         foreach ([\App\Models\Product::class, \App\Models\ProductVariation::class] as $model) {
             $model::saved(fn () => \Illuminate\Support\Facades\Cache::put('feeds.dirty', true, now()->addDay()));
