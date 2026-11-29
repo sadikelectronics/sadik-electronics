@@ -28,3 +28,7 @@ Schedule::call($rebuildFeeds)
     ->everyTenMinutes()
     ->when(fn() => Cache::pull('feeds.dirty', false))
     ->withoutOverlapping();
+
+// Database + uploads backup: clean old ones first, then back up (Dhaka time).
+Schedule::command('backup:clean')->dailyAt('01:30')->timezone('Asia/Dhaka');
+Schedule::command('backup:run')->dailyAt('02:00')->timezone('Asia/Dhaka');
