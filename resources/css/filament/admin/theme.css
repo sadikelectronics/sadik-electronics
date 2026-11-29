@@ -1,0 +1,89 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&display=swap");
+@import "../../../../vendor/filament/filament/resources/css/theme.css";
+@import "../../../../vendor/awcodes/filament-curator/resources/css/plugin.css";
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../vendor/awcodes/filament-curator/resources/views/**/*.blade.php';
+@source '../../../../app/Livewire/**/*';
+
+:root {
+    --brand-primary: #0f766e;
+    --brand-secondary: #134e4a;
+    --brand-accent: #ff5722;
+    --brand-background: #f7faf9;
+    --brand-text: #1f2937;
+    --brand-border: #d6e3e0;
+    --font-heading: "Plus Jakarta Sans", sans-serif;
+}
+
+html:not(.dark) .fi-body {
+    background-color: var(--brand-background);
+}
+
+.fi-header-heading {
+    font-family: var(--font-heading);
+}
+
+html:not(.dark) .fi-header-heading {
+    color: var(--brand-secondary);
+}
+
+/* Media picker pop-up: 6 photos per row on desktop */
+.curator-panel .curator-picker-grid {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 640px) {
+    .curator-panel .curator-picker-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 768px) {
+    .curator-panel .curator-picker-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .curator-panel .curator-picker-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+
+/* Product gallery picker: square tiles */
+.curator-media-picker ul > li > div.relative {
+    height: auto !important;
+    aspect-ratio: 1 / 1;
+}
+
+.curator-media-picker ul > li > div.relative img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Variation image: small thumbnail */
+.curator-media-picker ul > li.variation-image-picker {
+    max-width: 8rem;
+}
+
+/* Picker photo menu: let the ⋮ menu (View / Edit / Download / Remove) show outside the photo box */
+.curator-media-picker li > div.relative {
+    overflow: visible !important;
+}
+
+.curator-media-picker li > div.relative img {
+    border-radius: 0.5rem;
+}
+
+.curator-media-picker li > div.relative .absolute.top-0.right-0 > div {
+    border-top-right-radius: 0.5rem;
+}
+
+.curator-media-picker .fi-dropdown-panel {
+    z-index: 60;
+}

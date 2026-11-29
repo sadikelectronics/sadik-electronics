@@ -1,0 +1,20 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+class DeliveryType extends Model
+{
+    protected $fillable = ['name', 'status'];
+
+    public function isActive(): bool
+    {
+        return $this->status === 'active';
+    }
+    public function cities(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(City::class, 'delivery_type_city');
+    }
+}

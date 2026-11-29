@@ -1,0 +1,76 @@
+body {
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    color: var(--color-text);
+    background: var(--color-background);
+    margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--color-secondary);
+    line-height: 1.2;
+    margin: 0 0 0.75rem;
+}
+p {
+    margin: 0 0 1rem;
+}
+h1 {
+    font-size: var(--text-h1);
+}
+h2 {
+    font-size: var(--text-h2);
+}
+h3 {
+    font-size: var(--text-h3);
+}
+
+a {
+    color: var(--color-primary);
+}
+
+.container {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.btn {
+    display: inline-block;
+    font-family: var(--font-body);
+    font-weight: 500;
+    padding: 0.6rem 1.2rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    text-decoration: none;
+    cursor: pointer;
+}
+.btn-primary {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+.btn-accent {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+}
+.btn-outline {
+    background: transparent;
+    color: var(--color-primary);
+    border-color: var(--color-border);
+}
+
+.card,
+input,
+select,
+textarea {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+.card {
+    background: #fff;
+    padding: 1rem 1.25rem;
+}

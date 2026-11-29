@@ -1,0 +1,22 @@
+:root {
+    --color-primary: #0f766e;
+    --color-secondary: #134e4a;
+    --color-accent: #ff5722;
+    --color-background: #f7faf9;
+    --color-text: #1f2937;
+    --color-border: #d6e3e0;
+    --color-on-primary: #ffffff;
+    --color-on-accent: #ffffff;
+
+    --font-heading: "Plus Jakarta Sans", sans-serif;
+    --font-body: "Inter", sans-serif;
+
+    --text-h1: 2.5rem;
+    --text-h2: 2rem;
+    --text-h3: 1.5rem;
+    --text-body: 1rem;
+    --text-small: 0.875rem;
+
+    --radius: 6px;
+    --container: 1440px;
+}
