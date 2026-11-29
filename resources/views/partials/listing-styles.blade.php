@@ -303,5 +303,11 @@
         .od-toast {
             bottom: 90px;
         }
+
+    /* links inside category description must be underlined, not color-only */
+    .cp-about a {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
     }
 </style>

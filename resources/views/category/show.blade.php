@@ -104,190 +104,190 @@
                     @endif
                 </aside>
 
-                <section>
-                    <div class="cp-main-head">
-                        <div>
-                            <h2>{{ $category->name }}</h2>
-                            <p>{{ number_format($products->total()) }} items found in {{ $category->name }}</p>
-                        </div>
+                                <section id="products">
+                                    <div class="cp-main-head">
+                                        <div>
+                                            <h2>{{ $category->name }}</h2>
+                                            <p>{{ number_format($products->total()) }} items found in {{ $category->name }}</p>
+                                        </div>
 
-                        <div style="display:flex;gap:10px;align-items:center">
-                            <button type="button" class="cp-filter-btn" id="cp-open">Filters</button>
-                            <select name="sort" class="cp-sort" aria-label="Sort by"
-                                onchange="document.getElementById('cf').requestSubmit()">
-                                @foreach ($sorts as $key => $label)
-                                    <option value="{{ $key }}" @selected($sort === $key)>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
+                                        <div style="display:flex;gap:10px;align-items:center">
+                                            <button type="button" class="cp-filter-btn" id="cp-open">Filters</button>
+                                            <select name="sort" class="cp-sort" aria-label="Sort by"
+                                                onchange="document.getElementById('cf').requestSubmit()">
+                                                @foreach ($sorts as $key => $label)
+                                                    <option value="{{ $key }}" @selected($sort === $key)>{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
 
-                    @if ($products->count())
-                        <div class="cp-grid">
-                            @foreach ($products as $p)
-                                @include('partials.product-card', ['p' => $p, 'media' => $media, 'wishedIds' => $wishedIds])
-                            @endforeach
-                        </div>
+                                    @if ($products->count())
+                                        <div class="cp-grid">
+                                            @foreach ($products as $p)
+                                                @include('partials.product-card', ['p' => $p, 'media' => $media, 'wishedIds' => $wishedIds])
+                                            @endforeach
+                                        </div>
 
-                        @if ($last > 1)
-                            <nav class="od-pager" aria-label="Pagination">
-                                @if ($products->onFirstPage())
-                                    <span class="dis">PREV</span>
-                                @else
-                                    <a href="{{ $products->previousPageUrl() }}">PREV</a>
-                                @endif
+                                        @if ($last > 1)
+                                            <nav class="od-pager" aria-label="Pagination">
+                                                @if ($products->onFirstPage())
+                                                    <span class="dis">PREV</span>
+                                                @else
+                                                    <a href="{{ $products->previousPageUrl() }}">PREV</a>
+                                                @endif
 
-                                @php $prev = 0; @endphp
-                                @foreach ($pages as $n)
-                                    @if ($n - $prev > 1)
-                                        <span class="dots">…</span>
-                                    @endif
+                                                @php $prev = 0; @endphp
+                                                @foreach ($pages as $n)
+                                                    @if ($n - $prev > 1)
+                                                        <span class="dots">…</span>
+                                                    @endif
 
-                                    @if ($n === $cur)
-                                        <span class="cur">{{ $n }}</span>
+                                                    @if ($n === $cur)
+                                                        <span class="cur">{{ $n }}</span>
+                                                    @else
+                                                        <a href="{{ $products->url($n) }}">{{ $n }}</a>
+                                                    @endif
+                                                    @php $prev = $n; @endphp
+                                                @endforeach
+
+                                                @if ($products->hasMorePages())
+                                                    <a href="{{ $products->nextPageUrl() }}">NEXT</a>
+                                                @else
+                                                    <span class="dis">NEXT</span>
+                                                @endif
+                                            </nav>
+                                        @endif
                                     @else
-                                        <a href="{{ $products->url($n) }}">{{ $n }}</a>
+                                        <div class="cp-empty">No products match these filters.
+                                            @if ($filtered)
+                                                <div style="margin-top:10px"><a href="{{ route('category.show', $category->slug) }}"
+                                                        style="color:var(--primary)">Clear filters</a></div>
+                                            @endif
+                                        </div>
                                     @endif
-                                    @php $prev = $n; @endphp
-                                @endforeach
+                                </section>
+                                </div>
+                                </form>
 
-                                @if ($products->hasMorePages())
-                                    <a href="{{ $products->nextPageUrl() }}">NEXT</a>
-                                @else
-                                    <span class="dis">NEXT</span>
+                                @if (filled(trim(strip_tags((string) $category->description))))
+                                    <div class="cp-about">{!! $category->description !!}</div>
                                 @endif
-                            </nav>
-                        @endif
-                    @else
-                        <div class="cp-empty">No products match these filters.
-                            @if ($filtered)
-                                <div style="margin-top:10px"><a href="{{ route('category.show', $category->slug) }}"
-                                        style="color:var(--primary)">Clear filters</a></div>
-                            @endif
-                        </div>
-                    @endif
-                </section>
-            </div>
-        </form>
+                                </div>
 
-        @if (filled(trim(strip_tags((string) $category->description))))
-            <div class="cp-about">{!! $category->description !!}</div>
-        @endif
-    </div>
+                                @include('partials.listing-scripts')
 
-    @include('partials.listing-scripts')
+                                @php
+                                    $trkItems = $products->getCollection()->map(function ($p) use ($category) {
+                                        $regular = (float) $p->regular_price;
+                                        $sale = $p->sale_price !== null ? (float) $p->sale_price : null;
 
-    @php
-        $trkItems = $products->getCollection()->map(function ($p) use ($category) {
-            $regular = (float) $p->regular_price;
-            $sale = $p->sale_price !== null ? (float) $p->sale_price : null;
+                                        if ($regular <= 0 && $p->relationLoaded('variations') && $p->variations->count()) {
+                                            $regular = (float) $p->variations->min('regular_price');
+                                            $minSale = $p->variations->filter(fn($v) => $v->sale_price !== null && $v->sale_price > 0)->min('sale_price');
+                                            $sale = $minSale !== null ? (float) $minSale : null;
+                                        }
 
-            if ($regular <= 0 && $p->relationLoaded('variations') && $p->variations->count()) {
-                $regular = (float) $p->variations->min('regular_price');
-                $minSale = $p->variations->filter(fn($v) => $v->sale_price !== null && $v->sale_price > 0)->min('sale_price');
-                $sale = $minSale !== null ? (float) $minSale : null;
-            }
+                                        $price = ($sale !== null && $sale > 0 && $sale < $regular) ? $sale : $regular;
 
-            $price = ($sale !== null && $sale > 0 && $sale < $regular) ? $sale : $regular;
+                                        $b = $p->brand;
 
-            $b = $p->brand;
+                                        return [
+                                            'id' => $p->id,
+                                            'name' => $p->name,
+                                            'price' => $price,
+                                            'qty' => 1,
+                                            'category' => $category->name,
+                                            'brand' => collect([$b?->name, filled($b?->sold_by) ? 'Sold by: ' . $b->sold_by : null])->filter()->implode(' | '),
+                                        ];
+                                    })->values();
+                                @endphp
+                                <script>
+                                    if (window.trk) {
+                                        trk.categoryView({{ $category->id }}, @json($category->name), @json($trkItems));
+                                    }
+                                </script>
 
-            return [
-                'id' => $p->id,
-                'name' => $p->name,
-                'price' => $price,
-                'qty' => 1,
-                'category' => $category->name,
-                'brand' => collect([$b?->name, filled($b?->sold_by) ? 'Sold by: ' . $b->sold_by : null])->filter()->implode(' | '),
-            ];
-        })->values();
-    @endphp
-    <script>
-        if (window.trk) {
-            trk.categoryView({{ $category->id }}, @json($category->name), @json($trkItems));
-        }
-    </script>
+                                <script>
+                                    (function () {
+                                        var form = document.getElementById('cf');
 
-    <script>
-        (function () {
-            var form = document.getElementById('cf');
+                                        // Brand checkboxes apply immediately
+                                        form.querySelectorAll('input[name="brand[]"]').forEach(function (c) {
+                                            c.addEventListener('change', function () { form.requestSubmit(); });
+                                        });
 
-            // Brand checkboxes apply immediately
-            form.querySelectorAll('input[name="brand[]"]').forEach(function (c) {
-                c.addEventListener('change', function () { form.requestSubmit(); });
-            });
+                                        // Don't send price values that are just the full range
+                                        form.addEventListener('submit', function () {
+                                            var pf = document.getElementById('pf');
 
-            // Don't send price values that are just the full range
-            form.addEventListener('submit', function () {
-                var pf = document.getElementById('pf');
+                                            if (!pf) { return; }
 
-                if (!pf) { return; }
+                                            var mn = document.getElementById('pf-min'), mx = document.getElementById('pf-max');
 
-                var mn = document.getElementById('pf-min'), mx = document.getElementById('pf-max');
+                                            if (parseInt(mn.value, 10) <= parseInt(pf.dataset.min, 10)) { mn.disabled = true; }
+                                            if (parseInt(mx.value, 10) >= parseInt(pf.dataset.max, 10)) { mx.disabled = true; }
+                                        });
 
-                if (parseInt(mn.value, 10) <= parseInt(pf.dataset.min, 10)) { mn.disabled = true; }
-                if (parseInt(mx.value, 10) >= parseInt(pf.dataset.max, 10)) { mx.disabled = true; }
-            });
+                                        // Price slider
+                                        var pf = document.getElementById('pf');
 
-            // Price slider
-            var pf = document.getElementById('pf');
+                                        if (pf) {
+                                            var MIN = parseInt(pf.dataset.min, 10), MAX = parseInt(pf.dataset.max, 10);
+                                            var nMin = document.getElementById('pf-min'), nMax = document.getElementById('pf-max');
+                                            var rMin = document.getElementById('pf-r-min'), rMax = document.getElementById('pf-r-max');
+                                            var fill = document.getElementById('pf-fill'), label = document.getElementById('pf-label');
+                                            var fmt = function (n) { return '৳' + Number(n).toLocaleString('en-US'); };
 
-            if (pf) {
-                var MIN = parseInt(pf.dataset.min, 10), MAX = parseInt(pf.dataset.max, 10);
-                var nMin = document.getElementById('pf-min'), nMax = document.getElementById('pf-max');
-                var rMin = document.getElementById('pf-r-min'), rMax = document.getElementById('pf-r-max');
-                var fill = document.getElementById('pf-fill'), label = document.getElementById('pf-label');
-                var fmt = function (n) { return '৳' + Number(n).toLocaleString('en-US'); };
+                                            function paint() {
+                                                var a = parseInt(rMin.value, 10), b = parseInt(rMax.value, 10);
 
-                function paint() {
-                    var a = parseInt(rMin.value, 10), b = parseInt(rMax.value, 10);
+                                                fill.style.left = ((a - MIN) / (MAX - MIN) * 100) + '%';
+                                                fill.style.right = (100 - (b - MIN) / (MAX - MIN) * 100) + '%';
+                                                label.textContent = 'Price: ' + fmt(a) + ' - ' + fmt(b);
+                                            }
 
-                    fill.style.left = ((a - MIN) / (MAX - MIN) * 100) + '%';
-                    fill.style.right = (100 - (b - MIN) / (MAX - MIN) * 100) + '%';
-                    label.textContent = 'Price: ' + fmt(a) + ' - ' + fmt(b);
-                }
+                                            function fromRange(which) {
+                                                var a = parseInt(rMin.value, 10), b = parseInt(rMax.value, 10);
 
-                function fromRange(which) {
-                    var a = parseInt(rMin.value, 10), b = parseInt(rMax.value, 10);
+                                                if (a > b) {
+                                                    if (which === 'min') { rMin.value = b; a = b; } else { rMax.value = a; b = a; }
+                                                }
 
-                    if (a > b) {
-                        if (which === 'min') { rMin.value = b; a = b; } else { rMax.value = a; b = a; }
-                    }
+                                                nMin.value = a;
+                                                nMax.value = b;
+                                                paint();
+                                            }
 
-                    nMin.value = a;
-                    nMax.value = b;
-                    paint();
-                }
+                                            function fromNumber() {
+                                                var a = Math.max(MIN, Math.min(MAX, parseInt(nMin.value, 10) || MIN));
+                                                var b = Math.max(MIN, Math.min(MAX, parseInt(nMax.value, 10) || MAX));
 
-                function fromNumber() {
-                    var a = Math.max(MIN, Math.min(MAX, parseInt(nMin.value, 10) || MIN));
-                    var b = Math.max(MIN, Math.min(MAX, parseInt(nMax.value, 10) || MAX));
+                                                if (a > b) { var t = a; a = b; b = t; }
 
-                    if (a > b) { var t = a; a = b; b = t; }
+                                                nMin.value = a; nMax.value = b; rMin.value = a; rMax.value = b;
+                                                paint();
+                                                paint();
+                                                form.requestSubmit();
+                                            }
 
-                    nMin.value = a; nMax.value = b; rMin.value = a; rMax.value = b;
-                    paint();
-                    paint();
-                    form.requestSubmit();
-                }
+                                            rMin.addEventListener('input', function () { fromRange('min'); });
+                                            rMax.addEventListener('input', function () { fromRange('max'); });
+                                            rMin.addEventListener('change', function () { form.requestSubmit(); });
+                                            rMax.addEventListener('change', function () { form.requestSubmit(); });
+                                            nMin.addEventListener('change', fromNumber);
+                                            nMax.addEventListener('change', fromNumber);
 
-                rMin.addEventListener('input', function () { fromRange('min'); });
-                rMax.addEventListener('input', function () { fromRange('max'); });
-                rMin.addEventListener('change', function () { form.requestSubmit(); });
-                rMax.addEventListener('change', function () { form.requestSubmit(); });
-                nMin.addEventListener('change', fromNumber);
-                nMax.addEventListener('change', fromNumber);
+                                            paint();
+                                        }
 
-                paint();
-            }
+                                        // Mobile filter drawer
+                                        var side = document.getElementById('cp-side'), veil = document.getElementById('cp-veil'), open = document.getElementById('cp-open');
 
-            // Mobile filter drawer
-            var side = document.getElementById('cp-side'), veil = document.getElementById('cp-veil'), open = document.getElementById('cp-open');
+                                        function toggle(on) { side.classList.toggle('open', on); veil.classList.toggle('open', on); }
 
-            function toggle(on) { side.classList.toggle('open', on); veil.classList.toggle('open', on); }
-
-            if (open) { open.addEventListener('click', function () { toggle(true); }); }
-            veil.addEventListener('click', function () { toggle(false); });
-        })();
-    </script>
+                                        if (open) { open.addEventListener('click', function () { toggle(true); }); }
+                                        veil.addEventListener('click', function () { toggle(false); });
+                                    })();
+                                </script>
 @endsection
