@@ -37,7 +37,7 @@ Route::domain(config('sadik.frontend_domain'))->group(function () {
     Route::middleware('auth:customer')->group(function () {
         Route::get('/account', [CustomerAuthController::class, 'account'])->name('account');
         Route::put('/account/profile', [CustomerAuthController::class, 'updateProfile'])->name('account.profile');
-        Route::put('/account/security', [CustomerAuthController::class, 'updateSecurity'])->name('account.security');
+        Route::put('/account/security', [CustomerAuthController::class, 'updateSecurity'])->middleware('throttle:6,1')->name('account.security');
 
         Route::post('/account/avatar', [CustomerAuthController::class, 'updateAvatar'])->name('account.avatar');
         Route::delete('/account/avatar', [CustomerAuthController::class, 'removeAvatar'])->name('account.avatar.remove');
@@ -54,7 +54,7 @@ Route::domain(config('sadik.frontend_domain'))->group(function () {
 
         Route::get('/account/wishlist', [WishlistController::class, 'index'])->name('account.wishlist');
 
-        Route::post('/account/reviews', [CustomerReviewController::class, 'store'])->name('account.reviews.store');
+        Route::post('/account/reviews', [CustomerReviewController::class, 'store'])->middleware('throttle:6,1')->name('account.reviews.store');
         Route::get('/account/reviews', [CustomerReviewController::class, 'index'])->name('account.reviews');
 
         Route::get('/account/referral', [ReferralController::class, 'index'])->name('account.referral');
@@ -71,7 +71,7 @@ Route::domain(config('sadik.frontend_domain'))->group(function () {
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
     Route::post('/cart/points', [CartController::class, 'points'])->name('cart.points');
-    Route::post('/cart/coupon', [CouponController::class, 'apply'])->name('cart.coupon.apply');
+    Route::post('/cart/coupon', [CouponController::class, 'apply'])->middleware('throttle:10,1')->name('cart.coupon.apply');
     Route::delete('/cart/coupon', [CouponController::class, 'remove'])->name('cart.coupon.remove');
     Route::patch('/cart/{key}', [CartController::class, 'update'])->where('key', '[0-9]+-[0-9]+')->name('cart.update');
     Route::patch('/cart/{key}/installation', [CartController::class, 'installation'])->where('key', '[0-9]+-[0-9]+')->name('cart.installation');
@@ -87,7 +87,7 @@ Route::domain(config('sadik.frontend_domain'))->group(function () {
     Route::post('/checkout/addresses/{id}/select', [CheckoutController::class, 'select'])->whereNumber('id')->name('checkout.address.select');
     Route::get('/checkout/cities/{division}', [CheckoutController::class, 'cities'])->whereNumber('division')->name('checkout.cities');
     Route::get('/checkout/areas/{city}', [CheckoutController::class, 'areas'])->whereNumber('city')->name('checkout.areas');
-    Route::post('/checkout/place', [CheckoutController::class, 'place'])->name('checkout.place');
+    Route::post('/checkout/place', [CheckoutController::class, 'place'])->middleware('throttle:10,1')->name('checkout.place');
     Route::get('/checkout/success/{code}', [CheckoutController::class, 'success'])->where('code', '[A-Za-z0-9]+')->name('checkout.success');
 
     Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
@@ -99,7 +99,7 @@ Route::domain(config('sadik.frontend_domain'))->group(function () {
     Route::get('/category/{slug}', [CategoryController::class, 'show'])->where('slug', '[A-Za-z0-9\-_]+')->name('category.show');
 
     Route::get('/search', [SearchController::class, 'index'])->name('search');
-    Route::get('/search/suggest', [SearchController::class, 'suggest'])->name('search.suggest');
+    Route::get('/search/suggest', [SearchController::class, 'suggest'])->middleware('throttle:120,1')->name('search.suggest');
 
     Route::get('/', [HomeController::class, 'index'])->name('home');
 
