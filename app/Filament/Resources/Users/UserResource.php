@@ -8,12 +8,14 @@ use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\User;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -95,6 +97,10 @@ class UserResource extends Resource
                 TextColumn::make('email')->searchable(),
                 TextColumn::make('role.name')->label('Role')->badge(),
                 IconColumn::make('is_active')->label('Active')->boolean(),
+                IconColumn::make('two_factor')
+                    ->label('2FA')
+                    ->boolean()
+                    ->state(fn(User $record): bool => filled($record->app_authentication_secret)),
                 TextColumn::make('created_at')->label('Added')->date()->sortable(),
             ])
             ->filters([
@@ -102,6 +108,27 @@ class UserResource extends Resource
             ])
             ->recordActions([
                 EditAction::make(),
+                Action::make('resetTwoFactor')
+                    ->label('Reset 2FA')
+                    ->icon(Heroicon::OutlinedShieldExclamation)
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->modalHeading('Reset two-factor login?')
+                    ->modalDescription('This person will have to set up the authenticator app again the next time they sign in. Use this when they lose their phone.')
+                    ->visible(fn(User $record): bool => filled($record->app_authentication_secret)
+                        && $record->id !== Filament::auth()->id())
+                    ->action(function (User $record): void {
+                        // forceFill skips the guard in User::saveAppAuthenticationSecret(), which only blocks staff.
+                        $record->forceFill([
+                            'app_authentication_secret' => null,
+                            'app_authentication_recovery_codes' => null,
+                        ])->save();
+
+                        Notification::make()
+                            ->title('Two-factor reset for ' . $record->name)
+                            ->success()
+                            ->send();
+                    }),
                 DeleteAction::make()
                     ->hidden(fn (User $record): bool => $record->id === Filament::auth()->id()),
             ])

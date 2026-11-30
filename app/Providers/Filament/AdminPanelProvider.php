@@ -20,6 +20,7 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Support\HtmlString;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use App\Filament\Resources\Categories\CategoryResource;
 use App\Filament\Resources\Brands\BrandResource;
 use App\Filament\Resources\Products\ProductResource;
@@ -41,6 +42,10 @@ class AdminPanelProvider extends PanelProvider
             ->path('')
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->login()
+            ->profile()
+            ->multiFactorAuthentication([
+                AppAuthentication::make()->recoverable(),
+            ], isRequired: true)
             ->brandName('Sadik Electronics')
             ->navigationGroups([
                 NavigationGroup::make('Order Manage')
