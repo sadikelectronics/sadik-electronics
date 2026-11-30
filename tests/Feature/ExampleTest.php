@@ -2,18 +2,20 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     */
-    public function test_the_application_returns_a_successful_response(): void
-    {
-        $response = $this->get('/');
+    use RefreshDatabase;
 
-        $response->assertStatus(200);
+    public function test_storefront_home_page_loads(): void
+    {
+        $this->get('http://localhost/')->assertOk();
+    }
+
+    public function test_tests_use_the_test_database(): void
+    {
+        $this->assertSame('sadik_electronics_test', \DB::connection()->getDatabaseName());
     }
 }
