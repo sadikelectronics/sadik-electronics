@@ -33,6 +33,12 @@ class AppServiceProvider extends ServiceProvider
 
         Order::observe(OrderObserver::class);
 
+        // Small WebP copies for every uploaded image (see App\Support\ImageVariants)
+        \Awcodes\Curator\Models\Media::saved(function ($media) {
+            \App\Support\ImageVariants::generate($media, $media->wasChanged(['path', 'width', 'height', 'size']));
+        });
+        \Awcodes\Curator\Models\Media::deleted(fn($media) => \App\Support\ImageVariants::forget($media));
+
         View::composer(['layouts.store', 'partials.*'], function ($view) {
             $view->with('site', SiteSetting::current());
         });
