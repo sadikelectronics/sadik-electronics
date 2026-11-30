@@ -60,14 +60,14 @@ class CustomerReviewController extends Controller
             'rating' => ['required', 'integer', 'between:1,5'],
             'comment' => ['required', 'string', 'min:5', 'max:2000'],
             'images' => ['nullable', 'array', 'max:5'],
-            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
         ], [
             'rating.required' => 'Please choose a star rating.',
             'comment.required' => 'Please write your review.',
             'comment.min' => 'Your review is too short.',
             'images.max' => 'You can add up to 5 images.',
             'images.*.image' => 'Only JPG, PNG or WEBP images are allowed.',
-            'images.*.max' => 'Each image must be under 4 MB.',
+            'images.*.max' => 'Each image must be under 1 MB.',
         ]);
 
         $itemId = (int) $data['order_item_id'];

@@ -648,7 +648,7 @@
 
             <div class="rv-previews" id="rv-previews"></div>
             <input type="file" id="rv-images" name="images[]" accept="image/jpeg,image/png,image/webp" multiple hidden>
-            <div class="rv-hint">Up to 5 photos, JPG / PNG / WEBP, 4 MB each.</div>
+            <div class="rv-hint">Up to 5 photos, JPG / PNG / WEBP, 1 MB each.</div>
 
             <div class="rv-actions">
                 <button type="button" class="btn ghost rv-add" id="rv-add">
@@ -661,80 +661,80 @@
                 </button>
                 <button type="submit" class="btn">Submit Review</button>
             </div>
-        </form>
-    </dialog>
+            </form>
+            </dialog>
 
-    <script>
-        const rvModal = document.getElementById('review-modal');
-        const rvItem = document.getElementById('rv-item');
-        const rvRating = document.getElementById('rv-rating');
-        const rvText = document.getElementById('rv-rate-text');
-        const rvStars = document.querySelectorAll('#rv-stars button');
-        const rvInput = document.getElementById('rv-images');
-        const rvPreviews = document.getElementById('rv-previews');
-        const rvLabels = ['', 'Very Bad', 'Bad', 'Okay', 'Good', 'Very Good'];
-        let rvFiles = [];
+            <script>
+                const rvModal = document.getElementById('review-modal');
+                const rvItem = document.getElementById('rv-item');
+                const rvRating = document.getElementById('rv-rating');
+                const rvText = document.getElementById('rv-rate-text');
+                const rvStars = document.querySelectorAll('#rv-stars button');
+                const rvInput = document.getElementById('rv-images');
+                const rvPreviews = document.getElementById('rv-previews');
+                const rvLabels = ['', 'Very Bad', 'Bad', 'Okay', 'Good', 'Very Good'];
+                let rvFiles = [];
 
-        function setRating(v) {
-            v = parseInt(v) || 5;
-            rvRating.value = v;
-            rvText.textContent = rvLabels[v];
-            rvStars.forEach(b => b.classList.toggle('on', parseInt(b.dataset.v) <= v));
-        }
+                    function setRating(v) {
+                        v = parseInt(v) || 5;
+                        rvRating.value = v;
+                        rvText.textContent = rvLabels[v];
+                        rvStars.forEach(b => b.classList.toggle('on', parseInt(b.dataset.v) <= v));
+                    }
 
-        rvStars.forEach(b => b.addEventListener('click', () => setRating(b.dataset.v)));
+                    rvStars.forEach(b => b.addEventListener('click', () => setRating(b.dataset.v)));
 
-        function renderPreviews() {
-            const dt = new DataTransfer();
-            rvFiles.forEach(f => dt.items.add(f));
-            rvInput.files = dt.files;
+                    function renderPreviews() {
+                        const dt = new DataTransfer();
+                        rvFiles.forEach(f => dt.items.add(f));
+                        rvInput.files = dt.files;
 
-            rvPreviews.innerHTML = '';
-            rvFiles.forEach((f, i) => {
-                const wrap = document.createElement('div');
-                wrap.className = 'p';
-                const img = document.createElement('img');
-                img.src = URL.createObjectURL(f);
-                const rm = document.createElement('button');
-                rm.type = 'button';
-                rm.textContent = '×';
-                rm.addEventListener('click', () => { rvFiles.splice(i, 1); renderPreviews(); });
-                wrap.append(img, rm);
-                rvPreviews.appendChild(wrap);
-            });
-        }
+                    rvPreviews.innerHTML = '';
+                    rvFiles.forEach((f, i) => {
+                        const wrap = document.createElement('div');
+                        wrap.className = 'p';
+                        const img = document.createElement('img');
+                        img.src = URL.createObjectURL(f);
+                        const rm = document.createElement('button');
+                        rm.type = 'button';
+                        rm.textContent = '×';
+                        rm.addEventListener('click', () => { rvFiles.splice(i, 1); renderPreviews(); });
+                        wrap.append(img, rm);
+                        rvPreviews.appendChild(wrap);
+                    });
+                }
 
-        document.getElementById('rv-add').addEventListener('click', () => rvInput.click());
+                    document.getElementById('rv-add').addEventListener('click', () => rvInput.click());
 
-        rvInput.addEventListener('change', () => {
-            Array.from(rvInput.files).forEach(f => {
-                if (rvFiles.length >= 5) return;
-                if (f.size > 4 * 1024 * 1024) { alert(f.name + ' is larger than 4 MB.'); return; }
-                rvFiles.push(f);
-            });
-            renderPreviews();
-        });
+                    rvInput.addEventListener('change', () => {
+                        Array.from(rvInput.files).forEach(f => {
+                            if (rvFiles.length >= 5) return;
+                        if (f.size > 1 * 1024 * 1024) { alert(f.name + ' is larger than 1 MB.'); return; }
+                        rvFiles.push(f);
+                    });
+                    renderPreviews();
+                });
 
-        function openReview(d) {
-            d = d || {};
-            rvItem.value = d.item || '';
-            document.getElementById('rv-product').textContent = d.name || 'Write a review';
-            setRating(d.rating || 5);
-            document.getElementById('rv-comment').value = d.comment || '';
-            rvFiles = [];
-            renderPreviews();
-            rvModal.showModal();
-        }
-    </script>
+                    function openReview(d) {
+                        d = d || {};
+                        rvItem.value = d.item || '';
+                        document.getElementById('rv-product').textContent = d.name || 'Write a review';
+                        setRating(d.rating || 5);
+                        document.getElementById('rv-comment').value = d.comment || '';
+                        rvFiles = [];
+                        renderPreviews();
+                        rvModal.showModal();
+                    }
+                </script>
 
-    @if ($errors->review->any())
-        <script>
-            openReview({
-                item: @json(old('order_item_id')),
-                name: @json(old('product_name')),
-                rating: @json(old('rating', 5)),
-                comment: @json(old('comment')),
-            });
-        </script>
-    @endif
+            @if ($errors->review->any())
+                <script>
+                    openReview({
+                        item: @json(old('order_item_id')),
+                        name: @json(old('product_name')),
+                        rating: @json(old('rating', 5)),
+                        comment: @json(old('comment')),
+                    });
+                </script>
+            @endif
 @endsection

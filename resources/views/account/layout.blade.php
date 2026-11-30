@@ -389,107 +389,107 @@
 @endpush
 
 @section('content')
-    @php
-        $customer = auth('customer')->user();
-        $items = [
-            ['Account Details', 'account', '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'],
-            ['Order', 'account.orders', '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>'],
-            ['Reward points', 'account.rewards', '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>'],
-            ['My Wishlist', 'account.wishlist', '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'],
-            ['Addresses', 'account.addresses', '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>'],
-            ['My Reviews', 'account.reviews', '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'],
-            ['Referral', 'account.referral', '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'],
-            ['Privacy Policy', 'page.privacy', '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/>'],
-            ['Terms & Conditions', 'page.terms', '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/>'],
-        ];
-        $chev = '<svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';
-    @endphp
+        @php
+    $customer = auth('customer')->user();
+    $items = [
+        ['Account Details', 'account', '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'],
+        ['Order', 'account.orders', '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>'],
+        ['Reward points', 'account.rewards', '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>'],
+        ['My Wishlist', 'account.wishlist', '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'],
+        ['Addresses', 'account.addresses', '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>'],
+        ['My Reviews', 'account.reviews', '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'],
+        ['Referral', 'account.referral', '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'],
+        ['Privacy Policy', 'page.privacy', '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/>'],
+        ['Terms & Conditions', 'page.terms', '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/>'],
+    ];
+    $chev = '<svg class="chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';
+        @endphp
 
-    <div class="account-grid">
-        <aside class="side">
-            <div class="profile-head">
-                <form method="POST" action="{{ route('account.avatar') }}" enctype="multipart/form-data"
-                    class="avatar-wrap">
-                    @csrf
-                    <label class="avatar" for="avatar-input" title="Change photo">
-                        @if ($customer->avatar)
-                            <img src="{{ asset('storage/' . $customer->avatar) }}" alt="{{ $customer->name }}">
-                        @else
-                            {{ mb_strtoupper(mb_substr($customer->name, 0, 1)) }}
-                        @endif
-                        <span class="avatar-cam">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path
-                                    d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                                <circle cx="12" cy="13" r="4" />
-                            </svg>
-                        </span>
-                    </label>
-                    <input type="file" id="avatar-input" name="avatar" accept="image/png,image/jpeg,image/webp" hidden
-                        onchange="if (this.files[0] && this.files[0].size > 4 * 1024 * 1024) { alert('Photo must be under 4 MB.'); this.value = ''; return; } this.form.submit();">
-                </form>
-                <div>
-                    <h2>{{ $customer->name }}</h2>
-                    <small>Points: {{ $customer->points }}</small>
-                    @if ($customer->avatar)
-                        <form method="POST" action="{{ route('account.avatar.remove') }}">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="avatar-rm">Remove photo</button>
-                        </form>
-                    @endif
-                </div>
-            </div>
-
-            <ul class="menu">
-                @foreach ($items as [$label, $route, $icon])
-                    <li>
-                        @if ($route)
-                            @php
-                                $isActive = $route === 'account'
-                                    ? request()->routeIs('account')
-                                    : request()->routeIs($route, $route . '.*');
-                            @endphp
-                            <a href="{{ route($route) }}" class="{{ $isActive ? 'active' : '' }}">
-                                <svg viewBox="0 0 24 24">{!! $icon !!}</svg>
-                                <span class="label">{{ $label }}</span>
-                                {!! $chev !!}
-                            </a>
-                        @else
-                            <a href="#" class="soon" onclick="return false" title="Coming soon">
-                                <svg viewBox="0 0 24 24">{!! $icon !!}</svg>
-                                <span class="label">{{ $label }}</span>
-                                <span class="soon-tag">Soon</span>
-                            </a>
-                        @endif
-                    </li>
-                @endforeach
-                <li>
-                    <form method="POST" action="{{ route('logout') }}">
+        <div class="account-grid">
+            <aside class="side">
+                <div class="profile-head">
+                    <form method="POST" action="{{ route('account.avatar') }}" enctype="multipart/form-data"
+                        class="avatar-wrap">
                         @csrf
-                        <button type="submit" class="menu-link">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                                <polyline points="16 17 21 12 16 7" />
-                                <line x1="21" x2="9" y1="12" y2="12" />
-                            </svg>
-                            <span class="label">Log Out</span>
-                            {!! $chev !!}
-                        </button>
+                        <label class="avatar" for="avatar-input" title="Change photo">
+                            @if ($customer->avatar)
+                                <img src="{{ asset('storage/' . $customer->avatar) }}" alt="{{ $customer->name }}">
+                            @else
+                                {{ mb_strtoupper(mb_substr($customer->name, 0, 1)) }}
+                            @endif
+                            <span class="avatar-cam">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                                    <circle cx="12" cy="13" r="4" />
+                                </svg>
+                            </span>
+                        </label>
+                        <input type="file" id="avatar-input" name="avatar" accept="image/png,image/jpeg,image/webp" hidden
+                            onchange="if (this.files[0] && this.files[0].size > 1 * 1024 * 1024) { alert('Photo must be under 1 MB.'); this.value = ''; return; }this.form.submit();">
                     </form>
-                </li>
-            </ul>
-        </aside>
+                    <div>
+                        <h2>{{ $customer->name }}</h2>
+                        <small>Points: {{ $customer->points }}</small>
+                        @if ($customer->avatar)
+                            <form method="POST" action="{{ route('account.avatar.remove') }}">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="avatar-rm">Remove photo</button>
+                            </form>
+                        @endif
+                    </div>
+                </div>
 
-        <section class="panel">
-            @if (session('status'))
-                <div class="flash">{{ session('status') }}</div>
-            @endif
-            @if ($errors->avatar->any())
-                <div class="flash" style="background:#FEE2E2;color:#b91c1c">{{ $errors->avatar->first() }}</div>
-            @endif
-            @yield('account')
-        </section>
-    </div>
+                <ul class="menu">
+                    @foreach ($items as [$label, $route, $icon])
+                        <li>
+                            @if ($route)
+                                @php
+                                    $isActive = $route === 'account'
+                                        ? request()->routeIs('account')
+                                        : request()->routeIs($route, $route . '.*');
+                                @endphp
+                                <a href="{{ route($route) }}" class="{{ $isActive ? 'active' : '' }}">
+                                    <svg viewBox="0 0 24 24">{!! $icon !!}</svg>
+                                    <span class="label">{{ $label }}</span>
+                                    {!! $chev !!}
+                                </a>
+                            @else
+                                <a href="#" class="soon" onclick="return false" title="Coming soon">
+                                    <svg viewBox="0 0 24 24">{!! $icon !!}</svg>
+                                    <span class="label">{{ $label }}</span>
+                                    <span class="soon-tag">Soon</span>
+                                </a>
+                            @endif
+                        </li>
+                    @endforeach
+                    <li>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="menu-link">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                    <polyline points="16 17 21 12 16 7" />
+                                    <line x1="21" x2="9" y1="12" y2="12" />
+                                </svg>
+                                <span class="label">Log Out</span>
+                                {!! $chev !!}
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </aside>
+
+            <section class="panel">
+                @if (session('status'))
+                    <div class="flash">{{ session('status') }}</div>
+                @endif
+                @if ($errors->avatar->any())
+                    <div class="flash" style="background:#FEE2E2;color:#b91c1c">{{ $errors->avatar->first() }}</div>
+                @endif
+                @yield('account')
+            </section>
+        </div>
 @endsection

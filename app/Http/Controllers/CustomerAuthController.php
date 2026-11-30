@@ -147,11 +147,11 @@ class CustomerAuthController extends Controller
         $customer = Auth::guard('customer')->user();
 
         $request->validateWithBag('avatar', [
-            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
         ], [
             'avatar.image' => 'Please choose an image file.',
             'avatar.mimes' => 'Photo must be a JPG, PNG or WebP image.',
-            'avatar.max' => 'Photo must be under 4 MB.',
+            'avatar.max' => 'Photo must be under 1MB.',
         ]);
 
         $path = $this->storeAvatar($request->file('avatar'), $customer->id);

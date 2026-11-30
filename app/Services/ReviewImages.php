@@ -16,7 +16,15 @@ class ReviewImages
         $directory = 'reviews';
 
         $size = @getimagesize($file->getRealPath()) ?: [null, null];
-        $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension());
+        // Extension comes from the real file content, never from the customer's file name.
+        $ext = match ($file->getMimeType()) {
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            default => throw \Illuminate\Validation\ValidationException::withMessages([
+                'images' => 'Only JPG, PNG or WEBP images are allowed.',
+            ]),
+        };
         $base = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'review';
         $name = $base . '-' . Str::random(8);
 

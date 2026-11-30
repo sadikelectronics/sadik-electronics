@@ -91,76 +91,80 @@
 
         <div class="pm-previews" id="pm-previews"></div>
         <input type="file" id="pm-images" name="images[]" accept="image/jpeg,image/png,image/webp" multiple hidden>
-        <div class="pm-hint">Up to 5 photos, JPG / PNG / WEBP, 4 MB each.</div>
+        <div class="pm-hint">Up to 5 photos, JPG / PNG / WEBP, 1 MB each.</div>
 
         <div class="pm-actions">
             <button type="button" class="pm-add" id="pm-add">
-                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+                <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="9" cy="9" r="2" />
+                    <path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />
+                </svg>
                 Add Images
             </button>
             <button type="submit" class="pm-submit">Submit Review</button>
         </div>
-    </form>
-</dialog>
+        </form>
+        </dialog>
 
-<script>
-    (function () {
-        var modal = document.getElementById('pm-modal');
-        var rating = document.getElementById('pm-rating');
-        var rateText = document.getElementById('pm-rate-text');
-        var stars = document.querySelectorAll('#pm-stars button');
-        var input = document.getElementById('pm-images');
-        var previews = document.getElementById('pm-previews');
-        var labels = ['', 'Very Bad', 'Bad', 'Okay', 'Good', 'Very Good'];
-        var files = [];
+        <script>
+            (function () {
+                var modal = document.getElementById('pm-modal');
+                var rating = document.getElementById('pm-rating');
+                var rateText = document.getElementById('pm-rate-text');
+                var stars = document.querySelectorAll('#pm-stars button');
+                var input = document.getElementById('pm-images');
+                var previews = document.getElementById('pm-previews');
+                var labels = ['', 'Very Bad', 'Bad', 'Okay', 'Good', 'Very Good'];
+                var files = [];
 
-        function setRating(v) {
-            v = parseInt(v, 10) || 5;
-            rating.value = v;
-            rateText.textContent = labels[v];
-            stars.forEach(function (b) { b.classList.toggle('on', parseInt(b.dataset.v, 10) <= v); });
-        }
-        stars.forEach(function (b) { b.addEventListener('click', function () { setRating(b.dataset.v); }); });
+                function setRating(v) {
+                    v = parseInt(v, 10) || 5;
+                    rating.value = v;
+                    rateText.textContent = labels[v];
+                    stars.forEach(function (b) { b.classList.toggle('on', parseInt(b.dataset.v, 10) <= v); });
+                }
+                stars.forEach(function (b) { b.addEventListener('click', function () { setRating(b.dataset.v); }); });
 
-        function render() {
-            var dt = new DataTransfer();
-            files.forEach(function (f) { dt.items.add(f); });
-            input.files = dt.files;
+                function render() {
+                    var dt = new DataTransfer();
+                    files.forEach(function (f) { dt.items.add(f); });
+                    input.files = dt.files;
 
-            previews.innerHTML = '';
-            files.forEach(function (f, i) {
-                var wrap = document.createElement('div'); wrap.className = 'p';
-                var img = document.createElement('img'); img.src = URL.createObjectURL(f);
-                var rm = document.createElement('button'); rm.type = 'button'; rm.textContent = '×';
-                rm.addEventListener('click', function () { files.splice(i, 1); render(); });
-                wrap.appendChild(img); wrap.appendChild(rm);
-                previews.appendChild(wrap);
-            });
-        }
+                    previews.innerHTML = '';
+                    files.forEach(function (f, i) {
+                        var wrap = document.createElement('div'); wrap.className = 'p';
+                        var img = document.createElement('img'); img.src = URL.createObjectURL(f);
+                        var rm = document.createElement('button'); rm.type = 'button'; rm.textContent = '×';
+                        rm.addEventListener('click', function () { files.splice(i, 1); render(); });
+                        wrap.appendChild(img); wrap.appendChild(rm);
+                        previews.appendChild(wrap);
+                    });
+                }
 
-        document.getElementById('pm-add').addEventListener('click', function () { input.click(); });
-        input.addEventListener('change', function () {
-            Array.prototype.forEach.call(input.files, function (f) {
-                if (files.length >= 5) return;
-                if (f.size > 4 * 1024 * 1024) { alert(f.name + ' is larger than 4 MB.'); return; }
-                files.push(f);
-            });
-            render();
-        });
+                document.getElementById('pm-add').addEventListener('click', function () { input.click(); });
+                input.addEventListener('change', function () {
+                    Array.prototype.forEach.call(input.files, function (f) {
+                        if (files.length >= 5) return;
+                        if (f.size > 1 * 1024 * 1024) { alert(f.name + ' is larger than 1 MB.'); return; }
+                        files.push(f);
+                    });
+                    render();
+                });
 
-        window.pbOpenReview = function (opts) {
-            opts = opts || {};
-            setRating(opts.rating || 5);
-            document.getElementById('pm-comment').value = opts.comment || '';
-            files = [];
-            render();
-            modal.showModal();
-        };
+                window.pbOpenReview = function (opts) {
+                    opts = opts || {};
+                    setRating(opts.rating || 5);
+                    document.getElementById('pm-comment').value = opts.comment || '';
+                    files = [];
+                    render();
+                    modal.showModal();
+                };
 
-        @if ($errors->review->any())
-            window.addEventListener('load', function () {
-                window.pbOpenReview({ rating: @json(old('rating', 5)), comment: @json(old('comment')) });
-            });
-        @endif
-    })();
-</script>
+                        @if ($errors->review->any())
+                            window.addEventListener('load', function () {
+                                window.pbOpenReview({ rating: @json(old('rating', 5)), comment: @json(old('comment')) });
+                            });
+                        @endif
+            })();
+                </script>
