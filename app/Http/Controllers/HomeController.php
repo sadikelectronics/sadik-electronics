@@ -36,12 +36,14 @@ class HomeController extends Controller
         // collect every media id needed on the page, then load them once
         $mediaIds = collect();
 
+        // first photo (card) and second photo (shown on hover)
         foreach ($products as $p) {
-            $g = collect($p->gallery ?? [])->first();
-            $first = is_array($g) ? ($g['id'] ?? null) : $g;
+            foreach (collect($p->gallery ?? [])->take(2) as $g) {
+                $id = is_array($g) ? ($g['id'] ?? null) : $g;
 
-            if (is_numeric($first)) {
-                $mediaIds->push((int) $first);
+                if (is_numeric($id)) {
+                    $mediaIds->push((int) $id);
+                }
             }
         }
 
