@@ -261,6 +261,22 @@ class SiteSettings extends Page
                                     ->helperText('Numbers only, from Meta Events Manager. Leave empty to turn it off.'),
                             ]),
                         ]),
+
+                        Tab::make('Performance')->schema([
+                            Section::make('Speed (cache)')
+                                ->description('Rarely-changing parts of the site (menus, sliders, banners, chat widget) are remembered for a while so pages load faster.')
+                                ->schema([
+                                    TextInput::make('cache_minutes')
+                                        ->label('Cache time (minutes)')
+                                        ->numeric()
+                                        ->integer()
+                                        ->minValue(0)
+                                        ->maxValue(1440)
+                                        ->default(60)
+                                        ->required()
+                                        ->helperText('Default 60. Edits you save in the admin always show immediately, so this is only a safety limit. Use 0 to turn caching off.'),
+                                ]),
+                        ]),
                     ]),
             ]);
     }

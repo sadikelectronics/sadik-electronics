@@ -6,11 +6,12 @@ use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Storage;
+use App\Models\Concerns\FlushesSiteCache;
 use Illuminate\Support\Str;
 
 class SiteSetting extends Model
 {
-    use LogsActivity;
+    use LogsActivity, FlushesSiteCache;
 
     public const NETWORKS = [
         'facebook' => 'Facebook',
@@ -36,6 +37,14 @@ class SiteSetting extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Keep the cache time up to date the moment staff save it.
+        static::saved(fn(self $s) => \Illuminate\Support\Facades\Cache::forever(
+            'site.cache_minutes',
+            (int) ($s->cache_minutes ?? 60)
+        ));
+    }
     public static function current(): self
     {
         if (self::$cache) {
@@ -43,7 +52,17 @@ class SiteSetting extends Model
         }
 
         try {
-            return self::$cache = self::query()->first() ?? self::create(['site_name' => 'Sadik Electronics']);
+            $row = \App\Support\SiteCache::remember('site.setting', function () {
+                $row = self::query()->first();
+
+                if ($row) {
+                    \Illuminate\Support\Facades\Cache::forever('site.cache_minutes', (int) ($row->cache_minutes ?? 60));
+                }
+
+                return $row;
+            });
+
+            return self::$cache = $row ?? self::create(['site_name' => 'Sadik Electronics']);
         } catch (QueryException $e) {
             // Table not migrated yet: fall back to defaults so pages still render.
             return new self(['site_name' => 'Sadik Electronics']);

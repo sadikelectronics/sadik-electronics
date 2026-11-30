@@ -131,6 +131,21 @@ return [
     |
     */
 
-    'serializable_classes' => false,
+    'serializable_classes' => [
+        // Models kept in the cache (see App\Support\SiteCache)
+        \App\Models\SiteSetting::class,
+        \App\Models\ChatAssociate::class,
+        \App\Models\ChatNumber::class,
+        \App\Models\Slider::class,
+        \App\Models\HomeBanner::class,
+        \App\Models\HomeSection::class,
+        \App\Models\HomeSeo::class,
+        \Awcodes\Curator\Models\Media::class,
+        // Containers and dates that come with them
+        \Illuminate\Database\Eloquent\Collection::class,
+        \Illuminate\Support\Collection::class,
+        \Illuminate\Support\Carbon::class,
+        \Carbon\Carbon::class,
+    ],
 
 ];

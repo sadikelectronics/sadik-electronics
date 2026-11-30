@@ -1,8 +1,12 @@
 @php
     $isProduct = request()->routeIs('product.show');
 
-    $associates = \App\Models\ChatAssociate::where('status', 'active')->orderBy('sort')->with('image')->get();
-    $numbers = \App\Models\ChatNumber::where('status', 'active')->orderBy('sort')->get();
+    $chat = \App\Support\SiteCache::remember('site.chat', fn() => [
+        'associates' => \App\Models\ChatAssociate::where('status', 'active')->orderBy('sort')->with('image')->get(),
+        'numbers' => \App\Models\ChatNumber::where('status', 'active')->orderBy('sort')->get(),
+    ]);
+    $associates = $chat['associates'];
+    $numbers = $chat['numbers'];
 
     // On a product page, chat goes to a Product Chat number with the product link
     $direct = ($isProduct && $numbers->isNotEmpty()) ? $numbers->random() : null;

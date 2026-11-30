@@ -15,8 +15,15 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $sections = HomeSection::where('is_active', true)->orderBy('priority')->orderBy('id')->get();
+        $content = \App\Support\SiteCache::remember('home.content', fn() => [
+            'sections' => HomeSection::where('is_active', true)->orderBy('priority')->orderBy('id')->get(),
+            'sliders' => Slider::with('image')->where('status', 'active')->orderBy('priority')->orderByDesc('id')->get(),
+            'top' => HomeBanner::forPosition('top'),
+            'bottom' => HomeBanner::forPosition('bottom'),
+            'seo' => HomeSeo::current(),
+        ]);
 
+        $sections = $content['sections'];
         $productIds = $sections->where('type', 'products')->flatMap(fn($s) => $s->product_ids ?? [])->unique()->values();
         $categoryIds = $sections->where('type', 'categories')->flatMap(fn($s) => $s->category_ids ?? [])->unique()->values();
 
@@ -67,15 +74,15 @@ class HomeController extends Controller
         $wishedIds = auth()->check() ? Wishlist::idsFor() : [];
 
         return view('home', [
-            'sliders' => Slider::with('image')->where('status', 'active')->orderBy('priority')->orderByDesc('id')->get(),
-            'top' => HomeBanner::forPosition('top'),
-            'bottom' => HomeBanner::forPosition('bottom'),
+            'sliders' => $content['sliders'],
+            'top' => $content['top'],
+            'bottom' => $content['bottom'],
             'sections' => $sections,
             'products' => $products,
             'categories' => $categories,
             'media' => $media,
             'wishedIds' => $wishedIds,
-            'seo' => HomeSeo::current(),
+            'seo' => $content['seo'],
         ]);
     }
 }

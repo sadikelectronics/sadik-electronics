@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\FlushesSiteCache;
 
 class HomeSection extends Model
 {
+    use FlushesSiteCache;
     protected $fillable = [
         'type',
         'name',
