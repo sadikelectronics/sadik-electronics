@@ -4,9 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Concerns\LogsActivity;
+
 
 class Role extends Model
 {
+    use LogsActivity;
     /** Sections a role can be given access to: key => label shown in admin. */
     public const SECTIONS = [
         'orders' => 'Orders',

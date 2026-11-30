@@ -5,11 +5,13 @@ namespace App\Models;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class EmiBank extends Model
 {
+    use LogsActivity;
     protected $fillable = ['name', 'logo_id', 'min_price', 'is_active', 'sort'];
 
     protected function casts(): array

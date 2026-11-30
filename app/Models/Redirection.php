@@ -4,9 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use App\Models\Concerns\LogsActivity;
 
 class Redirection extends Model
 {
+    use LogsActivity;
     protected $fillable = ['source_url', 'destination_url', 'type', 'status'];
 
     protected $casts = ['type' => 'integer'];

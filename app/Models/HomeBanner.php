@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use Awcodes\Curator\Models\Media;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class HomeBanner extends Model
 {
+    use LogsActivity;
     protected $fillable = ['position', 'image_id', 'url'];
 
     public function image(): BelongsTo

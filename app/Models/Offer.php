@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Awcodes\Curator\Models\Media;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Offer extends Model
 {
+    use LogsActivity;
     protected $fillable = [
         'name',
         'slug',

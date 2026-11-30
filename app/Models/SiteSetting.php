@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Models;
+use App\Models\Concerns\LogsActivity;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
@@ -9,6 +10,8 @@ use Illuminate\Support\Str;
 
 class SiteSetting extends Model
 {
+    use LogsActivity;
+
     public const NETWORKS = [
         'facebook' => 'Facebook',
         'instagram' => 'Instagram',
