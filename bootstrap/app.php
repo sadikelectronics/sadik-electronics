@@ -16,6 +16,13 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->prepend(\App\Http\Middleware\HandleRedirections::class);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+
+        $middleware->trustHosts(at: [
+            'sadikelectronics.com',
+            'admin.sadikelectronics.com',
+            'localhost',
+            'admin.localhost',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
