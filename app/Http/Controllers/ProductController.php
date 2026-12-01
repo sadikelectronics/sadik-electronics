@@ -32,8 +32,14 @@ class ProductController extends Controller
 
         $images = $ids->map(fn($id) => $media->get($id)?->url)->filter()->values();
 
+        // Smaller WebP copies for the page itself (the originals above stay for SEO tags)
+        $imagesMain = $ids->map(fn($id) => ($m = $media->get($id)) ? \App\Support\ImageVariants::url($m, 1000) : null)->filter()->values();
+        $imagesThumb = $ids->map(fn($id) => ($m = $media->get($id)) ? \App\Support\ImageVariants::url($m, 600) : null)->filter()->values();
+
         if ($images->isEmpty() && $product->image) {
             $images = collect([$product->image->url]);
+            $imagesMain = collect([\App\Support\ImageVariants::url($product->image, 1000)]);
+            $imagesThumb = collect([\App\Support\ImageVariants::url($product->image, 600)]);
         }
 
         // Breadcrumb: the rows saved in the product form come first.
@@ -187,6 +193,8 @@ class ProductController extends Controller
             'ratingCounts' => $ratingCounts,
             'reviews' => $reviews,
             'reviewMedia' => $reviewMedia,
+            'imagesMain' => $imagesMain,
+            'imagesThumb' => $imagesThumb,
             'reviewState' => $reviewState,
             'reviewItemId' => $reviewItemId,
             'customer' => $customer,
@@ -377,7 +385,7 @@ class ProductController extends Controller
                 'discount' => $onSale && $regular > 0 ? (int) round(($regular - $sale) / $regular * 100) : 0,
                 'inStock' => !str_contains(strtolower((string) $v->stock_status), 'out'),
                 'points' => (int) floor($price / $perPoint),
-                'image' => $v->image?->url,
+                'image' => \App\Support\ImageVariants::url($v->image, 1000),
             ];
         }
 

@@ -990,10 +990,10 @@
             @if ($images->count() > 1)
                 <div class="pd-thumbwrap">
                     <div class="pd-thumbs" id="pd-thumbs">
-                        @foreach ($images as $url)
+                        @foreach ($imagesMain as $url)
                             <button type="button" class="pd-thumb {{ $loop->first ? 'on' : '' }}" data-src="{{ $url }}"
                                 aria-label="Image {{ $loop->iteration }}">
-                                <img src="{{ $url }}" alt="" loading="lazy">
+                                <img src="{{ $imagesThumb[$loop->index] ?? $url }}" alt="" loading="lazy">
                             </button>
                         @endforeach
                     </div>
@@ -1010,7 +1010,7 @@
 
             <div class="pd-main" id="pd-main">
                 @if ($images->isNotEmpty())
-                    <img id="pd-main-img" src="{{ $images->first() }}" alt="{{ $product->name }}" fetchpriority="high"
+                    <img id="pd-main-img" src="{{ $imagesMain->first() }}" alt="{{ $product->name }}" fetchpriority="high"
                         decoding="async">
                 @else
                     <div class="pd-noimg">
