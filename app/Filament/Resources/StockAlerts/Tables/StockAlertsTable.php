@@ -7,9 +7,9 @@ use App\Models\StockAlert;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
-use Filament\Facades\Filament;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
+use Filament\Facades\Filament;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -24,13 +24,13 @@ class StockAlertsTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn(Builder $query) => $query->with(['product', 'variation']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['product', 'variation']))
             ->recordUrl(null)
             ->columns([
                 TextColumn::make('created_at')->label('Requested')->dateTime('d/m/Y h:i A')->timezone('Asia/Dhaka')->sortable(),
                 TextColumn::make('product.name')->label('Product')->wrap()->limit(60)->searchable(),
                 TextColumn::make('variation_label')->label('Option')->state(
-                    fn(StockAlert $r) => $r->variation?->label ?: ($r->variation?->color_name ?: '—')
+                    fn (StockAlert $r) => $r->variation?->label ?: ($r->variation?->color_name ?: '—')
                 ),
                 TextColumn::make('contact')->label('Mobile')->copyable()->searchable()->weight('bold'),
                 TextColumn::make('stock_now')->label('Stock now')->badge()
@@ -39,8 +39,8 @@ class StockAlertsTable
 
                         return str_contains(strtolower((string) $source?->stock_status), 'out') ? 'Still out of stock' : 'Back in stock';
                     })
-                    ->color(fn(string $state) => $state === 'Back in stock' ? 'success' : 'danger'),
-                IconColumn::make('notified')->label('Notified')->boolean()->state(fn(StockAlert $r) => $r->notified_at !== null),
+                    ->color(fn (string $state) => $state === 'Back in stock' ? 'success' : 'danger'),
+                IconColumn::make('notified')->label('Notified')->boolean()->state(fn (StockAlert $r) => $r->notified_at !== null),
             ])
             ->defaultSort('created_at', 'desc')
             ->groups([
@@ -53,10 +53,10 @@ class StockAlertsTable
             ])
             ->recordActions([
                 Action::make('toggleNotified')
-                    ->label(fn(StockAlert $r) => $r->notified_at ? 'Undo' : 'Mark notified')
-                    ->color(fn(StockAlert $r) => $r->notified_at ? 'gray' : 'success')
-                    ->visible(fn(StockAlert $r) => StockAlertResource::canEdit($r))
-                    ->action(fn(StockAlert $r) => $r->update(['notified_at' => $r->notified_at ? null : now()])),
+                    ->label(fn (StockAlert $r) => $r->notified_at ? 'Undo' : 'Mark notified')
+                    ->color(fn (StockAlert $r) => $r->notified_at ? 'gray' : 'success')
+                    ->visible(fn (StockAlert $r) => StockAlertResource::canEdit($r))
+                    ->action(fn (StockAlert $r) => $r->update(['notified_at' => $r->notified_at ? null : now()])),
                 DeleteAction::make()->iconButton(),
             ])
             ->toolbarActions([
@@ -64,8 +64,8 @@ class StockAlertsTable
                     BulkAction::make('markNotified')
                         ->label('Mark as notified')
                         ->color('success')
-                        ->visible(fn() => Filament::auth()->user()?->hasPermission('stock-alerts', 'edit') ?? false)
-                        ->action(fn(Collection $records) => $records->each->update(['notified_at' => now()]))
+                        ->visible(fn () => Filament::auth()->user()?->hasPermission('stock-alerts', 'edit') ?? false)
+                        ->action(fn (Collection $records) => $records->each->update(['notified_at' => now()]))
                         ->deselectRecordsAfterCompletion(),
                     DeleteBulkAction::make(),
                 ]),

@@ -20,7 +20,7 @@ class OrdersRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn(Builder $query) => $query
+            ->modifyQueryUsing(fn (Builder $query) => $query
                 ->with('payments')
                 ->withSum('items', 'quantity'))
             ->columns([
@@ -38,8 +38,8 @@ class OrdersRelationManager extends RelationManager
 
                 TextColumn::make('payment_type')
                     ->label('Payment Type')
-                    ->state(fn(Order $record) => $record->payments
-                        ->map(fn($payment) => $payment->method?->getLabel())
+                    ->state(fn (Order $record) => $record->payments
+                        ->map(fn ($payment) => $payment->method?->getLabel())
                         ->filter()
                         ->unique()
                         ->implode(', ') ?: 'Cash on delivery'),
@@ -54,7 +54,7 @@ class OrdersRelationManager extends RelationManager
 
                 TextColumn::make('total')
                     ->label('Total')
-                    ->formatStateUsing(fn($state) => '৳' . number_format((float) $state)),
+                    ->formatStateUsing(fn ($state) => '৳'.number_format((float) $state)),
             ])
             ->defaultSort('created_at', 'desc')
             ->recordUrl(null)
@@ -66,7 +66,7 @@ class OrdersRelationManager extends RelationManager
                     ->iconButton()
                     ->icon(Heroicon::OutlinedEye)
                     ->tooltip('View order')
-                    ->url(fn(Order $record) => OrderResource::getUrl('view', ['record' => $record])),
+                    ->url(fn (Order $record) => OrderResource::getUrl('view', ['record' => $record])),
             ]);
     }
 }

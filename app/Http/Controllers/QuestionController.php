@@ -14,9 +14,9 @@ class QuestionController extends Controller
     {
         $customer = Auth::guard('customer')->user();
 
-        if (!$customer) {
+        if (! $customer) {
             $anchor = in_array($request->input('anchor'), ['reviews', 'questions'], true) ? $request->input('anchor') : 'questions';
-            session()->put('url.intended', url()->previous() . '#' . $anchor);
+            session()->put('url.intended', url()->previous().'#'.$anchor);
 
             return response()->json(['ok' => false, 'login' => route('login'), 'message' => 'Please login first'], 401);
         }
@@ -28,7 +28,7 @@ class QuestionController extends Controller
 
         $product = Product::where('status', '!=', 'draft')->find($data['product_id']);
 
-        if (!$product) {
+        if (! $product) {
             return response()->json(['ok' => false, 'message' => 'Product not found'], 422);
         }
 

@@ -16,12 +16,12 @@ trait BuildsShop
     /** A customer with an address, plus a delivery type that covers that address. */
     protected function makeCustomer(bool $coversCity = true): array
     {
-        $division = Division::unguarded(fn() => Division::firstOrCreate(['name' => 'Dhaka']));
-        $city = City::unguarded(fn() => City::firstOrCreate(['division_id' => $division->id, 'name' => 'Test City']));
-        $area = Area::unguarded(fn() => Area::firstOrCreate(['city_id' => $city->id, 'name' => 'Test Area']));
+        $division = Division::unguarded(fn () => Division::firstOrCreate(['name' => 'Dhaka']));
+        $city = City::unguarded(fn () => City::firstOrCreate(['division_id' => $division->id, 'name' => 'Test City']));
+        $area = Area::unguarded(fn () => Area::firstOrCreate(['city_id' => $city->id, 'name' => 'Test Area']));
 
-        $delivery = DeliveryType::unguarded(fn() => DeliveryType::create([
-            'name' => 'Test Delivery ' . uniqid(),
+        $delivery = DeliveryType::unguarded(fn () => DeliveryType::create([
+            'name' => 'Test Delivery '.uniqid(),
             'status' => 'active',
         ]));
 
@@ -29,14 +29,14 @@ trait BuildsShop
             $delivery->cities()->attach($city->id);
         }
 
-        $customer = Customer::unguarded(fn() => Customer::create([
+        $customer = Customer::unguarded(fn () => Customer::create([
             'name' => 'Test Customer',
             'phone' => '01712345678',
             'email' => 'customer@example.com',
             'password' => 'secret-password',
         ]));
 
-        $address = CustomerAddress::unguarded(fn() => CustomerAddress::create([
+        $address = CustomerAddress::unguarded(fn () => CustomerAddress::create([
             'customer_id' => $customer->id,
             'label' => 'home',
             'name' => 'Test Customer',
@@ -56,12 +56,12 @@ trait BuildsShop
         static $n = 0;
         $n++;
 
-        $brand = Brand::unguarded(fn() => Brand::firstOrCreate(
+        $brand = Brand::unguarded(fn () => Brand::firstOrCreate(
             ['slug' => 'test-brand'],
             ['name' => 'Test Brand']
         ));
 
-        return Product::unguarded(fn() => Product::create($overrides + [
+        return Product::unguarded(fn () => Product::create($overrides + [
             'brand_id' => $brand->id,
             'name' => "Test Product $n",
             'slug' => "test-product-$n",

@@ -4,21 +4,22 @@ namespace App\Http\Controllers;
 
 use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
+use App\Mail\OrderMail;
 use App\Models\Area;
 use App\Models\City;
 use App\Models\CustomerAddress;
 use App\Models\DeliveryType;
 use App\Models\Division;
-use App\Mail\OrderMail;
-use Illuminate\Support\Facades\Mail;
 use App\Models\Order;
 use App\Models\Product;
-use App\Services\RewardPoints;
 use App\Services\CartService;
+use App\Services\RewardPoints;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class CheckoutController extends Controller
@@ -27,7 +28,7 @@ class CheckoutController extends Controller
     {
         $customer = Auth::guard('customer')->user();
 
-        if (!$customer) {
+        if (! $customer) {
             session()->put('url.intended', route('checkout.index'));
 
             return redirect()->route('login');
@@ -35,7 +36,7 @@ class CheckoutController extends Controller
 
         $lines = $cart->lines();
 
-        if (!$lines) {
+        if (! $lines) {
             return redirect()->route('cart.index');
         }
 
@@ -45,7 +46,7 @@ class CheckoutController extends Controller
         $cityNames = City::whereIn('id', $addresses->pluck('city_id')->filter()->all())->pluck('name', 'id');
         $areaNames = Area::whereIn('id', $addresses->pluck('area_id')->filter()->all())->pluck('name', 'id');
 
-        $rows = $addresses->map(fn($a) => [
+        $rows = $addresses->map(fn ($a) => [
             'id' => $a->id,
             'name' => $a->name,
             'phone' => $a->phone,
@@ -64,7 +65,7 @@ class CheckoutController extends Controller
 
         $selected = (int) session('checkout.address_id');
 
-        if (!collect($rows)->contains('id', $selected)) {
+        if (! collect($rows)->contains('id', $selected)) {
             $selected = (int) ($rows[0]['id'] ?? 0);
             session()->put('checkout.address_id', $selected);
         }
@@ -90,7 +91,7 @@ class CheckoutController extends Controller
         $customer = $this->customerOrFail();
         $data = $this->validated($request);
 
-        $address = new CustomerAddress();
+        $address = new CustomerAddress;
         $address->forceFill($data + ['customer_id' => $customer->id])->save();
 
         session()->put('checkout.address_id', $address->id);
@@ -163,26 +164,26 @@ class CheckoutController extends Controller
 
         $lines = $cart->lines();
 
-        if (!$lines) {
+        if (! $lines) {
             return $this->fail('Your cart is empty.');
         }
 
         foreach ($lines as $line) {
-            if (!$line['in_stock']) {
-                return $this->fail($line['name'] . ' is out of stock. Please remove it from your cart.');
+            if (! $line['in_stock']) {
+                return $this->fail($line['name'].' is out of stock. Please remove it from your cart.');
             }
         }
 
         $address = CustomerAddress::where('customer_id', $customer->id)->find((int) session('checkout.address_id'));
 
-        if (!$address) {
+        if (! $address) {
             return $this->fail('Please select or add a shipping address.');
         }
 
         $option = collect($this->deliveryOptions($lines, (int) $address->city_id))
             ->firstWhere('id', (int) $data['delivery_type_id']);
 
-        if (!$option) {
+        if (! $option) {
             return $this->fail('This delivery method is not available for your address and cart.');
         }
 
@@ -196,7 +197,7 @@ class CheckoutController extends Controller
     {
         $customer = Auth::guard('customer')->user();
 
-        if (!$customer) {
+        if (! $customer) {
             session()->put('url.intended', route('checkout.index'));
 
             return redirect()->route('login');
@@ -204,7 +205,7 @@ class CheckoutController extends Controller
 
         $lines = $cart->lines();
 
-        if (!$lines) {
+        if (! $lines) {
             return redirect()->route('cart.index');
         }
 
@@ -215,7 +216,7 @@ class CheckoutController extends Controller
                 ->firstWhere('id', (int) session('checkout.delivery_type_id'))
             : null;
 
-        if (!$address || !$option) {
+        if (! $address || ! $option) {
             return redirect()->route('checkout.index');
         }
 
@@ -248,26 +249,26 @@ class CheckoutController extends Controller
 
         $lines = $cart->lines();
 
-        if (!$lines) {
+        if (! $lines) {
             return $this->fail('Your cart is empty.');
         }
 
         foreach ($lines as $line) {
-            if (!$line['in_stock']) {
-                return $this->fail($line['name'] . ' is out of stock. Please remove it from your cart.');
+            if (! $line['in_stock']) {
+                return $this->fail($line['name'].' is out of stock. Please remove it from your cart.');
             }
         }
 
         $address = CustomerAddress::where('customer_id', $customer->id)->find((int) session('checkout.address_id'));
 
-        if (!$address) {
+        if (! $address) {
             return $this->fail('Please select or add a shipping address.');
         }
 
         $option = collect($this->deliveryOptions($lines, (int) $address->city_id))
             ->firstWhere('id', (int) $data['delivery_type_id']);
 
-        if (!$option) {
+        if (! $option) {
             return $this->fail('This delivery method is not available for your address and cart.');
         }
 
@@ -346,7 +347,7 @@ class CheckoutController extends Controller
             $methodName = $data['payment_method'] === 'cod' ? 'Cash on Delivery' : 'Card on Delivery';
 
             try {
-                $order->histories()->create(['user_id' => null, 'action' => 'Order placed from website (' . $methodName . ')']);
+                $order->histories()->create(['user_id' => null, 'action' => 'Order placed from website ('.$methodName.')']);
             } catch (\Throwable $e) {
                 // history is optional; never block the order
             }
@@ -379,7 +380,7 @@ class CheckoutController extends Controller
     {
         $customer = Auth::guard('customer')->user();
 
-        if (!$customer) {
+        if (! $customer) {
             return redirect()->route('login');
         }
 
@@ -392,9 +393,9 @@ class CheckoutController extends Controller
 
         $addressLine = collect([
             $s['address_1'] ?? null,
-            !empty($s['area_id']) ? Area::find($s['area_id'])?->name : null,
-            !empty($s['city_id']) ? City::find($s['city_id'])?->name : null,
-            !empty($s['division_id']) ? Division::find($s['division_id'])?->name : null,
+            ! empty($s['area_id']) ? Area::find($s['area_id'])?->name : null,
+            ! empty($s['city_id']) ? City::find($s['city_id'])?->name : null,
+            ! empty($s['division_id']) ? Division::find($s['division_id'])?->name : null,
         ])->filter()->implode(', ');
 
         return view('checkout.success', [
@@ -413,12 +414,12 @@ class CheckoutController extends Controller
      */
     private function deliveryOptions(array $lines, int $cityId): array
     {
-        if (!$cityId || !$lines) {
+        if (! $cityId || ! $lines) {
             return [];
         }
 
         $types = DeliveryType::where('status', 'active')
-            ->whereHas('cities', fn($q) => $q->where('cities.id', $cityId))
+            ->whereHas('cities', fn ($q) => $q->where('cities.id', $cityId))
             ->orderBy('id')
             ->get();
 
@@ -436,7 +437,7 @@ class CheckoutController extends Controller
             foreach ($lines as $line) {
                 $config = data_get($products->get($line['product_id'])?->delivery_charges, (string) $type->id);
 
-                if (!($config['enabled'] ?? false)) {
+                if (! ($config['enabled'] ?? false)) {
                     $ok = false;
                     break;
                 }
@@ -455,7 +456,7 @@ class CheckoutController extends Controller
     private function websiteSource(): OrderSource
     {
         foreach (OrderSource::cases() as $case) {
-            if (stripos($case->name . ' ' . $case->value, 'web') !== false) {
+            if (stripos($case->name.' '.$case->value, 'web') !== false) {
                 return $case;
             }
         }
@@ -470,8 +471,9 @@ class CheckoutController extends Controller
         $html = preg_replace('/<\/(p|li|div)>|<br\s*\/?>/i', ' ', $html);
         $text = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($html))));
 
-        return $text !== '' ? \Illuminate\Support\Str::limit($text, 250, '') : null;
+        return $text !== '' ? Str::limit($text, 250, '') : null;
     }
+
     private function fail(string $message): JsonResponse
     {
         return response()->json(['ok' => false, 'message' => $message], 422);
@@ -507,15 +509,15 @@ class CheckoutController extends Controller
 
         $data['phone'] = preg_replace('/\D+/', '', $data['phone']);
 
-        if (!preg_match('/^01\d{9}$/', $data['phone'])) {
+        if (! preg_match('/^01\d{9}$/', $data['phone'])) {
             throw ValidationException::withMessages(['phone' => 'Enter a valid 11-digit mobile number (01XXXXXXXXX).']);
         }
 
-        if (!City::where('id', $data['city_id'])->where('division_id', $data['division_id'])->exists()) {
+        if (! City::where('id', $data['city_id'])->where('division_id', $data['division_id'])->exists()) {
             throw ValidationException::withMessages(['city_id' => 'This city is not in the selected division.']);
         }
 
-        if (!Area::where('id', $data['area_id'])->where('city_id', $data['city_id'])->exists()) {
+        if (! Area::where('id', $data['area_id'])->where('city_id', $data['city_id'])->exists()) {
             throw ValidationException::withMessages(['area_id' => 'This area is not in the selected city.']);
         }
 

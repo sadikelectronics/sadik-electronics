@@ -42,7 +42,7 @@ class RoleForm
             Section::make('What this role can manage')
                 ->description('Tick what people with this role are allowed to do in each section.')
                 ->schema($sections)
-                 ->columns(['default' => 1, 'md' => 1])
+                ->columns(['default' => 1, 'md' => 1])
                 ->hidden(fn (Get $get): bool => (bool) $get('is_super')),
         ]);
     }

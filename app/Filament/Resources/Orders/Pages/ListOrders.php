@@ -27,7 +27,7 @@ class ListOrders extends ListRecords
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
                 // The file has customer names and phone numbers, so only admin-level roles get it.
-                ->visible(fn() => Filament::auth()->user()?->hasPermission('sales-report', 'view') ?? false)
+                ->visible(fn () => Filament::auth()->user()?->hasPermission('sales-report', 'view') ?? false)
                 ->modalHeading('Export orders')
                 ->modalSubmitActionLabel('Download CSV')
                 ->schema([
@@ -49,14 +49,14 @@ class ListOrders extends ListRecords
                     Select::make('status')
                         ->label('Status')
                         ->placeholder('All statuses')
-                        ->options(collect(OrderStatus::cases())->mapWithKeys(fn(OrderStatus $s) => [$s->value => $s->getLabel()])->all()),
+                        ->options(collect(OrderStatus::cases())->mapWithKeys(fn (OrderStatus $s) => [$s->value => $s->getLabel()])->all()),
 
                     Select::make('executive')
                         ->label('Sales executive')
                         ->placeholder('All executives')
-                        ->options(fn() => User::query()->salesExecutives()->orderBy('name')->pluck('name', 'id')->all()),
+                        ->options(fn () => User::query()->salesExecutives()->orderBy('name')->pluck('name', 'id')->all()),
                 ])
-                ->action(fn(array $data) => OrdersCsv::download($data)),
+                ->action(fn (array $data) => OrdersCsv::download($data)),
         ];
     }
 }

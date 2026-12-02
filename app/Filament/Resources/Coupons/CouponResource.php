@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Coupons;
 
+use App\Filament\Concerns\HasRolePermissions;
 use App\Filament\Resources\Coupons\Pages\CreateCoupon;
 use App\Filament\Resources\Coupons\Pages\EditCoupon;
 use App\Filament\Resources\Coupons\Pages\ListCoupons;
@@ -10,7 +11,6 @@ use App\Filament\Resources\Coupons\Tables\CouponsTable;
 use App\Models\Coupon;
 use BackedEnum;
 use Filament\Resources\Resource;
-use App\Filament\Concerns\HasRolePermissions;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
@@ -19,6 +19,7 @@ use UnitEnum;
 class CouponResource extends Resource
 {
     use HasRolePermissions;
+
     protected static ?string $model = Coupon::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTicket;

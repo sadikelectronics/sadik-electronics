@@ -16,13 +16,13 @@ class EmiBanksTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn(Builder $query) => $query->with(['plans', 'logo']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['plans', 'logo']))
             ->columns([
                 ImageColumn::make('logo.url')->label('Logo')->height(32),
                 TextColumn::make('name')->label('Bank')->weight('bold')->searchable()->sortable(),
                 TextColumn::make('plans_summary')->label('Plans')->state(
-                    fn(EmiBank $record) => $record->plans->map(
-                        fn($p) => $p->months . 'm ' . ((float) $p->interest_percent == 0 ? '0%' : rtrim(rtrim((string) $p->interest_percent, '0'), '.') . '%')
+                    fn (EmiBank $record) => $record->plans->map(
+                        fn ($p) => $p->months.'m '.((float) $p->interest_percent == 0 ? '0%' : rtrim(rtrim((string) $p->interest_percent, '0'), '.').'%')
                     )->implode('  ·  ') ?: 'No plans'
                 ),
                 IconColumn::make('is_active')->label('Active')->boolean(),

@@ -68,9 +68,9 @@ class ProductFeedService
 
         // Images: gallery in order, else the old single image.
         $urls = collect($p->gallery ?? [])
-            ->map(fn($g) => is_array($g) ? ($g['id'] ?? null) : $g)
+            ->map(fn ($g) => is_array($g) ? ($g['id'] ?? null) : $g)
             ->filter()
-            ->map(fn($id) => $media->get($id)?->url)
+            ->map(fn ($id) => $media->get($id)?->url)
             ->filter()
             ->values();
 
@@ -78,7 +78,7 @@ class ProductFeedService
             $urls = collect([$p->image->url]);
         }
 
-        $urls = $urls->map(fn($u) => $this->absolute($u))->values();
+        $urls = $urls->map(fn ($u) => $this->absolute($u))->values();
 
         $brand = trim((string) $p->brand?->name);
 
@@ -95,7 +95,7 @@ class ProductFeedService
 
         // In stock when the product, or any variation of it, is not "out of stock".
         $inStock = $p->variations->isNotEmpty()
-            ? $p->variations->contains(fn($v) => ! str_contains(strtolower((string) $v->stock_status), 'out'))
+            ? $p->variations->contains(fn ($v) => ! str_contains(strtolower((string) $v->stock_status), 'out'))
             : ! str_contains(strtolower((string) $p->stock_status), 'out');
 
         return [
@@ -123,7 +123,7 @@ class ProductFeedService
 
     private function money(float $n): string
     {
-        return number_format($n, 2, '.', '') . ' BDT';
+        return number_format($n, 2, '.', '').' BDT';
     }
 
     /** Plain text, max 5000 characters; falls back to the product name. */
@@ -154,13 +154,13 @@ class ProductFeedService
 
         $parent = $cat->parent_id ? ($this->categories[$cat->parent_id] ?? null) : null;
 
-        return $parent ? $parent->name . ' > ' . $cat->name : $cat->name;
+        return $parent ? $parent->name.' > '.$cat->name : $cat->name;
     }
 
     private function media($products)
     {
-        $ids = $products->flatMap(fn($p) => collect($p->gallery ?? [])
-            ->map(fn($g) => is_array($g) ? ($g['id'] ?? null) : $g))
+        $ids = $products->flatMap(fn ($p) => collect($p->gallery ?? [])
+            ->map(fn ($g) => is_array($g) ? ($g['id'] ?? null) : $g))
             ->filter()->unique()->all();
 
         return Media::whereIn('id', $ids)->get()->keyBy('id');
@@ -168,6 +168,6 @@ class ProductFeedService
 
     private function absolute(string $url): string
     {
-        return preg_match('~^https?://~i', $url) ? $url : rtrim(config('app.url'), '/') . '/' . ltrim($url, '/');
+        return preg_match('~^https?://~i', $url) ? $url : rtrim(config('app.url'), '/').'/'.ltrim($url, '/');
     }
 }

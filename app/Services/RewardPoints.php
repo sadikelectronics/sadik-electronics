@@ -40,7 +40,7 @@ class RewardPoints
 
     public static function sync(Order $order): void
     {
-        if (!$order->customer_id) {
+        if (! $order->customer_id) {
             return;
         }
 
@@ -69,8 +69,8 @@ class RewardPoints
                 'order_id' => $order->id,
                 'points' => $delta,
                 'type' => $delta > 0 ? 'earned' : 'reversed',
-                'note' => ($delta > 0 ? 'Earned' : 'Reversed') . ' on order ' . $order->code
-                    . ' (order now worth ' . $target . ' pts)',
+                'note' => ($delta > 0 ? 'Earned' : 'Reversed').' on order '.$order->code
+                    .' (order now worth '.$target.' pts)',
             ]);
 
             self::refreshBalance($order->customer_id);
@@ -96,7 +96,7 @@ class RewardPoints
                 'order_id' => $order->id,
                 'points' => -$points,
                 'type' => 'spent',
-                'note' => 'Spent at checkout on order ' . $order->code,
+                'note' => 'Spent at checkout on order '.$order->code,
             ]);
 
             self::refreshBalance($customer->id);
@@ -152,7 +152,7 @@ class RewardPoints
                 'order_id' => $order->id,
                 'points' => $delta,
                 'type' => 'adjusted',
-                'note' => ($delta > 0 ? 'Points refunded' : 'Refund withdrawn') . ' — order ' . $order->code,
+                'note' => ($delta > 0 ? 'Points refunded' : 'Refund withdrawn').' — order '.$order->code,
             ]);
 
             self::refreshBalance($order->customer_id);

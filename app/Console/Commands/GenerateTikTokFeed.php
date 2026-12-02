@@ -29,7 +29,7 @@ class GenerateTikTokFeed extends Command
         $disk->makeDirectory('feeds');
 
         $path = $disk->path('feeds/tiktok.csv');
-        $csv = fopen($path . '.tmp', 'w');
+        $csv = fopen($path.'.tmp', 'w');
         fputcsv($csv, $this->columns, ',', '"', '');
 
         $count = 0;
@@ -47,14 +47,14 @@ class GenerateTikTokFeed extends Command
         fclose($csv);
 
         // Replace the live file only after the new one is complete.
-        rename($path . '.tmp', $path);
+        rename($path.'.tmp', $path);
         $this->info("tiktok.csv written: {$count} products.");
 
         // Products rejected by the feed service, then those rejected for TikTok only.
         $allSkipped = array_merge($feed->skipped, $skipped);
 
         if ($allSkipped) {
-            $this->warn(count($allSkipped) . ' product(s) left out of tiktok.csv:');
+            $this->warn(count($allSkipped).' product(s) left out of tiktok.csv:');
             foreach ($allSkipped as $s) {
                 $this->line("  #{$s['id']} {$s['name']} — {$s['reason']}");
             }

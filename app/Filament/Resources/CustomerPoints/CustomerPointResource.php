@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\CustomerPoints;
 
+use App\Filament\Concerns\HasRolePermissions;
 use App\Filament\Resources\CustomerPoints\Pages\ListCustomerPoints;
 use App\Filament\Resources\Customers\CustomerResource;
 use App\Models\CustomerPointTransaction;
@@ -11,7 +12,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Tables\Columns\TextColumn;
-use App\Filament\Concerns\HasRolePermissions;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
@@ -21,6 +21,7 @@ use UnitEnum;
 class CustomerPointResource extends Resource
 {
     use HasRolePermissions;
+
     protected static ?string $model = CustomerPointTransaction::class;
 
     protected static string|BackedEnum|null $navigationIcon = null;
@@ -45,7 +46,7 @@ class CustomerPointResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn(Builder $query) => $query->with(['customer', 'order', 'creator']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['customer', 'order', 'creator']))
             ->columns([
                 TextColumn::make('created_at')
                     ->label('Date')
@@ -54,15 +55,15 @@ class CustomerPointResource extends Resource
                 TextColumn::make('customer.name')
                     ->label('Customer')
                     ->weight('bold')
-                    ->description(fn(CustomerPointTransaction $record) => $record->customer?->phone)
-                    ->url(fn(CustomerPointTransaction $record) => $record->customer_id
+                    ->description(fn (CustomerPointTransaction $record) => $record->customer?->phone)
+                    ->url(fn (CustomerPointTransaction $record) => $record->customer_id
                         ? CustomerResource::getUrl('view', ['record' => $record->customer_id])
                         : null),
 
                 TextColumn::make('type')
                     ->label('Type')
                     ->badge()
-                    ->formatStateUsing(fn($state) => match ($state) {
+                    ->formatStateUsing(fn ($state) => match ($state) {
                         'earned' => 'Earned',
                         'reversed' => 'Reversed',
                         'adjusted' => 'Manual',
@@ -70,7 +71,7 @@ class CustomerPointResource extends Resource
                         'expired' => 'Expired',
                         default => ucfirst((string) $state),
                     })
-                    ->color(fn($state) => match ($state) {
+                    ->color(fn ($state) => match ($state) {
                         'earned' => 'success',
                         'reversed' => 'danger',
                         'adjusted' => 'warning',
@@ -85,14 +86,14 @@ class CustomerPointResource extends Resource
                 TextColumn::make('points')
                     ->label('Points')
                     ->weight('bold')
-                    ->formatStateUsing(fn($state) => ($state > 0 ? '+' : '') . number_format($state))
-                    ->color(fn($state) => $state > 0 ? 'success' : 'danger'),
+                    ->formatStateUsing(fn ($state) => ($state > 0 ? '+' : '').number_format($state))
+                    ->color(fn ($state) => $state > 0 ? 'success' : 'danger'),
 
                 TextColumn::make('note')
                     ->label('Note')
                     ->wrap()
                     ->width('22rem')
-                    ->description(fn(CustomerPointTransaction $record) => $record->creator ? 'by ' . $record->creator->name : null),
+                    ->description(fn (CustomerPointTransaction $record) => $record->creator ? 'by '.$record->creator->name : null),
             ])
             ->filters([
                 Filter::make('customer')
@@ -102,7 +103,7 @@ class CustomerPointResource extends Resource
                     ->query(function (Builder $query, array $data): Builder {
                         $value = trim((string) ($data['q'] ?? ''));
 
-                        return $value === '' ? $query : $query->whereHas('customer', fn(Builder $c) => $c
+                        return $value === '' ? $query : $query->whereHas('customer', fn (Builder $c) => $c
                             ->where('name', 'like', "%{$value}%")
                             ->orWhere('phone', 'like', "%{$value}%"));
                     }),
@@ -120,7 +121,7 @@ class CustomerPointResource extends Resource
                                 'expired' => 'Expired',
                             ]),
                     ])
-                    ->query(fn(Builder $query, array $data): Builder => filled($data['type'] ?? null)
+                    ->query(fn (Builder $query, array $data): Builder => filled($data['type'] ?? null)
                         ? $query->where('type', $data['type'])
                         : $query),
 
@@ -130,9 +131,9 @@ class CustomerPointResource extends Resource
                         DatePicker::make('until')->label('Until'),
                     ])
                     ->columns(2)
-                    ->query(fn(Builder $query, array $data): Builder => $query
-                        ->when($data['from'] ?? null, fn(Builder $q, $d) => $q->whereDate('created_at', '>=', $d))
-                        ->when($data['until'] ?? null, fn(Builder $q, $d) => $q->whereDate('created_at', '<=', $d))),
+                    ->query(fn (Builder $query, array $data): Builder => $query
+                        ->when($data['from'] ?? null, fn (Builder $q, $d) => $q->whereDate('created_at', '>=', $d))
+                        ->when($data['until'] ?? null, fn (Builder $q, $d) => $q->whereDate('created_at', '<=', $d))),
             ], layout: FiltersLayout::AboveContent)
             ->filtersFormColumns(4)
             ->deferFilters()

@@ -48,7 +48,7 @@ class ProductHistory extends Model
             if (count($lines) > 6) {
                 $extra = count($lines) - 6;
                 $lines = array_slice($lines, 0, 6);
-                $lines[] = '+ ' . $extra . ' more change' . ($extra > 1 ? 's' : '');
+                $lines[] = '+ '.$extra.' more change'.($extra > 1 ? 's' : '');
             }
 
             return [
@@ -62,7 +62,7 @@ class ProductHistory extends Model
 
     private static function money(mixed $v): string
     {
-        return filled($v) ? '৳' . number_format((float) $v) : 'None';
+        return filled($v) ? '৳'.number_format((float) $v) : 'None';
     }
 
     private static function text(mixed $v): string
@@ -96,7 +96,7 @@ class ProductHistory extends Model
             'flags' => [
                 'Description' => md5((string) $p->description),
                 'Warranty description' => md5((string) $p->warranty_description),
-                'SEO' => md5($p->seo_title . '|' . $p->seo_description),
+                'SEO' => md5($p->seo_title.'|'.$p->seo_description),
                 'Gallery' => md5(json_encode($p->gallery)),
                 'Breadcrumbs' => md5(json_encode($p->breadcrumbs)),
                 'Delivery charges' => md5(json_encode($p->delivery_charges)),
@@ -104,7 +104,7 @@ class ProductHistory extends Model
                 'Frequently bought together' => md5(json_encode($p->frequent_product_ids)),
             ],
             'variations' => $p->variations()->get()->mapWithKeys(fn ($v) => [$v->id => [
-                'label' => (string) ($v->label ?: ('#' . $v->id)),
+                'label' => (string) ($v->label ?: ('#'.$v->id)),
                 'Regular price' => static::money($v->regular_price),
                 'Sale price' => static::money($v->sale_price),
                 'Stock status' => $stock[$v->stock_status] ?? static::text($v->stock_status),
@@ -121,19 +121,19 @@ class ProductHistory extends Model
 
         foreach ($new['fields'] as $name => $value) {
             if (($old['fields'][$name] ?? null) !== $value) {
-                $changes[] = $name . ': ' . ($old['fields'][$name] ?? 'None') . ' → ' . $value;
+                $changes[] = $name.': '.($old['fields'][$name] ?? 'None').' → '.$value;
             }
         }
 
         foreach ($new['flags'] as $name => $hash) {
             if (($old['flags'][$name] ?? null) !== $hash) {
-                $changes[] = $name . ' updated';
+                $changes[] = $name.' updated';
             }
         }
 
         foreach ($old['variations'] as $id => $was) {
             if (! isset($new['variations'][$id])) {
-                $changes[] = 'Variation removed: ' . $was['label'];
+                $changes[] = 'Variation removed: '.$was['label'];
             }
         }
 
@@ -141,13 +141,14 @@ class ProductHistory extends Model
             $was = $old['variations'][$id] ?? null;
 
             if (! $was) {
-                $changes[] = 'Variation added: ' . $now['label'];
+                $changes[] = 'Variation added: '.$now['label'];
+
                 continue;
             }
 
             foreach (['Regular price', 'Sale price', 'Stock status', 'Stock', 'SKU'] as $key) {
                 if ($was[$key] !== $now[$key]) {
-                    $changes[] = $now['label'] . ' ' . strtolower($key) . ': ' . $was[$key] . ' → ' . $now[$key];
+                    $changes[] = $now['label'].' '.strtolower($key).': '.$was[$key].' → '.$now[$key];
                 }
             }
         }

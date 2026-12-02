@@ -26,7 +26,7 @@ class SpecificationTemplateResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = null;
 
-   protected static string|UnitEnum|null $navigationGroup = 'Product Manage';
+    protected static string|UnitEnum|null $navigationGroup = 'Product Manage';
 
     protected static ?string $navigationLabel = 'Specification Templates';
 
@@ -54,7 +54,7 @@ class SpecificationTemplateResource extends Resource
                 ->reorderable()
                 ->collapsible()
                 ->cloneable()
-                ->itemLabel(fn(array $state): ?string => $state['name'] ?? 'New group')
+                ->itemLabel(fn (array $state): ?string => $state['name'] ?? 'New group')
                 ->columnSpanFull()
                 ->schema([
                     TextInput::make('name')
@@ -90,7 +90,7 @@ class SpecificationTemplateResource extends Resource
 
                 TextColumn::make('groups_total')
                     ->label('Groups')
-                    ->state(fn(SpecificationTemplate $record) => count($record->groups ?? [])),
+                    ->state(fn (SpecificationTemplate $record) => count($record->groups ?? [])),
 
                 TextColumn::make('products_count')
                     ->label('Products')

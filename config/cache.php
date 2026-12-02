@@ -1,5 +1,15 @@
 <?php
 
+use App\Models\ChatAssociate;
+use App\Models\ChatNumber;
+use App\Models\HomeBanner;
+use App\Models\HomeSection;
+use App\Models\HomeSeo;
+use App\Models\SiteSetting;
+use App\Models\Slider;
+use Awcodes\Curator\Models\Media;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 return [
@@ -133,19 +143,19 @@ return [
 
     'serializable_classes' => [
         // Models kept in the cache (see App\Support\SiteCache)
-        \App\Models\SiteSetting::class,
-        \App\Models\ChatAssociate::class,
-        \App\Models\ChatNumber::class,
-        \App\Models\Slider::class,
-        \App\Models\HomeBanner::class,
-        \App\Models\HomeSection::class,
-        \App\Models\HomeSeo::class,
-        \Awcodes\Curator\Models\Media::class,
+        SiteSetting::class,
+        ChatAssociate::class,
+        ChatNumber::class,
+        Slider::class,
+        HomeBanner::class,
+        HomeSection::class,
+        HomeSeo::class,
+        Media::class,
         // Containers and dates that come with them
-        \Illuminate\Database\Eloquent\Collection::class,
-        \Illuminate\Support\Collection::class,
-        \Illuminate\Support\Carbon::class,
-        \Carbon\Carbon::class,
+        Illuminate\Database\Eloquent\Collection::class,
+        Collection::class,
+        Illuminate\Support\Carbon::class,
+        Carbon::class,
     ],
 
 ];

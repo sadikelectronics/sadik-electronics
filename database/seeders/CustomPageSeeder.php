@@ -19,9 +19,9 @@ class CustomPageSeeder extends Seeder
                 ['slug' => $page['slug']],
                 [
                     'title' => $page['title'],
-                    'seo_title' => $page['title'] . ' — Sadik Electronics',
+                    'seo_title' => $page['title'].' — Sadik Electronics',
                     'content' => '<p>This page has not been written yet. Open the admin, go to <strong>Custom Page</strong>, edit <strong>'
-                        . e($page['title']) . '</strong> and paste your text here.</p>',
+                        .e($page['title']).'</strong> and paste your text here.</p>',
                 ]
             );
         }

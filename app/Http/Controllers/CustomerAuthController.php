@@ -6,11 +6,11 @@ use App\Models\Customer;
 use App\Services\ReferralService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 class CustomerAuthController extends Controller
 {
@@ -46,7 +46,7 @@ class CustomerAuthController extends Controller
         // A code typed by the customer must be valid; a remembered link code is used only if valid.
         $typed = strtoupper(trim((string) ($data['referral_code'] ?? '')));
 
-        if ($typed !== '' && !ReferralService::exists($typed)) {
+        if ($typed !== '' && ! ReferralService::exists($typed)) {
             throw ValidationException::withMessages(['referral_code' => 'This referral code is not valid.']);
         }
 
@@ -93,7 +93,7 @@ class CustomerAuthController extends Controller
             'password' => $request->input('password'),
         ];
 
-        if (!Auth::guard('customer')->attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::guard('customer')->attempt($credentials, $request->boolean('remember'))) {
             throw ValidationException::withMessages([
                 'login' => 'These credentials do not match our records.',
             ]);
@@ -190,7 +190,7 @@ class CustomerAuthController extends Controller
 
         $customer->email = $data['email'] ?: null;
 
-        if (!empty($data['password'])) {
+        if (! empty($data['password'])) {
             $customer->password = $data['password'];
         }
 
@@ -204,7 +204,7 @@ class CustomerAuthController extends Controller
     {
         $src = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
 
-        if (!$src) {
+        if (! $src) {
             throw ValidationException::withMessages(['avatar' => 'Could not read this image.'])->errorBag('avatar');
         }
 
@@ -232,7 +232,7 @@ class CustomerAuthController extends Controller
         imagejpeg($dst, null, 85);
         $jpeg = ob_get_clean();
 
-        $path = 'avatars/' . $customerId . '-' . time() . '.jpg';
+        $path = 'avatars/'.$customerId.'-'.time().'.jpg';
         Storage::disk('public')->put($path, $jpeg);
 
         return $path;
@@ -243,7 +243,7 @@ class CustomerAuthController extends Controller
         $digits = preg_replace('/\D+/', '', (string) $phone);
 
         if (str_starts_with($digits, '880')) {
-            $digits = '0' . substr($digits, 3);
+            $digits = '0'.substr($digits, 3);
         }
 
         return $digits;

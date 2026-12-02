@@ -25,10 +25,10 @@ class CustomerRewardController extends Controller
         $tiers = collect(self::TIERS);
 
         $currentTier = $points >= $tiers->first()['min']
-            ? ($tiers->first(fn($t) => $points >= $t['min'] && $points <= $t['max']) ?? $tiers->last())
+            ? ($tiers->first(fn ($t) => $points >= $t['min'] && $points <= $t['max']) ?? $tiers->last())
             : null;
 
-        $nextTier = $tiers->first(fn($t) => $points < $t['min']);
+        $nextTier = $tiers->first(fn ($t) => $points < $t['min']);
 
         $lastUpdated = $customer->pointTransactions()->value('created_at');
 

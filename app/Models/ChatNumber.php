@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FlushesSiteCache;
 use App\Models\Concerns\HasWhatsAppNumber;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Concerns\FlushesSiteCache;
 
 class ChatNumber extends Model
 {
-    use HasWhatsAppNumber;
     use FlushesSiteCache;
+    use HasWhatsAppNumber;
 
     protected $fillable = ['phone', 'status', 'sort'];
 }

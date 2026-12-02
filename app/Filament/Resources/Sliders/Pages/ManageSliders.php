@@ -31,7 +31,7 @@ class ManageSliders extends ManageRecords
                 ->modalHeading('Beside slider images')
                 ->modalSubmitActionLabel('Update')
                 ->modalWidth(Width::ThreeExtraLarge)
-                ->fillForm(fn(): array => [
+                ->fillForm(fn (): array => [
                     'top_image_id' => HomeBanner::where('position', 'top')->value('image_id'),
                     'top_url' => HomeBanner::where('position', 'top')->value('url'),
                     'bottom_image_id' => HomeBanner::where('position', 'bottom')->value('image_id'),

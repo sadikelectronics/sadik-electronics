@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\CustomPage;
+use App\Models\Offer;
 use App\Models\Product;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
@@ -20,7 +21,7 @@ class SitemapController extends Controller
 
             // Categories
             $categories = Category::query()
-                ->when(Schema::hasColumn('categories', 'is_active'), fn($q) => $q->where('is_active', true))
+                ->when(Schema::hasColumn('categories', 'is_active'), fn ($q) => $q->where('is_active', true))
                 ->get(['slug', 'updated_at']);
 
             foreach ($categories as $c) {
@@ -49,9 +50,9 @@ class SitemapController extends Controller
                 });
 
             // Offer pages (skipped automatically if the model/table is different)
-            if (class_exists(\App\Models\Offer::class) && Schema::hasColumn('offers', 'slug')) {
-                $offers = \App\Models\Offer::query()
-                    ->when(Schema::hasColumn('offers', 'is_active'), fn($q) => $q->where('is_active', true))
+            if (class_exists(Offer::class) && Schema::hasColumn('offers', 'slug')) {
+                $offers = Offer::query()
+                    ->when(Schema::hasColumn('offers', 'is_active'), fn ($q) => $q->where('is_active', true))
                     ->get(['slug', 'updated_at']);
 
                 foreach ($offers as $o) {
@@ -100,9 +101,9 @@ class SitemapController extends Controller
             'Disallow: /track-order',
             'Disallow: /feeds/',
             '',
-            'Sitemap: ' . url('/sitemap.xml'),
+            'Sitemap: '.url('/sitemap.xml'),
         ];
 
-        return response(implode("\n", $lines) . "\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 }

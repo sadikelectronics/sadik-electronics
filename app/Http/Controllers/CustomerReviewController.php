@@ -30,7 +30,7 @@ class CustomerReviewController extends Controller
             ->withQueryString();
 
         $mediaIds = $reviews->getCollection()
-            ->flatMap(fn($r) => $r->images ?? [])
+            ->flatMap(fn ($r) => $r->images ?? [])
             ->unique()
             ->all();
 
@@ -75,12 +75,12 @@ class CustomerReviewController extends Controller
         // The item must belong to one of THIS customer's DELIVERED orders.
         $owned = $customer->orders()
             ->where('status', 'delivered')
-            ->whereHas('items', fn($q) => $q->whereKey($itemId))
+            ->whereHas('items', fn ($q) => $q->whereKey($itemId))
             ->exists();
 
         $item = $owned ? OrderItem::find($itemId) : null;
 
-        if (!$item || !$item->product_id) {
+        if (! $item || ! $item->product_id) {
             return back()->withInput()->withErrors(
                 ['review' => 'You can only review products from your delivered orders.'],
                 'review'
@@ -96,7 +96,7 @@ class CustomerReviewController extends Controller
 
         DB::transaction(function () use ($request, $customer, $item, $data) {
             $mediaIds = collect($request->file('images', []))
-                ->map(fn($file) => ReviewImages::store($file))
+                ->map(fn ($file) => ReviewImages::store($file))
                 ->values()
                 ->all();
 
@@ -116,7 +116,7 @@ class CustomerReviewController extends Controller
             ? 'Thank you! Your review has been published.'
             : 'Thank you! Your review was submitted and will appear after approval.';
 
-                // Reviews sent from the product page return to that page.
+        // Reviews sent from the product page return to that page.
         $redirect = $request->input('from') === 'product'
             ? redirect()->back()
             : redirect()->route('account.orders');

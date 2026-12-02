@@ -6,12 +6,18 @@ use App\Enums\OrderStatus;
 use App\Filament\Resources\AbandonedCarts\AbandonedCartResource;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Products\ProductResource;
+use App\Filament\Resources\Reviews\ReviewResource;
+use App\Models\AbandonedCart;
+use App\Models\Product;
+use App\Models\ProductVariation;
+use App\Models\Review;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class Dashboard extends BaseDashboard
@@ -55,7 +61,7 @@ class Dashboard extends BaseDashboard
         $uid = (int) $user->id;
 
         // Only a Sales Executive sees "own orders only". Admin, Super Admin and every other role see the whole shop.
-        $mine = !$user->isSuperAdmin() && $user->role?->name === User::SALES_ROLE;
+        $mine = ! $user->isSuperAdmin() && $user->role?->name === User::SALES_ROLE;
 
         $now = Carbon::now(self::TZ);
 
@@ -132,7 +138,7 @@ class Dashboard extends BaseDashboard
             ];
 
             // A Sales Executive sees order counts only, never money amounts.
-            $cards = array_values(array_filter($cards, fn(array $c) => !$c['money']));
+            $cards = array_values(array_filter($cards, fn (array $c) => ! $c['money']));
         } else {
             $newCustomers = $this->customerCount($monthFrom, $todayTo);
             $prevCustomers = $this->customerCount($prevMonthFrom, $prevMonthTo);
@@ -161,7 +167,7 @@ class Dashboard extends BaseDashboard
         ];
 
         $counts = $this->orders($mine, $uid)
-            ->whereIn('o.status', array_map(fn(array $row) => $row[0]->value, $open))
+            ->whereIn('o.status', array_map(fn (array $row) => $row[0]->value, $open))
             ->selectRaw('o.status, COUNT(*) as c')
             ->groupBy('o.status')
             ->pluck('c', 'status');
@@ -198,22 +204,22 @@ class Dashboard extends BaseDashboard
         // Recent orders for everyone, low stock and reviews only for people allowed to manage them.
         $recent = $this->recentOrders($mine, $uid);
 
-        $lowStock = (!$mine && ProductResource::canViewAny()) ? $this->lowStock() : null;
+        $lowStock = (! $mine && ProductResource::canViewAny()) ? $this->lowStock() : null;
 
         $pendingReviews = 0;
         $reviewsUrl = '#';
 
-        if (!$mine && $user->hasPermission('reviews', 'view')) {
-            $pendingReviews = \App\Models\Review::where('status', 'pending')->count();
+        if (! $mine && $user->hasPermission('reviews', 'view')) {
+            $pendingReviews = Review::where('status', 'pending')->count();
 
-            if (class_exists(\App\Filament\Resources\Reviews\ReviewResource::class)) {
-                $reviewsUrl = \App\Filament\Resources\Reviews\ReviewResource::getUrl('index');
+            if (class_exists(ReviewResource::class)) {
+                $reviewsUrl = ReviewResource::getUrl('index');
             }
         }
 
         $abandoned = null;
 
-        if (!$mine && $user->hasPermission('abandoned-carts', 'view')) {
+        if (! $mine && $user->hasPermission('abandoned-carts', 'view')) {
             $abandoned = $this->abandonedCarts();
         }
 
@@ -241,7 +247,7 @@ class Dashboard extends BaseDashboard
 
     private function saleStatuses(): array
     {
-        return array_map(fn(OrderStatus $s) => $s->value, [
+        return array_map(fn (OrderStatus $s) => $s->value, [
             OrderStatus::Confirmed,
             OrderStatus::PreparedForDelivery,
             OrderStatus::InDelivery,
@@ -260,7 +266,7 @@ class Dashboard extends BaseDashboard
 
     private function orders(bool $mine, int $uid)
     {
-        return DB::table('orders as o')->when($mine, fn($q) => $q->where('o.assigned_to', $uid));
+        return DB::table('orders as o')->when($mine, fn ($q) => $q->where('o.assigned_to', $uid));
     }
 
     private function sales(Carbon $from, Carbon $to, bool $mine, int $uid): float
@@ -302,7 +308,7 @@ class Dashboard extends BaseDashboard
         $start = $now->copy()->subDays(6)->startOfDay();
         [$a, $b] = $this->bounds($start, $now->copy()->endOfDay());
 
-        $in = "'" . implode("','", $this->saleStatuses()) . "'";
+        $in = "'".implode("','", $this->saleStatuses())."'";
         $net = self::NET;
         $appOffset = now()->format('P');
         $dhakaOffset = $now->format('P');
@@ -433,7 +439,7 @@ class Dashboard extends BaseDashboard
 
         $max = (float) ($rows->max('amount') ?? 0);
 
-        return $rows->map(fn($r) => [
+        return $rows->map(fn ($r) => [
             'name' => $r->name,
             'qty' => (int) $r->qty,
             'amount' => (float) $r->amount,
@@ -458,7 +464,7 @@ class Dashboard extends BaseDashboard
 
         $max = (float) ($rows->max('amount') ?? 0);
 
-        return $rows->map(fn($r) => [
+        return $rows->map(fn ($r) => [
             'name' => $r->name,
             'orders' => (int) $r->orders,
             'amount' => (float) $r->amount,
@@ -496,14 +502,14 @@ class Dashboard extends BaseDashboard
      */
     private function lowStock(): array
     {
-        $vt = (new \App\Models\ProductVariation)->getTable();
-        $col = \Illuminate\Support\Facades\Schema::hasColumn($vt, 'stock_count') ? 'stock_count' : 'stock';
+        $vt = (new ProductVariation)->getTable();
+        $col = Schema::hasColumn($vt, 'stock_count') ? 'stock_count' : 'stock';
 
         $qty = "CASE WHEN EXISTS (SELECT 1 FROM {$vt} v WHERE v.product_id = products.id)
                 THEN (SELECT COALESCE(SUM(v.{$col}), 0) FROM {$vt} v WHERE v.product_id = products.id)
                 ELSE products.stock_count END";
 
-        $query = \App\Models\Product::query()->whereRaw("({$qty}) <= ?", [self::LOW_STOCK]);
+        $query = Product::query()->whereRaw("({$qty}) <= ?", [self::LOW_STOCK]);
 
         $total = (clone $query)->count();
 
@@ -513,7 +519,7 @@ class Dashboard extends BaseDashboard
             ->orderBy('qty')
             ->limit(5)
             ->get()
-            ->map(fn($p) => [
+            ->map(fn ($p) => [
                 'name' => $p->name,
                 'count' => (int) $p->qty,
                 'url' => ProductResource::getUrl('edit', ['record' => $p->id]),
@@ -525,16 +531,16 @@ class Dashboard extends BaseDashboard
     /** Customers who still have products in their cart, and how many of them nobody has called yet. */
     private function abandonedCarts(): array
     {
-        $carts = \App\Models\AbandonedCart::query()
+        $carts = AbandonedCart::query()
             ->whereHas('cartItems')
             ->with(['cartItems.product.variations', 'cartFollowUp'])
             ->get();
 
-        $pending = $carts->filter(fn($c) => !$c->cartFollowUp?->called);
+        $pending = $carts->filter(fn ($c) => ! $c->cartFollowUp?->called);
 
         return [
             'total' => $pending->count(),
-            'value' => (float) $pending->sum(fn($c) => AbandonedCartResource::cartValue($c)),
+            'value' => (float) $pending->sum(fn ($c) => AbandonedCartResource::cartValue($c)),
             'url' => AbandonedCartResource::getUrl('index'),
         ];
     }

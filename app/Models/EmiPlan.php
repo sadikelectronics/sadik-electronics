@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\Concerns\LogsActivity;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class EmiPlan extends Model
 {
     use LogsActivity;
+
     protected $fillable = ['bank_id', 'months', 'interest_percent'];
 
     protected function casts(): array

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Redirections;
 
+use App\Filament\Concerns\HasRolePermissions;
 use App\Filament\Resources\Redirections\Pages\ManageRedirections;
 use App\Models\Redirection;
 use BackedEnum;
@@ -19,7 +20,6 @@ use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRolePermissions;
 use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
@@ -28,6 +28,7 @@ class RedirectionResource extends Resource
     use HasRolePermissions;
 
     protected static ?string $model = Redirection::class;
+
     protected static ?int $navigationSort = 2;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowUturnRight;
@@ -99,22 +100,22 @@ class RedirectionResource extends Resource
                 TextColumn::make('type')->label('Type'),
                 TextColumn::make('status')
                     ->label('Active')
-                    ->formatStateUsing(fn(string $state) => self::STATUSES[$state] ?? $state),
+                    ->formatStateUsing(fn (string $state) => self::STATUSES[$state] ?? $state),
                 TextColumn::make('updated_at')->label('Updated At')->dateTime('d/m/Y h:i A'),
             ])
             ->filters([
                 Filter::make('to')
                     ->schema([TextInput::make('to')->label('Redirection To')->placeholder('Redirection To')])
-                    ->query(fn(Builder $query, array $data) => $query->when(
+                    ->query(fn (Builder $query, array $data) => $query->when(
                         $data['to'] ?? null,
-                        fn($q, $v) => $q->where('destination_url', 'like', "%{$v}%")
+                        fn ($q, $v) => $q->where('destination_url', 'like', "%{$v}%")
                     )),
 
                 Filter::make('from')
                     ->schema([TextInput::make('from')->label('Redirection From')->placeholder('Redirection From')])
-                    ->query(fn(Builder $query, array $data) => $query->when(
+                    ->query(fn (Builder $query, array $data) => $query->when(
                         $data['from'] ?? null,
-                        fn($q, $v) => $q->where('source_url', 'like', "%{$v}%")
+                        fn ($q, $v) => $q->where('source_url', 'like', "%{$v}%")
                     )),
                 SelectFilter::make('type')
                     ->label('Response Code')

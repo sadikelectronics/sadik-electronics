@@ -2,15 +2,21 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
+use App\Filament\Curator\SadikMediaTable;
 use App\Models\Order;
-use App\Observers\OrderObserver;
+use App\Models\Product;
+use App\Models\ProductVariation;
 use App\Models\SiteSetting;
+use App\Observers\OrderObserver;
+use App\Support\ImageVariants;
+use Awcodes\Curator\Models\Media;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
-use Illuminate\Support\HtmlString;
-use Illuminate\Support\Facades\View;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -28,31 +34,31 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         config([
-            'curator.resource.tables.table' => \App\Filament\Curator\SadikMediaTable::class,
+            'curator.resource.tables.table' => SadikMediaTable::class,
         ]);
 
         Order::observe(OrderObserver::class);
 
         // Small WebP copies for every uploaded image (see App\Support\ImageVariants)
-        \Awcodes\Curator\Models\Media::saved(function ($media) {
-            \App\Support\ImageVariants::generate($media, $media->wasChanged(['path', 'width', 'height', 'size']));
+        Media::saved(function ($media) {
+            ImageVariants::generate($media, $media->wasChanged(['path', 'width', 'height', 'size']));
         });
-        \Awcodes\Curator\Models\Media::deleted(fn($media) => \App\Support\ImageVariants::forget($media));
+        Media::deleted(fn ($media) => ImageVariants::forget($media));
 
         View::composer(['layouts.store', 'partials.*'], function ($view) {
             $view->with('site', SiteSetting::current());
         });
 
         // Local only: log every place that loads a relation inside a loop (N+1 queries)
-        Model::preventLazyLoading(!$this->app->isProduction());
+        Model::preventLazyLoading(! $this->app->isProduction());
         Model::handleLazyLoadingViolationUsing(function ($model, $relation) {
-            logger()->warning('Lazy loading: ' . get_class($model) . '::' . $relation . ' @ ' . request()->fullUrl());
+            logger()->warning('Lazy loading: '.get_class($model).'::'.$relation.' @ '.request()->fullUrl());
         });
 
         // Order List: "Website" pill under the code, status pill under "Assigned to".
         FilamentView::registerRenderHook(
             PanelsRenderHook::HEAD_END,
-            fn() => new HtmlString('<style>
+            fn () => new HtmlString('<style>
                 td.oc-source::after {
                     content: attr(data-source);
                     display: inline-block;
@@ -79,9 +85,9 @@ class AppServiceProvider extends ServiceProvider
         );
 
         // Mark the product feed as outdated whenever a product or variation changes.
-        foreach ([\App\Models\Product::class, \App\Models\ProductVariation::class] as $model) {
-            $model::saved(fn () => \Illuminate\Support\Facades\Cache::put('feeds.dirty', true, now()->addDay()));
-            $model::deleted(fn () => \Illuminate\Support\Facades\Cache::put('feeds.dirty', true, now()->addDay()));
+        foreach ([Product::class, ProductVariation::class] as $model) {
+            $model::saved(fn () => Cache::put('feeds.dirty', true, now()->addDay()));
+            $model::deleted(fn () => Cache::put('feeds.dirty', true, now()->addDay()));
         }
     }
 }

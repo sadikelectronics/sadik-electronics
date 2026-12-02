@@ -2,34 +2,33 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Resources\Brands\BrandResource;
+use App\Filament\Resources\Categories\CategoryResource;
+use App\Filament\Resources\Products\ProductResource;
+use App\Models\Order;
+use Awcodes\Curator\CuratorPlugin;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Enums\ThemeMode;
+use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
 use Filament\Panel;
-use Filament\Facades\Filament;
 use Filament\PanelProvider;
+use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
-use Illuminate\View\Middleware\ShareErrorsFromSession;
-use Filament\View\PanelsRenderHook;
-use Illuminate\Support\HtmlString;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
-use App\Filament\Resources\Categories\CategoryResource;
-use App\Filament\Resources\Brands\BrandResource;
-use App\Filament\Resources\Products\ProductResource;
-use Filament\Navigation\NavigationGroup;
-use Filament\Navigation\NavigationItem;
-use Filament\Support\Icons\Heroicon;
-use Awcodes\Curator\CuratorPlugin;
-use App\Models\Order;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\HtmlString;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -75,26 +74,26 @@ class AdminPanelProvider extends PanelProvider
             ->navigationItems([
                 NavigationItem::make('Add New')
                     ->group('Product Manage')
-                    ->url(fn(): string => ProductResource::getUrl('create'))
-                    ->isActiveWhen(fn(): bool => request()->routeIs(ProductResource::getRouteBaseName() . '.create'))
-                    ->visible(fn(): bool => ProductResource::canCreate())
+                    ->url(fn (): string => ProductResource::getUrl('create'))
+                    ->isActiveWhen(fn (): bool => request()->routeIs(ProductResource::getRouteBaseName().'.create'))
+                    ->visible(fn (): bool => ProductResource::canCreate())
                     ->sort(1),
                 NavigationItem::make('Add New')
                     ->group('Category Manage')
-                    ->url(fn(): string => CategoryResource::getUrl('create'))
-                    ->isActiveWhen(fn(): bool => request()->routeIs(CategoryResource::getRouteBaseName() . '.create'))
-                    ->visible(fn(): bool => CategoryResource::canCreate())
+                    ->url(fn (): string => CategoryResource::getUrl('create'))
+                    ->isActiveWhen(fn (): bool => request()->routeIs(CategoryResource::getRouteBaseName().'.create'))
+                    ->visible(fn (): bool => CategoryResource::canCreate())
                     ->sort(1),
                 NavigationItem::make('Add New Brand')
                     ->group('Brand Manage')
-                    ->url(fn(): string => BrandResource::getUrl('create'))
-                    ->isActiveWhen(fn(): bool => request()->routeIs(BrandResource::getRouteBaseName() . '.create'))
-                    ->visible(fn(): bool => BrandResource::canCreate())
+                    ->url(fn (): string => BrandResource::getUrl('create'))
+                    ->isActiveWhen(fn (): bool => request()->routeIs(BrandResource::getRouteBaseName().'.create'))
+                    ->visible(fn (): bool => BrandResource::canCreate())
                     ->sort(1),
             ])
             ->plugins([
                 CuratorPlugin::make()
-                    ->registerNavigation(fn(): bool => Filament::auth()->user()?->hasPermission('media', 'view') ?? false),
+                    ->registerNavigation(fn (): bool => Filament::auth()->user()?->hasPermission('media', 'view') ?? false),
             ])
             ->authenticatedRoutes(function () {
                 Route::get('/orders/{order}/invoice', function (int $order) {
@@ -107,7 +106,7 @@ class AdminPanelProvider extends PanelProvider
             })
             ->renderHook(
                 PanelsRenderHook::USER_MENU_BEFORE,
-                fn() => new HtmlString('<span style="font-size:.875rem;font-weight:500;">' . e(auth()->user()->name) . '</span>'),
+                fn () => new HtmlString('<span style="font-size:.875rem;font-weight:500;">'.e(auth()->user()->name).'</span>'),
             )
             ->defaultThemeMode(ThemeMode::Light)
             ->colors([

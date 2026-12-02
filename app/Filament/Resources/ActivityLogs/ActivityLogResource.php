@@ -14,6 +14,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class ActivityLogResource extends Resource
 {
@@ -34,14 +35,17 @@ class ActivityLogResource extends Resource
     {
         return false;
     }
-    public static function canEdit(\Illuminate\Database\Eloquent\Model $record): bool
+
+    public static function canEdit(Model $record): bool
     {
         return false;
     }
-    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
+
+    public static function canDelete(Model $record): bool
     {
         return false;
     }
+
     public static function canDeleteAny(): bool
     {
         return false;
@@ -57,16 +61,16 @@ class ActivityLogResource extends Resource
             TextEntry::make('action')->badge(),
             TextEntry::make('subject_type')
                 ->label('Item')
-                ->formatStateUsing(fn(string $state) => class_basename($state)),
+                ->formatStateUsing(fn (string $state) => class_basename($state)),
             TextEntry::make('subject_label')->label('Name')->placeholder('-'),
             TextEntry::make('ip_address')->label('IP address')->placeholder('-'),
             TextEntry::make('changes')
                 ->label('What changed')
                 ->columnSpanFull()
                 ->html()
-                ->state(fn(ActivityLog $record) => collect($record->changes ?? [])
-                    ->map(fn($c, $field) => '<b>' . e($field) . '</b>: '
-                        . e($c['old'] ?? 'None') . ' &rarr; ' . e($c['new'] ?? 'None'))
+                ->state(fn (ActivityLog $record) => collect($record->changes ?? [])
+                    ->map(fn ($c, $field) => '<b>'.e($field).'</b>: '
+                        .e($c['old'] ?? 'None').' &rarr; '.e($c['new'] ?? 'None'))
                     ->implode('<br>'))
                 ->placeholder('-'),
         ]);
@@ -87,14 +91,14 @@ class ActivityLogResource extends Resource
                     ->searchable(),
                 TextColumn::make('action')
                     ->badge()
-                    ->color(fn(string $state) => match ($state) {
+                    ->color(fn (string $state) => match ($state) {
                         'created' => 'success',
                         'deleted' => 'danger',
                         default => 'warning',
                     }),
                 TextColumn::make('subject_type')
                     ->label('Item')
-                    ->formatStateUsing(fn(string $state) => class_basename($state)),
+                    ->formatStateUsing(fn (string $state) => class_basename($state)),
                 TextColumn::make('subject_label')
                     ->label('Name')
                     ->searchable(),
@@ -110,8 +114,8 @@ class ActivityLogResource extends Resource
                     ->options(['created' => 'Created', 'updated' => 'Updated', 'deleted' => 'Deleted']),
                 SelectFilter::make('subject_type')
                     ->label('Item')
-                    ->options(fn() => ActivityLog::query()->distinct()->pluck('subject_type')
-                        ->mapWithKeys(fn($t) => [$t => class_basename($t)])->all()),
+                    ->options(fn () => ActivityLog::query()->distinct()->pluck('subject_type')
+                        ->mapWithKeys(fn ($t) => [$t => class_basename($t)])->all()),
             ])
             ->recordActions([
                 ViewAction::make(),

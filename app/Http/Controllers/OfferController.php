@@ -38,8 +38,8 @@ class OfferController extends Controller
         $query = $offer->products()->with($with)->where('products.status', '!=', 'draft');
 
         match ($sort) {
-            'price_asc' => $query->reorder()->orderByRaw($effective . ' asc'),
-            'price_desc' => $query->reorder()->orderByRaw($effective . ' desc'),
+            'price_asc' => $query->reorder()->orderByRaw($effective.' asc'),
+            'price_desc' => $query->reorder()->orderByRaw($effective.' desc'),
             'newest' => $query->reorder()->orderByDesc('products.id'),
             'name' => $query->reorder()->orderBy('products.name'),
             default => null,
@@ -49,8 +49,8 @@ class OfferController extends Controller
 
         // Thumbnails: first gallery item (Curator media id) for each product, loaded in one query
         $mediaIds = $products->getCollection()
-            ->map(fn($p) => is_array($p->gallery) ? ($p->gallery[0] ?? null) : null)
-            ->filter(fn($v) => is_numeric($v))
+            ->map(fn ($p) => is_array($p->gallery) ? ($p->gallery[0] ?? null) : null)
+            ->filter(fn ($v) => is_numeric($v))
             ->unique()
             ->values();
 

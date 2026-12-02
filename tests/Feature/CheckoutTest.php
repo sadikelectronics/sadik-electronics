@@ -13,7 +13,7 @@ use Tests\TestCase;
 
 class CheckoutTest extends TestCase
 {
-    use RefreshDatabase, BuildsShop;
+    use BuildsShop, RefreshDatabase;
 
     private const PLACE = 'http://localhost/checkout/place';
 
@@ -76,8 +76,8 @@ class CheckoutTest extends TestCase
 
         $this->postJson(self::PLACE, $this->payload($s['delivery']->id))->assertOk();
 
-        Mail::assertQueued(OrderMail::class, fn($m) => $m->hasTo('customer@example.com') && !$m->forAdmin);
-        Mail::assertQueued(OrderMail::class, fn($m) => $m->hasTo('alerts@example.com') && $m->forAdmin);
+        Mail::assertQueued(OrderMail::class, fn ($m) => $m->hasTo('customer@example.com') && ! $m->forAdmin);
+        Mail::assertQueued(OrderMail::class, fn ($m) => $m->hasTo('alerts@example.com') && $m->forAdmin);
     }
 
     public function test_out_of_stock_product_blocks_the_order(): void

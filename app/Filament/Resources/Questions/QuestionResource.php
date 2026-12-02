@@ -40,7 +40,7 @@ class QuestionResource extends Resource
     /** Number of questions still waiting for an answer. */
     public static function getNavigationBadge(): ?string
     {
-        $count = Question::where(fn($q) => $q->whereNull('answer')->orWhere('answer', ''))->count();
+        $count = Question::where(fn ($q) => $q->whereNull('answer')->orWhere('answer', ''))->count();
 
         return $count > 0 ? (string) $count : null;
     }
@@ -123,8 +123,8 @@ class QuestionResource extends Resource
                 Filter::make('unanswered')
                     ->label('Unanswered only')
                     ->toggle()
-                    ->query(fn(Builder $query) => $query->where(
-                        fn($q) => $q->whereNull('answer')->orWhere('answer', '')
+                    ->query(fn (Builder $query) => $query->where(
+                        fn ($q) => $q->whereNull('answer')->orWhere('answer', '')
                     )),
             ])
             ->defaultSort('created_at', 'desc')

@@ -25,7 +25,7 @@ class EditOffer extends EditRecord
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        $data['product_ids'] = $this->record->products()->pluck('products.id')->map(fn($i) => (int) $i)->all();
+        $data['product_ids'] = $this->record->products()->pluck('products.id')->map(fn ($i) => (int) $i)->all();
 
         return $data;
     }

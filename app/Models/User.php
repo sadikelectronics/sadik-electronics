@@ -1,14 +1,14 @@
 <?php
 
 namespace App\Models;
-use App\Models\Concerns\LogsActivity;
 
+use App\Models\Concerns\LogsActivity;
 use Database\Factories\UserFactory;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
+use Filament\Facades\Filament;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
-use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,7 +21,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, LogsActivity;
+    use HasFactory, LogsActivity, Notifiable;
 
     /** The role whose people can be assigned orders and appear in sales reports. */
     public const SALES_ROLE = 'Sales Executive';
@@ -68,7 +68,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function saveAppAuthenticationSecret(?string $secret): void
     {
         // Turning it off is only allowed for super admins; staff must keep it on.
-        if ($secret === null && !(Filament::auth()->user()?->isSuperAdmin() ?? false)) {
+        if ($secret === null && ! (Filament::auth()->user()?->isSuperAdmin() ?? false)) {
             return;
         }
 
@@ -89,7 +89,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function saveAppAuthenticationRecoveryCodes(?array $codes): void
     {
         // Same rule: recovery codes can only be cleared by a super admin.
-        if ($codes === null && !(Filament::auth()->user()?->isSuperAdmin() ?? false)) {
+        if ($codes === null && ! (Filament::auth()->user()?->isSuperAdmin() ?? false)) {
             return;
         }
 

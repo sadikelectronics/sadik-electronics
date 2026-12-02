@@ -6,6 +6,7 @@ use Awcodes\Curator\Models\Media;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ReviewImages
 {
@@ -21,14 +22,14 @@ class ReviewImages
             'image/jpeg' => 'jpg',
             'image/png' => 'png',
             'image/webp' => 'webp',
-            default => throw \Illuminate\Validation\ValidationException::withMessages([
+            default => throw ValidationException::withMessages([
                 'images' => 'Only JPG, PNG or WEBP images are allowed.',
             ]),
         };
         $base = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'review';
-        $name = $base . '-' . Str::random(8);
+        $name = $base.'-'.Str::random(8);
 
-        $path = $file->storeAs($directory, $name . '.' . $ext, $disk);
+        $path = $file->storeAs($directory, $name.'.'.$ext, $disk);
 
         $attributes = [
             'disk' => $disk,

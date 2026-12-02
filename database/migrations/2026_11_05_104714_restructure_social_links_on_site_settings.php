@@ -5,7 +5,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     private array $networks = ['facebook', 'instagram', 'youtube', 'linkedin', 'tiktok', 'twitter', 'whatsapp'];
 
     public function up(): void
@@ -19,7 +20,7 @@ return new class extends Migration {
         if ($row) {
             $links = [];
             foreach ($this->networks as $network) {
-                if (!empty($row->{$network})) {
+                if (! empty($row->{$network})) {
                     $links[] = ['network' => $network, 'url' => $row->{$network}];
                 }
             }

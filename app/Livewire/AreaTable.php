@@ -45,9 +45,9 @@ class AreaTable extends Component implements HasActions, HasSchemas, HasTable
 
             Select::make('city_id')
                 ->label('City')
-                ->options(fn() => City::orderBy('name')->pluck('name', 'id'))
+                ->options(fn () => City::orderBy('name')->pluck('name', 'id'))
                 ->searchable()
-                ->default(fn() => $this->cityId)
+                ->default(fn () => $this->cityId)
                 ->required(),
         ];
     }
@@ -55,22 +55,22 @@ class AreaTable extends Component implements HasActions, HasSchemas, HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->query(fn() => Area::query()->where('city_id', $this->cityId ?? 0))
-            ->heading(fn() => $this->cityId ? 'Areas of ' . City::find($this->cityId)?->name : 'Areas')
+            ->query(fn () => Area::query()->where('city_id', $this->cityId ?? 0))
+            ->heading(fn () => $this->cityId ? 'Areas of '.City::find($this->cityId)?->name : 'Areas')
             ->columns([
                 TextColumn::make('id')->label('ID'),
                 TextColumn::make('name')->label('Area')->searchable(),
             ])
             ->defaultSort('id')
             ->paginated(false)
-            ->emptyStateHeading(fn() => $this->cityId ? 'No areas yet' : 'Select a city to see its areas')
+            ->emptyStateHeading(fn () => $this->cityId ? 'No areas yet' : 'Select a city to see its areas')
             ->headerActions([
                 CreateAction::make()
                     ->model(Area::class)
                     ->label('Add New')
                     ->modalHeading('Add area')
                     ->schema($this->fields())
-                    ->visible(fn() => filled($this->cityId)),
+                    ->visible(fn () => filled($this->cityId)),
             ])
             ->recordActions([
                 EditAction::make()

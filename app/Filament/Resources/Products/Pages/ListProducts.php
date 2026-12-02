@@ -24,7 +24,7 @@ class ListProducts extends ListRecords
                 ->label('Export CSV')
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
-                ->visible(fn() => Filament::auth()->user()?->hasPermission('products', 'view') ?? false)
+                ->visible(fn () => Filament::auth()->user()?->hasPermission('products', 'view') ?? false)
                 ->modalHeading('Export products')
                 ->modalDescription('Variable products get one row per variation.')
                 ->modalSubmitActionLabel('Download CSV')
@@ -40,13 +40,13 @@ class ListProducts extends ListRecords
                         ->label('Brand')
                         ->placeholder('All brands')
                         ->searchable()
-                        ->options(fn() => Brand::query()->orderBy('name')->pluck('name', 'id')->all()),
+                        ->options(fn () => Brand::query()->orderBy('name')->pluck('name', 'id')->all()),
 
                     Select::make('category')
                         ->label('Category')
                         ->placeholder('All categories')
                         ->searchable()
-                        ->options(fn() => Category::query()->orderBy('name')->pluck('name', 'id')->all()),
+                        ->options(fn () => Category::query()->orderBy('name')->pluck('name', 'id')->all()),
 
                     Select::make('stock')
                         ->label('Stock')
@@ -54,7 +54,7 @@ class ListProducts extends ListRecords
                         ->native(false)
                         ->options(['in' => 'In stock', 'out' => 'Out of stock']),
                 ])
-                ->action(fn(array $data) => ProductsCsv::download($data)),
+                ->action(fn (array $data) => ProductsCsv::download($data)),
 
             CreateAction::make(),
         ];

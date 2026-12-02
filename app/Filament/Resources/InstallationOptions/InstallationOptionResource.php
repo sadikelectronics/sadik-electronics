@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\InstallationOptions;
 
+use App\Filament\Concerns\HasRolePermissions;
 use App\Filament\Resources\InstallationOptions\Pages\ManageInstallationOptions;
 use App\Models\InstallationOption;
 use BackedEnum;
@@ -12,13 +13,13 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
-use App\Filament\Concerns\HasRolePermissions;
 use Filament\Tables\Table;
 use UnitEnum;
 
 class InstallationOptionResource extends Resource
 {
     use HasRolePermissions;
+
     protected static ?string $model = InstallationOption::class;
 
     protected static string|BackedEnum|null $navigationIcon = null;
@@ -67,8 +68,8 @@ class InstallationOptionResource extends Resource
 
                 TextColumn::make('status')
                     ->badge()
-                    ->color(fn($state) => $state === 'active' ? 'success' : 'danger')
-                    ->formatStateUsing(fn($state) => ucfirst($state)),
+                    ->color(fn ($state) => $state === 'active' ? 'success' : 'danger')
+                    ->formatStateUsing(fn ($state) => ucfirst($state)),
             ])
             ->defaultSort('id')
             ->recordUrl(null)

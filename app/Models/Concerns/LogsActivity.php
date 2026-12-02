@@ -11,7 +11,7 @@ trait LogsActivity
 {
     protected static function bootLogsActivity(): void
     {
-        static::created(fn(Model $model) => $model->recordActivity('created'));
+        static::created(fn (Model $model) => $model->recordActivity('created'));
 
         static::updated(function (Model $model) {
             $changes = $model->activityChanges();
@@ -21,7 +21,7 @@ trait LogsActivity
             }
         });
 
-        static::deleted(fn(Model $model) => $model->recordActivity('deleted'));
+        static::deleted(fn (Model $model) => $model->recordActivity('deleted'));
     }
 
     /** Fields whose values must never be written to the log. */
@@ -43,7 +43,7 @@ trait LogsActivity
             }
         }
 
-        return '#' . $this->getKey();
+        return '#'.$this->getKey();
     }
 
     public function activityChanges(): array
@@ -89,7 +89,7 @@ trait LogsActivity
         try {
             $user = Filament::auth()->user();
 
-            if (!$user) {
+            if (! $user) {
                 return; // only staff actions in the admin are logged
             }
 

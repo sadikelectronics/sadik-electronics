@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Sliders;
 
+use App\Filament\Concerns\HasRolePermissions;
 use App\Filament\Resources\Sliders\Pages\ManageSliders;
 use App\Models\Slider;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
@@ -13,7 +14,6 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-use App\Filament\Concerns\HasRolePermissions;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -25,6 +25,7 @@ use UnitEnum;
 class SliderResource extends Resource
 {
     use HasRolePermissions;
+
     protected static ?string $model = Slider::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
@@ -65,7 +66,7 @@ class SliderResource extends Resource
                 TextColumn::make('name')->label('Name')->wrap()->searchable(),
                 TextColumn::make('url')->label('Url')->limit(40),
                 TextColumn::make('priority')->label('Priority'),
-                TextColumn::make('status')->label('Status')->formatStateUsing(fn(string $state) => self::STATUSES[$state] ?? $state),
+                TextColumn::make('status')->label('Status')->formatStateUsing(fn (string $state) => self::STATUSES[$state] ?? $state),
             ])
             ->recordActions([
                 EditAction::make()->label('')->color('success')->tooltip('Edit')->modalHeading('Slider Form'),

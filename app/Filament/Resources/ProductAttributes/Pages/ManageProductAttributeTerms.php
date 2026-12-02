@@ -27,7 +27,7 @@ class ManageProductAttributeTerms extends ManageRelatedRecords
 
     public function getTitle(): string
     {
-        return $this->getRecord()->name . ' — Terms';
+        return $this->getRecord()->name.' — Terms';
     }
 
     public function form(Schema $schema): Schema
@@ -38,7 +38,7 @@ class ManageProductAttributeTerms extends ManageRelatedRecords
                 ->maxLength(255)
                 ->unique(
                     ignoreRecord: true,
-                    modifyRuleUsing: fn(Unique $rule) => $rule->where('product_attribute_id', $this->getRecord()->getKey()),
+                    modifyRuleUsing: fn (Unique $rule) => $rule->where('product_attribute_id', $this->getRecord()->getKey()),
                 )
                 ->helperText('Name for the term (shown on the front-end).'),
         ]);
@@ -62,7 +62,7 @@ class ManageProductAttributeTerms extends ManageRelatedRecords
                 Action::make('back')
                     ->label('Back to attributes')
                     ->color('gray')
-                    ->url(fn(): string => ProductAttributeResource::getUrl()),
+                    ->url(fn (): string => ProductAttributeResource::getUrl()),
             ])
             ->recordActions([
                 EditAction::make()->modalHeading('Edit value'),

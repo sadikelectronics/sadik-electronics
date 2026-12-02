@@ -13,6 +13,6 @@ trait HasWhatsAppNumber
             return $digits;
         }
 
-        return str_starts_with($digits, '0') ? '88' . $digits : $digits;
+        return str_starts_with($digits, '0') ? '88'.$digits : $digits;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Concerns\HasPagePermission;
 use App\Models\RewardSetting;
 use BackedEnum;
 use Filament\Forms\Components\TextInput;
@@ -9,7 +10,6 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use App\Filament\Concerns\HasPagePermission;
 use UnitEnum;
 
 class CustomerRewardPoints extends Page

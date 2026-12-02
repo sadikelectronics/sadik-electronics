@@ -79,8 +79,8 @@ class CategoryController extends Controller
         $products = $query->with($with)->paginate(20)->withQueryString();
 
         $mediaIds = $products->getCollection()
-            ->map(fn($p) => is_array($p->gallery) ? ($p->gallery[0] ?? null) : null)
-            ->filter(fn($v) => is_numeric($v))
+            ->map(fn ($p) => is_array($p->gallery) ? ($p->gallery[0] ?? null) : null)
+            ->filter(fn ($v) => is_numeric($v))
             ->unique()
             ->values();
 
@@ -117,11 +117,11 @@ class CategoryController extends Controller
 
         $own = 'CASE WHEN products.sale_price IS NOT NULL AND products.sale_price > 0 AND products.sale_price < products.regular_price THEN products.sale_price ELSE products.regular_price END';
 
-        if (!method_exists(Product::class, 'variations')) {
+        if (! method_exists(Product::class, 'variations')) {
             return $expr = $own;
         }
 
-        $rel = (new Product())->variations();
+        $rel = (new Product)->variations();
         $table = $rel->getRelated()->getTable();
         $fk = $rel->getForeignKeyName();
 
@@ -134,7 +134,7 @@ class CategoryController extends Controller
     private function inCategories(Builder $query, array $ids): Builder
     {
         if (method_exists(Product::class, 'categories')) {
-            return $query->whereHas('categories', fn($q) => $q->whereIn('categories.id', $ids));
+            return $query->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $ids));
         }
 
         if (Schema::hasColumn('products', 'category_id')) {

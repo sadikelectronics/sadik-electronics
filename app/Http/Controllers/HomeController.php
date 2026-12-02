@@ -5,17 +5,18 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\HomeBanner;
 use App\Models\HomeSection;
+use App\Models\HomeSeo;
 use App\Models\Product;
 use App\Models\Slider;
 use App\Models\Wishlist;
-use App\Models\HomeSeo;
+use App\Support\SiteCache;
 use Awcodes\Curator\Models\Media;
 
 class HomeController extends Controller
 {
     public function index()
     {
-        $content = \App\Support\SiteCache::remember('home.content', fn() => [
+        $content = SiteCache::remember('home.content', fn () => [
             'sections' => HomeSection::where('is_active', true)->orderBy('priority')->orderBy('id')->get(),
             'sliders' => Slider::with('image')->where('status', 'active')->orderBy('priority')->orderByDesc('id')->get(),
             'top' => HomeBanner::forPosition('top'),
@@ -24,8 +25,8 @@ class HomeController extends Controller
         ]);
 
         $sections = $content['sections'];
-        $productIds = $sections->where('type', 'products')->flatMap(fn($s) => $s->product_ids ?? [])->unique()->values();
-        $categoryIds = $sections->where('type', 'categories')->flatMap(fn($s) => $s->category_ids ?? [])->unique()->values();
+        $productIds = $sections->where('type', 'products')->flatMap(fn ($s) => $s->product_ids ?? [])->unique()->values();
+        $categoryIds = $sections->where('type', 'categories')->flatMap(fn ($s) => $s->category_ids ?? [])->unique()->values();
 
         $with = ['variations', 'image'];
         if (method_exists(Product::class, 'reviews')) {
@@ -62,7 +63,7 @@ class HomeController extends Controller
 
         foreach ($sections->where('type', 'image') as $s) {
             foreach ($s->images ?? [] as $img) {
-                if (!empty($img['image_id'])) {
+                if (! empty($img['image_id'])) {
                     $mediaIds->push($img['image_id']);
                 }
             }

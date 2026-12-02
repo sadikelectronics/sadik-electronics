@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\Concerns\LogsActivity;
+use Illuminate\Database\Eloquent\Model;
 
 class RewardSetting extends Model
 {
     use LogsActivity;
+
     protected $fillable = ['taka_per_point', 'purchase_per_point', 'min_redeem_points'];
 
     protected function casts(): array

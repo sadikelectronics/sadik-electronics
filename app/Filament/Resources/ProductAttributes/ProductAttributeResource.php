@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ProductAttributes;
 
+use App\Filament\Concerns\HasRolePermissions;
 use App\Filament\Resources\ProductAttributes\Pages\ManageProductAttributes;
 use App\Filament\Resources\ProductAttributes\Pages\ManageProductAttributeTerms;
 use App\Models\ProductAttribute;
@@ -16,12 +17,12 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use App\Filament\Concerns\HasRolePermissions;
 use UnitEnum;
 
 class ProductAttributeResource extends Resource
 {
     use HasRolePermissions;
+
     protected static ?string $model = ProductAttribute::class;
 
     protected static ?string $slug = 'attributes';
@@ -50,14 +51,14 @@ class ProductAttributeResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn(Builder $query) => $query->with('values'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('values'))
             ->columns([
                 TextColumn::make('name')
                     ->label('Name'),
 
                 TextColumn::make('terms')
                     ->label('Terms')
-                    ->state(fn(ProductAttribute $record) => $record->values->pluck('name')->implode(', '))
+                    ->state(fn (ProductAttribute $record) => $record->values->pluck('name')->implode(', '))
                     ->wrap()
                     ->limit(200),
             ])
@@ -70,7 +71,7 @@ class ProductAttributeResource extends Resource
                 Action::make('terms')
                     ->label('Terms')
                     ->icon(Heroicon::OutlinedEye)
-                    ->url(fn(ProductAttribute $record): string => static::getUrl('terms', ['record' => $record])),
+                    ->url(fn (ProductAttribute $record): string => static::getUrl('terms', ['record' => $record])),
                 DeleteAction::make(),
             ]);
     }

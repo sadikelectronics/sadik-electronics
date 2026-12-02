@@ -32,7 +32,7 @@ class CouponForm
                             ->required()
                             ->maxLength(40)
                             ->unique(ignoreRecord: true)
-                            ->dehydrateStateUsing(fn($state) => strtoupper(trim((string) $state)))
+                            ->dehydrateStateUsing(fn ($state) => strtoupper(trim((string) $state)))
                             ->columnSpanFull(),
 
                         TextInput::make('amount')
@@ -41,7 +41,7 @@ class CouponForm
                             ->required()
                             ->numeric()
                             ->minValue(0.01)
-                            ->maxValue(fn(Get $get) => $get('type') === 'percentage' ? 100 : null),
+                            ->maxValue(fn (Get $get) => $get('type') === 'percentage' ? 100 : null),
 
                         Select::make('type')
                             ->label('Discount Type')
@@ -75,22 +75,22 @@ class CouponForm
                             ->allowHtml()
                             ->live()
                             ->dehydrated(false)
-                            ->getSearchResultsUsing(fn(string $search): array => Product::query()
-                                ->where('name', 'like', '%' . $search . '%')
+                            ->getSearchResultsUsing(fn (string $search): array => Product::query()
+                                ->where('name', 'like', '%'.$search.'%')
                                 ->orderBy('name')
                                 ->limit(30)
                                 ->get()
-                                ->mapWithKeys(fn(Product $p) => [$p->id => self::productLabel($p)])
+                                ->mapWithKeys(fn (Product $p) => [$p->id => self::productLabel($p)])
                                 ->all())
-                            ->getOptionLabelUsing(fn($value): ?string => ($p = Product::find($value)) ? self::productLabel($p) : null)
+                            ->getOptionLabelUsing(fn ($value): ?string => ($p = Product::find($value)) ? self::productLabel($p) : null)
                             ->afterStateUpdated(function ($state, Set $set, Get $get) {
-                                if (!$state) {
+                                if (! $state) {
                                     return;
                                 }
 
                                 $ids = array_map('intval', (array) ($get('product_ids') ?? []));
 
-                                if (!in_array((int) $state, $ids, true)) {
+                                if (! in_array((int) $state, $ids, true)) {
                                     $ids[] = (int) $state;
                                 }
 
@@ -103,18 +103,18 @@ class CouponForm
                             ->placeholder('Search category')
                             ->multiple()
                             ->searchable()
-                            ->options(fn() => Category::query()->orderBy('name')->pluck('name', 'id')->all()),
+                            ->options(fn () => Category::query()->orderBy('name')->pluck('name', 'id')->all()),
 
                         Hidden::make('product_ids')->default([]),
                     ]),
 
                 View::make('filament.coupons.product-list')
                     ->columnSpanFull()
-                    ->viewData(fn(Get $get): array => [
+                    ->viewData(fn (Get $get): array => [
                         'rows' => Product::query()
                             ->whereIn('id', (array) ($get('product_ids') ?? []))
                             ->get()
-                            ->map(fn(Product $p) => [
+                            ->map(fn (Product $p) => [
                                 'id' => $p->id,
                                 'name' => $p->name,
                                 'thumb' => self::thumb($p),
@@ -138,7 +138,7 @@ class CouponForm
         $img = self::thumb($product);
 
         return '<div style="display:flex;align-items:center;gap:10px">'
-            . ($img ? '<img src="' . e($img) . '" style="width:40px;height:40px;object-fit:contain;background:#fff;border-radius:4px">' : '')
-            . '<span>' . e($product->name) . '</span></div>';
+            .($img ? '<img src="'.e($img).'" style="width:40px;height:40px;object-fit:contain;background:#fff;border-radius:4px">' : '')
+            .'<span>'.e($product->name).'</span></div>';
     }
 }

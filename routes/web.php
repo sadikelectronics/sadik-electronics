@@ -1,27 +1,31 @@
 <?php
 
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CompareController;
+use App\Http\Controllers\CouponController;
 use App\Http\Controllers\CustomerAddressController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\CustomerOrderController;
-use App\Http\Controllers\CustomerRewardController;
-use App\Http\Controllers\PageController;
 use App\Http\Controllers\CustomerReviewController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\CartController;
-use App\Http\Controllers\CheckoutController;
-use App\Http\Controllers\WishlistController;
-use App\Http\Controllers\CompareController;
-use App\Http\Controllers\TrackOrderController;
-use App\Http\Controllers\QuestionController;
-use App\Http\Controllers\CouponController;
-use App\Http\Controllers\StockAlertController;
-use App\Http\Controllers\ReferralController;
-use App\Http\Controllers\OfferController;
-use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\SearchController;
+use App\Http\Controllers\CustomerRewardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OfferController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\ReferralController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\StockAlertController;
+use App\Http\Controllers\TrackOrderController;
+use App\Http\Controllers\WishlistController;
+use App\Mail\OrderMail;
+use App\Models\Order;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::domain(config('sadik.frontend_domain'))->group(function () {
     Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
@@ -92,7 +96,6 @@ Route::domain(config('sadik.frontend_domain'))->group(function () {
 
     Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
 
-
     Route::get('/offers', [OfferController::class, 'index'])->name('offers.index');
     Route::get('/offer/{slug}', [OfferController::class, 'show'])->where('slug', '[A-Za-z0-9\-_]+')->name('offers.show');
 
@@ -115,7 +118,7 @@ Route::domain(config('sadik.frontend_domain'))->group(function () {
     // Product questions (customer asks, admin answers)
     Route::post('/product-question', [QuestionController::class, 'store'])->middleware('throttle:6,1')->name('product-question.store');
 
-    //Compare Route
+    // Compare Route
     Route::get('/compare', [CompareController::class, 'index'])->name('compare.index');
     Route::get('/compare/search', [CompareController::class, 'search'])->middleware('throttle:60,1')->name('compare.search');
 
@@ -123,11 +126,11 @@ Route::domain(config('sadik.frontend_domain'))->group(function () {
         // Only these three files can be served.
         abort_unless(in_array($file, ['meta.xml', 'google.xml', 'tiktok.csv'], true), 404);
 
-        $path = \Illuminate\Support\Facades\Storage::disk('public')->path('feeds/' . $file);
+        $path = Storage::disk('public')->path('feeds/'.$file);
 
         // First request before any build: create the files now.
-        if (!is_file($path)) {
-            \Illuminate\Support\Facades\Artisan::call('feeds:generate');
+        if (! is_file($path)) {
+            Artisan::call('feeds:generate');
         }
 
         abort_unless(is_file($path), 404);
@@ -141,18 +144,18 @@ Route::domain(config('sadik.frontend_domain'))->group(function () {
     if (app()->environment('local')) {
         Route::get('/dev/mail-preview/{code?}', function (?string $code = null) {
             $order = $code
-                ? \App\Models\Order::where('code', $code)->firstOrFail()
-                : \App\Models\Order::latest('id')->firstOrFail();
+                ? Order::where('code', $code)->firstOrFail()
+                : Order::latest('id')->firstOrFail();
 
             $order->load(['items', 'customer', 'shippingCity', 'shippingArea']);
 
-            return (new \App\Mail\OrderMail($order, request()->boolean('admin')))->render();
+            return (new OrderMail($order, request()->boolean('admin')))->render();
         });
     }
 
     Route::get('/invoice/{code}', function (string $code) {
         return view('invoices.order', [
-            'order' => \App\Models\Order::with(['items.product', 'careBy', 'assignedTo'])->where('code', $code)->firstOrFail(),
+            'order' => Order::with(['items.product', 'careBy', 'assignedTo'])->where('code', $code)->firstOrFail(),
             'public' => true,
         ]);
     })->middleware('signed')->where('code', '[A-Za-z0-9]+')->name('invoice.public');

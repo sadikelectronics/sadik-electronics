@@ -14,9 +14,7 @@ class OrderMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public Order $order, public bool $forAdmin = false)
-    {
-    }
+    public function __construct(public Order $order, public bool $forAdmin = false) {}
 
     public function envelope(): Envelope
     {

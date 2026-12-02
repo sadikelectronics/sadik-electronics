@@ -62,7 +62,7 @@ class Order extends Model
     public static function generateCode(): string
     {
         do {
-            $code = config('sadik.order_prefix', 'SE') . random_int(100000, 999999);
+            $code = config('sadik.order_prefix', 'SE').random_int(100000, 999999);
         } while (static::where('code', $code)->exists());
 
         return $code;
@@ -74,7 +74,7 @@ class Order extends Model
         $items = $this->items()->get();
 
         $this->subtotal = $items->sum('line_total');
-        $this->installation_total = $items->sum(fn(OrderItem $item) => $item->installation_charge * $item->quantity);
+        $this->installation_total = $items->sum(fn (OrderItem $item) => $item->installation_charge * $item->quantity);
         $this->total = $this->subtotal
             + $this->shipping_total
             + $this->installation_total
@@ -137,6 +137,7 @@ class Order extends Model
     {
         return $this->belongsTo(Area::class, 'shipping_area_id');
     }
+
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);

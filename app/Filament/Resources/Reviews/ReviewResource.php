@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Reviews;
 
+use App\Filament\Concerns\HasRolePermissions;
 use App\Filament\Resources\Reviews\Pages\ManageReviews;
 use App\Models\Review;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
@@ -12,7 +13,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
-use App\Filament\Concerns\HasRolePermissions;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\SelectColumn;
@@ -23,6 +23,7 @@ use UnitEnum;
 class ReviewResource extends Resource
 {
     use HasRolePermissions;
+
     protected static ?string $model = Review::class;
 
     protected static string|BackedEnum|null $navigationIcon = null;

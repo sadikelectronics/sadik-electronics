@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
+use App\Filament\Concerns\HasPagePermission;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Area;
 use App\Models\City;
@@ -24,7 +25,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use App\Filament\Concerns\HasPagePermission;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
@@ -35,6 +35,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Livewire\Component;
 use UnitEnum;
 
 class AddNewOrder extends Page
@@ -94,14 +95,14 @@ class AddNewOrder extends Page
         $phone = preg_replace('/\D+/', '', (string) data_get($this->data, 'customer_search'));
 
         if (str_starts_with($phone, '880')) {
-            $phone = '0' . substr($phone, 3);
+            $phone = '0'.substr($phone, 3);
         }
 
         $customer = $phone !== ''
             ? Customer::with('addresses')->where('phone', $phone)->first()
             : null;
 
-        if (!$customer) {
+        if (! $customer) {
             $this->data['customer_id'] = null;
             $this->data['customer_info'] = null;
             $this->data['customer_address_id'] = null;
@@ -116,7 +117,7 @@ class AddNewOrder extends Page
         }
 
         $this->data['customer_id'] = $customer->id;
-        $this->data['customer_info'] = $customer->name . ' — ' . $customer->phone;
+        $this->data['customer_info'] = $customer->name.' — '.$customer->phone;
 
         foreach (['billing', 'shipping'] as $prefix) {
             $this->data[$prefix]['name'] = $customer->name;
@@ -132,7 +133,7 @@ class AddNewOrder extends Page
         $this->data['customer_address_id'] = $first?->id;
         $this->applyCustomerAddress($first?->id);
 
-        Notification::make()->title('Customer found: ' . $customer->name)->success()->send();
+        Notification::make()->title('Customer found: '.$customer->name)->success()->send();
     }
 
     public function applyCustomerAddress($addressId): void
@@ -141,7 +142,7 @@ class AddNewOrder extends Page
             ? CustomerAddress::where('customer_id', data_get($this->data, 'customer_id'))->find($addressId)
             : null;
 
-        if (!$address) {
+        if (! $address) {
             return;
         }
 
@@ -220,7 +221,7 @@ class AddNewOrder extends Page
 
         if ($warn && $unavailable) {
             Notification::make()
-                ->title('This delivery type is not enabled for: ' . implode(', ', array_unique($unavailable)))
+                ->title('This delivery type is not enabled for: '.implode(', ', array_unique($unavailable)))
                 ->warning()
                 ->send();
         }
@@ -230,8 +231,8 @@ class AddNewOrder extends Page
     {
         $items = collect($this->data['items'] ?? []);
 
-        $subtotal = $items->sum(fn($i) => (float) ($i['unit_price'] ?? 0) * (int) ($i['quantity'] ?? 0));
-        $installation = $items->sum(fn($i) => (float) ($i['installation_charge'] ?? 0) * (int) ($i['quantity'] ?? 0));
+        $subtotal = $items->sum(fn ($i) => (float) ($i['unit_price'] ?? 0) * (int) ($i['quantity'] ?? 0));
+        $installation = $items->sum(fn ($i) => (float) ($i['installation_charge'] ?? 0) * (int) ($i['quantity'] ?? 0));
 
         $this->data['subtotal'] = round($subtotal, 2);
         $this->data['installation_total'] = round($installation, 2);
@@ -263,7 +264,7 @@ class AddNewOrder extends Page
                                 Action::make('searchCustomer')
                                     ->icon(Heroicon::MagnifyingGlass)
                                     ->tooltip('Search customer')
-                                    ->action(fn(\Livewire\Component $livewire) => $livewire->searchCustomer())
+                                    ->action(fn (Component $livewire) => $livewire->searchCustomer())
                             )
                             ->extraInputAttributes([
                                 'wire:keydown.enter.prevent' => 'searchCustomer',
@@ -277,14 +278,14 @@ class AddNewOrder extends Page
                         Select::make('customer_address_id')
                             ->label('Saved address')
                             ->placeholder('Select a saved address')
-                            ->options(fn(\Livewire\Component $livewire) => CustomerAddress::query()
+                            ->options(fn (Component $livewire) => CustomerAddress::query()
                                 ->where('customer_id', data_get($livewire->data, 'customer_id'))
                                 ->get()
-                                ->mapWithKeys(fn($a) => [$a->id => ucfirst($a->label) . ' — ' . $a->address])
+                                ->mapWithKeys(fn ($a) => [$a->id => ucfirst($a->label).' — '.$a->address])
                                 ->all())
                             ->live()
-                            ->visible(fn(Get $get) => filled($get('customer_id')))
-                            ->afterStateUpdated(fn($state, \Livewire\Component $livewire) => $livewire->applyCustomerAddress($state))
+                            ->visible(fn (Get $get) => filled($get('customer_id')))
+                            ->afterStateUpdated(fn ($state, Component $livewire) => $livewire->applyCustomerAddress($state))
                             ->columnSpanFull(),
                     ]),
 
@@ -302,23 +303,23 @@ class AddNewOrder extends Page
                                             ->searchable()
                                             ->live()
                                             ->columnSpanFull()
-                                            ->getSearchResultsUsing(fn(string $search) => Product::where('name', 'like', "%{$search}%")
+                                            ->getSearchResultsUsing(fn (string $search) => Product::where('name', 'like', "%{$search}%")
                                                 ->orWhere('sku', 'like', "%{$search}%")
                                                 ->limit(20)
                                                 ->pluck('name', 'id')
                                                 ->all())
-                                            ->getOptionLabelUsing(fn($value) => Product::find($value)?->name)
-                                            ->afterStateUpdated(fn(\Livewire\Component $livewire) => $livewire->productChanged()),
+                                            ->getOptionLabelUsing(fn ($value) => Product::find($value)?->name)
+                                            ->afterStateUpdated(fn (Component $livewire) => $livewire->productChanged()),
 
                                         Select::make('product_variation_id')
                                             ->label('Variation')
                                             ->placeholder('Select variation')
                                             ->columnSpanFull()
-                                            ->visible(fn(Get $get) => Product::find($get('product_id'))?->product_type === 'variable')
-                                            ->options(fn(Get $get) => Product::find($get('product_id'))
-                                                    ?->variations()->orderBy('id')->pluck('label', 'id')->all() ?? [])
+                                            ->visible(fn (Get $get) => Product::find($get('product_id'))?->product_type === 'variable')
+                                            ->options(fn (Get $get) => Product::find($get('product_id'))
+                                                ?->variations()->orderBy('id')->pluck('label', 'id')->all() ?? [])
                                             ->live()
-                                            ->afterStateUpdated(fn(\Livewire\Component $livewire) => $livewire->variationChanged()),
+                                            ->afterStateUpdated(fn (Component $livewire) => $livewire->variationChanged()),
 
                                         TextInput::make('original_price')
                                             ->label('Original Price')
@@ -343,7 +344,7 @@ class AddNewOrder extends Page
                                                     $row = $config[$option->id] ?? $config[(string) $option->id] ?? null;
 
                                                     if ($row && ($row['enabled'] ?? false)) {
-                                                        $options[$option->id] = $option->name . ' — ৳' . number_format((float) ($row['charge'] ?? 0));
+                                                        $options[$option->id] = $option->name.' — ৳'.number_format((float) ($row['charge'] ?? 0));
                                                     }
                                                 }
 
@@ -360,11 +361,11 @@ class AddNewOrder extends Page
                                         Actions::make([
                                             Action::make('addProduct')
                                                 ->label('Add Product')
-                                                ->action(function (\Livewire\Component $livewire) {
+                                                ->action(function (Component $livewire) {
                                                     $data = $livewire->data;
                                                     $product = Product::find($data['product_id'] ?? null);
 
-                                                    if (!$product) {
+                                                    if (! $product) {
                                                         Notification::make()->title('Select a product first')->warning()->send();
 
                                                         return;
@@ -374,7 +375,7 @@ class AddNewOrder extends Page
                                                     if ($product->product_type === 'variable') {
                                                         $variation = $product->variations()->find($data['product_variation_id'] ?? null);
 
-                                                        if (!$variation) {
+                                                        if (! $variation) {
                                                             Notification::make()->title('Select a variation')->warning()->send();
 
                                                             return;
@@ -437,9 +438,9 @@ class AddNewOrder extends Page
                                         Select::make('delivery_type_id')
                                             ->label('Delivery Type')
                                             ->placeholder('Select delivery type')
-                                            ->options(fn() => DeliveryType::orderBy('id')->pluck('name', 'id'))
+                                            ->options(fn () => DeliveryType::orderBy('id')->pluck('name', 'id'))
                                             ->live()
-                                            ->afterStateUpdated(fn(\Livewire\Component $livewire) => $livewire->deliveryChanged())
+                                            ->afterStateUpdated(fn (Component $livewire) => $livewire->deliveryChanged())
                                             ->columnSpanFull(),
 
                                         TextInput::make('subtotal')
@@ -458,7 +459,7 @@ class AddNewOrder extends Page
                                             ->minValue(0)
                                             ->prefix('৳')
                                             ->live(onBlur: true)
-                                            ->afterStateUpdated(fn(\Livewire\Component $livewire) => $livewire->recalculateTotals()),
+                                            ->afterStateUpdated(fn (Component $livewire) => $livewire->recalculateTotals()),
 
                                         TextInput::make('extra_charge')
                                             ->label('Ext. Charge')
@@ -466,7 +467,7 @@ class AddNewOrder extends Page
                                             ->minValue(0)
                                             ->prefix('৳')
                                             ->live(onBlur: true)
-                                            ->afterStateUpdated(fn(\Livewire\Component $livewire) => $livewire->recalculateTotals()),
+                                            ->afterStateUpdated(fn (Component $livewire) => $livewire->recalculateTotals()),
 
                                         TextInput::make('discount')
                                             ->label('Discount')
@@ -474,7 +475,7 @@ class AddNewOrder extends Page
                                             ->minValue(0)
                                             ->prefix('৳')
                                             ->live(onBlur: true)
-                                            ->afterStateUpdated(fn(\Livewire\Component $livewire) => $livewire->recalculateTotals()),
+                                            ->afterStateUpdated(fn (Component $livewire) => $livewire->recalculateTotals()),
 
                                         Textarea::make('delivery_instruction')
                                             ->label('Delivery Instruction')
@@ -500,9 +501,9 @@ class AddNewOrder extends Page
                                             ->addable(false)
                                             ->reorderable(false)
                                             ->live()
-                                            ->afterStateUpdated(fn(\Livewire\Component $livewire) => $livewire->itemsChanged())
-                                            ->itemLabel(fn(array $state): string => ($state['product_name'] ?? 'Item')
-                                                . (filled($state['variation_label'] ?? null) ? ' — ' . $state['variation_label'] : ''))
+                                            ->afterStateUpdated(fn (Component $livewire) => $livewire->itemsChanged())
+                                            ->itemLabel(fn (array $state): string => ($state['product_name'] ?? 'Item')
+                                                .(filled($state['variation_label'] ?? null) ? ' — '.$state['variation_label'] : ''))
                                             ->columns(2)
                                             ->schema([
                                                 Hidden::make('product_id'),
@@ -528,8 +529,8 @@ class AddNewOrder extends Page
                                                     ->live(onBlur: true),
 
                                                 TextInput::make('installation_charge')
-                                                    ->label(fn(Get $get) => filled($get('installation_name'))
-                                                        ? $get('installation_name') . ' (per unit)'
+                                                    ->label(fn (Get $get) => filled($get('installation_name'))
+                                                        ? $get('installation_name').' (per unit)'
                                                         : 'Installation (per unit)')
                                                     ->numeric()
                                                     ->minValue(0)
@@ -553,7 +554,7 @@ class AddNewOrder extends Page
                                     ->live(),
 
                                 Group::make(self::addressFields('shipping'))
-                                    ->visible(fn(Get $get) => !$get('same_as_billing')),
+                                    ->visible(fn (Get $get) => ! $get('same_as_billing')),
                             ]),
                     ]),
             ])
@@ -584,7 +585,7 @@ class AddNewOrder extends Page
                 Select::make("{$prefix}.division_id")
                     ->label('Division')
                     ->placeholder('Select Division')
-                    ->options(fn() => Division::orderBy('id')->pluck('name', 'id'))
+                    ->options(fn () => Division::orderBy('id')->pluck('name', 'id'))
                     ->required()
                     ->live()
                     ->afterStateUpdated(function (Set $set) use ($prefix) {
@@ -595,16 +596,16 @@ class AddNewOrder extends Page
                 Select::make("{$prefix}.city_id")
                     ->label('City')
                     ->placeholder('Select City')
-                    ->options(fn(Get $get) => City::where('division_id', $get("{$prefix}.division_id"))
+                    ->options(fn (Get $get) => City::where('division_id', $get("{$prefix}.division_id"))
                         ->orderBy('name')->pluck('name', 'id'))
                     ->required()
                     ->live()
-                    ->afterStateUpdated(fn(Set $set) => $set("{$prefix}.area_id", null)),
+                    ->afterStateUpdated(fn (Set $set) => $set("{$prefix}.area_id", null)),
 
                 Select::make("{$prefix}.area_id")
                     ->label('Area')
                     ->placeholder('Select Area')
-                    ->options(fn(Get $get) => Area::where('city_id', $get("{$prefix}.city_id"))
+                    ->options(fn (Get $get) => Area::where('city_id', $get("{$prefix}.city_id"))
                         ->orderBy('name')->pluck('name', 'id')),
 
                 TextInput::make("{$prefix}.post_code")
@@ -627,10 +628,10 @@ class AddNewOrder extends Page
         $phone = preg_replace('/\D+/', '', (string) ($billing['phone'] ?? ''));
 
         if (str_starts_with($phone, '880')) {
-            $phone = '0' . substr($phone, 3);
+            $phone = '0'.substr($phone, 3);
         }
 
-        if (!preg_match('/^01[3-9]\d{8}$/', $phone)) {
+        if (! preg_match('/^01[3-9]\d{8}$/', $phone)) {
             return null;
         }
 
@@ -642,7 +643,7 @@ class AddNewOrder extends Page
 
         $email = $billing['email'] ?? null;
 
-        if (!filled($email) || Customer::where('email', $email)->exists()) {
+        if (! filled($email) || Customer::where('email', $email)->exists()) {
             $email = null;
         }
 
@@ -672,7 +673,7 @@ class AddNewOrder extends Page
         DB::transaction(function () use ($state, $billing, $shipping, $deliveryType, &$order) {
             $customerId = $state['customer_id'] ?? null;
 
-            if (!$customerId) {
+            if (! $customerId) {
                 $customerId = self::customerFromBilling($billing)?->id;
             }
 
@@ -717,7 +718,7 @@ class AddNewOrder extends Page
             ]);
         });
 
-        Notification::make()->title('Order ' . $order->code . ' created')->success()->send();
+        Notification::make()->title('Order '.$order->code.' created')->success()->send();
 
         $this->redirect(OrderResource::getUrl());
     }

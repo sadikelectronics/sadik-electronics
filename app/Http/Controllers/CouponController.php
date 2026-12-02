@@ -12,7 +12,7 @@ class CouponController extends Controller
 {
     public function apply(Request $request, CartService $cart, CouponService $coupons): JsonResponse
     {
-        if (!Auth::guard('customer')->check()) {
+        if (! Auth::guard('customer')->check()) {
             return response()->json(['login' => route('login')], 401);
         }
 
@@ -22,13 +22,13 @@ class CouponController extends Controller
 
         $lines = $cart->lines();
 
-        if (!$lines) {
+        if (! $lines) {
             return response()->json(['ok' => false, 'message' => 'Your cart is empty.'], 422);
         }
 
         $coupon = $coupons->find($data['code']);
 
-        if (!$coupon) {
+        if (! $coupon) {
             return response()->json(['ok' => false, 'message' => 'Invalid discount code.'], 422);
         }
 

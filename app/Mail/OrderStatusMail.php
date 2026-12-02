@@ -27,9 +27,7 @@ class OrderStatusMail extends Mailable implements ShouldQueue
         ];
     }
 
-    public function __construct(public Order $order, public OrderStatus $status)
-    {
-    }
+    public function __construct(public Order $order, public OrderStatus $status) {}
 
     private function copy(): array
     {

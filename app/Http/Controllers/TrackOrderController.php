@@ -78,6 +78,7 @@ class TrackOrderController extends Controller
 
             if ($s === OrderStatus::Cancelled) {
                 $cancelledAt = $h->created_at;
+
                 continue;
             }
 
@@ -136,11 +137,11 @@ class TrackOrderController extends Controller
         $d = preg_replace('/\D+/', '', (string) $phone);
 
         if (str_starts_with($d, '880')) {
-            return '0' . substr($d, 3);
+            return '0'.substr($d, 3);
         }
 
         if (strlen($d) === 10 && str_starts_with($d, '1')) {
-            return '0' . $d;
+            return '0'.$d;
         }
 
         return $d;

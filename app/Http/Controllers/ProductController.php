@@ -3,13 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\EmiBank;
+use App\Models\InstallationOption;
 use App\Models\OrderItem;
 use App\Models\Product;
-use App\Models\EmiBank;
 use App\Models\ProductAttribute;
-use App\Models\RewardSetting;
 use App\Models\Review;
+use App\Models\RewardSetting;
 use App\Models\SiteSetting;
+use App\Support\ImageVariants;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Support\Facades\Auth;
 
@@ -24,29 +26,29 @@ class ProductController extends Controller
 
         // Gallery: ordered media urls. The first one is the main image.
         $ids = collect($product->gallery ?? [])
-            ->map(fn($g) => is_array($g) ? ($g['id'] ?? null) : $g)
+            ->map(fn ($g) => is_array($g) ? ($g['id'] ?? null) : $g)
             ->filter()
             ->values();
 
         $media = Media::whereIn('id', $ids)->get()->keyBy('id');
 
-        $images = $ids->map(fn($id) => $media->get($id)?->url)->filter()->values();
+        $images = $ids->map(fn ($id) => $media->get($id)?->url)->filter()->values();
 
         // Smaller WebP copies for the page itself (the originals above stay for SEO tags)
-        $imagesMain = $ids->map(fn($id) => ($m = $media->get($id)) ? \App\Support\ImageVariants::url($m, 1000) : null)->filter()->values();
-        $imagesThumb = $ids->map(fn($id) => ($m = $media->get($id)) ? \App\Support\ImageVariants::url($m, 600) : null)->filter()->values();
+        $imagesMain = $ids->map(fn ($id) => ($m = $media->get($id)) ? ImageVariants::url($m, 1000) : null)->filter()->values();
+        $imagesThumb = $ids->map(fn ($id) => ($m = $media->get($id)) ? ImageVariants::url($m, 600) : null)->filter()->values();
 
         if ($images->isEmpty() && $product->image) {
             $images = collect([$product->image->url]);
-            $imagesMain = collect([\App\Support\ImageVariants::url($product->image, 1000)]);
-            $imagesThumb = collect([\App\Support\ImageVariants::url($product->image, 600)]);
+            $imagesMain = collect([ImageVariants::url($product->image, 1000)]);
+            $imagesThumb = collect([ImageVariants::url($product->image, 600)]);
         }
 
         // Breadcrumb: the rows saved in the product form come first.
         // If there are none, build Home > parent > child from the product's category.
         $crumbs = collect($product->breadcrumbs ?? [])
-            ->filter(fn($b) => !empty($b['label']))
-            ->map(fn($b) => ['label' => $b['label'], 'url' => $b['url'] ?? null])
+            ->filter(fn ($b) => ! empty($b['label']))
+            ->map(fn ($b) => ['label' => $b['label'], 'url' => $b['url'] ?? null])
             ->values();
 
         if ($crumbs->isEmpty() && $product->categories->isNotEmpty()) {
@@ -56,7 +58,7 @@ class ProductController extends Controller
                 $trail = [];
                 $seen = [];
 
-                while ($category && !in_array($category->id, $seen, true)) {
+                while ($category && ! in_array($category->id, $seen, true)) {
                     array_unshift($trail, $category);
                     $seen[] = $category->id;
                     $category = $category->parent_id ? $all->get($category->parent_id) : null;
@@ -66,12 +68,12 @@ class ProductController extends Controller
             };
 
             $best = $product->categories
-                ->map(fn($c) => $trailFor($c))
-                ->sortByDesc(fn($trail) => count($trail))
+                ->map(fn ($c) => $trailFor($c))
+                ->sortByDesc(fn ($trail) => count($trail))
                 ->first();
 
             foreach ($best as $category) {
-                $crumbs->push(['label' => $category->name, 'url' => '/category/' . $category->slug]);
+                $crumbs->push(['label' => $category->name, 'url' => '/category/'.$category->slug]);
             }
         }
 
@@ -86,7 +88,7 @@ class ProductController extends Controller
         $onSale = $sale !== null && $sale > 0 && $sale < $regular;
         $price = $onSale ? $sale : $regular;
         $discount = $onSale && $regular > 0 ? (int) round(($regular - $sale) / $regular * 100) : 0;
-        $inStock = !str_contains(strtolower((string) $source->stock_status), 'out');
+        $inStock = ! str_contains(strtolower((string) $source->stock_status), 'out');
         $points = (int) floor($price / $perPoint);
 
         // Variation options (color circles, storage buttons ...)
@@ -99,10 +101,10 @@ class ProductController extends Controller
             ->groupBy('rating')
             ->pluck('c', 'rating');
 
-        $ratingCounts = collect([5, 4, 3, 2, 1])->mapWithKeys(fn($s) => [$s => (int) ($counts[$s] ?? 0)]);
+        $ratingCounts = collect([5, 4, 3, 2, 1])->mapWithKeys(fn ($s) => [$s => (int) ($counts[$s] ?? 0)]);
         $reviewCount = (int) $ratingCounts->sum();
         $avgRating = $reviewCount
-            ? round($ratingCounts->map(fn($c, $s) => $c * $s)->sum() / $reviewCount, 1)
+            ? round($ratingCounts->map(fn ($c, $s) => $c * $s)->sum() / $reviewCount, 1)
             : 0;
         $positive = $reviewCount ? (int) round(($ratingCounts[5] + $ratingCounts[4]) / $reviewCount * 100) : 0;
 
@@ -113,7 +115,7 @@ class ProductController extends Controller
             ->limit(50)
             ->get();
 
-        $reviewMedia = Media::whereIn('id', $reviews->flatMap(fn($r) => $r->images ?? [])->unique()->all())
+        $reviewMedia = Media::whereIn('id', $reviews->flatMap(fn ($r) => $r->images ?? [])->unique()->all())
             ->get()
             ->keyBy('id');
 
@@ -147,11 +149,11 @@ class ProductController extends Controller
 
         // EMI banks (A to Z) that have at least one plan.
         $emiBanks = EmiBank::active()->has('plans')->with(['plans', 'logo'])->get()
-            ->map(fn($b) => [
+            ->map(fn ($b) => [
                 'id' => $b->id,
                 'name' => $b->name,
                 'logo' => $b->logo?->url,
-                'plans' => $b->plans->map(fn($p) => [
+                'plans' => $b->plans->map(fn ($p) => [
                     'months' => (int) $p->months,
                     'rate' => (float) $p->interest_percent,
                 ])->values()->all(),
@@ -159,17 +161,17 @@ class ProductController extends Controller
 
         $site = SiteSetting::current();
 
-                // Installation options ticked in this product's "Installation Charge" tab.
+        // Installation options ticked in this product's "Installation Charge" tab.
         $installOptions = collect($product->installation_charges ?? [])
-            ->filter(fn($row) => !empty($row['enabled']) && is_numeric($row['charge'] ?? null))
-            ->map(fn($row, $id) => ['id' => (int) $id, 'charge' => (float) $row['charge']])
+            ->filter(fn ($row) => ! empty($row['enabled']) && is_numeric($row['charge'] ?? null))
+            ->map(fn ($row, $id) => ['id' => (int) $id, 'charge' => (float) $row['charge']])
             ->values();
 
-        $installNames = \App\Models\InstallationOption::whereIn('id', $installOptions->pluck('id'))->pluck('name', 'id');
+        $installNames = InstallationOption::whereIn('id', $installOptions->pluck('id'))->pluck('name', 'id');
 
         $installOptions = $installOptions
-            ->filter(fn($o) => $installNames->has($o['id']))
-            ->map(fn($o) => $o + ['name' => $installNames[$o['id']]])
+            ->filter(fn ($o) => $installNames->has($o['id']))
+            ->map(fn ($o) => $o + ['name' => $installNames[$o['id']]])
             ->values();
 
         return view('product.show', [
@@ -213,7 +215,7 @@ class ProductController extends Controller
     private function frequentlyBought(Product $product, int $limit = 5): array
     {
         // 1. Picked by hand in the admin (shown first)
-        $ids = collect($product->frequent_product_ids ?? [])->map(fn($id) => (int) $id);
+        $ids = collect($product->frequent_product_ids ?? [])->map(fn ($id) => (int) $id);
 
         // 2. Bought together with this product in the same orders
         $orderIds = OrderItem::where('product_id', $product->id)->pluck('order_id');
@@ -236,7 +238,7 @@ class ProductController extends Controller
 
         if ($categoryIds->isNotEmpty()) {
             $ids = $ids->merge(
-                Product::whereHas('categories', fn($q) => $q->whereIn('categories.id', $categoryIds))
+                Product::whereHas('categories', fn ($q) => $q->whereIn('categories.id', $categoryIds))
                     ->where('id', '!=', $product->id)
                     ->latest()
                     ->limit(20)
@@ -244,9 +246,9 @@ class ProductController extends Controller
             );
         }
 
-        $ids = $ids->map(fn($i) => (int) $i)
+        $ids = $ids->map(fn ($i) => (int) $i)
             ->filter()
-            ->reject(fn($i) => $i === $product->id)
+            ->reject(fn ($i) => $i === $product->id)
             ->unique()
             ->values();
 
@@ -261,7 +263,7 @@ class ProductController extends Controller
             ->get()
             ->keyBy('id');
 
-        $ordered = $ids->map(fn($id) => $products->get($id))->filter()->take($limit)->values();
+        $ordered = $ids->map(fn ($id) => $products->get($id))->filter()->take($limit)->values();
 
         if ($ordered->isEmpty()) {
             return [];
@@ -297,7 +299,7 @@ class ProductController extends Controller
             return [
                 'id' => $p->id,
                 'variation_id' => $default?->id ?? 0,
-                'in_stock' => !str_contains(strtolower((string) $source->stock_status), 'out'),
+                'in_stock' => ! str_contains(strtolower((string) $source->stock_status), 'out'),
                 'name' => $p->name,
                 'url' => route('product.show', $p->slug),
                 'image' => $image,
@@ -329,13 +331,13 @@ class ProductController extends Controller
             foreach ($attribute->values as $value) {
                 $terms[$value->id] = [
                     'attr' => (string) $attribute->name,
-                    'value' => (string) ($value->value ?? $value->name ?? $value->label ?? ('#' . $value->id)),
+                    'value' => (string) ($value->value ?? $value->name ?? $value->label ?? ('#'.$value->id)),
                 ];
             }
         }
 
-        $hasColor = $product->variations->contains(fn($v) => filled($v->color_code));
-        $isColorAttribute = fn($name) => in_array(strtolower(trim($name)), ['color', 'colour'], true);
+        $hasColor = $product->variations->contains(fn ($v) => filled($v->color_code));
+        $isColorAttribute = fn ($name) => in_array(strtolower(trim($name)), ['color', 'colour'], true);
 
         $groups = [];
         $rows = [];
@@ -357,7 +359,7 @@ class ProductController extends Controller
             foreach ((array) $v->term_ids as $termId) {
                 $term = $terms[$termId] ?? null;
 
-                if (!$term || ($hasColor && $isColorAttribute($term['attr']))) {
+                if (! $term || ($hasColor && $isColorAttribute($term['attr']))) {
                     continue;
                 }
 
@@ -383,14 +385,14 @@ class ProductController extends Controller
                 'regular' => $regular,
                 'onSale' => $onSale,
                 'discount' => $onSale && $regular > 0 ? (int) round(($regular - $sale) / $regular * 100) : 0,
-                'inStock' => !str_contains(strtolower((string) $v->stock_status), 'out'),
+                'inStock' => ! str_contains(strtolower((string) $v->stock_status), 'out'),
                 'points' => (int) floor($price / $perPoint),
-                'image' => \App\Support\ImageVariants::url($v->image, 1000),
+                'image' => ImageVariants::url($v->image, 1000),
             ];
         }
 
         $optionGroups = collect($groups)
-            ->map(fn($g) => ['label' => $g['label'], 'type' => $g['type'], 'options' => array_values($g['options'])])
+            ->map(fn ($g) => ['label' => $g['label'], 'type' => $g['type'], 'options' => array_values($g['options'])])
             ->values()
             ->all();
 

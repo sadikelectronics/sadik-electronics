@@ -2,12 +2,12 @@
 
 namespace App\Filament\Resources\Offers;
 
+use App\Filament\Concerns\HasRolePermissions;
 use App\Filament\Resources\Offers\Pages\CreateOffer;
 use App\Filament\Resources\Offers\Pages\EditOffer;
 use App\Filament\Resources\Offers\Pages\ListOffers;
 use App\Models\Offer;
 use App\Models\Product;
-use App\Filament\Concerns\HasRolePermissions;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Awcodes\Curator\Components\Tables\CuratorColumn;
 use BackedEnum;
@@ -37,6 +37,7 @@ use UnitEnum;
 class OfferResource extends Resource
 {
     use HasRolePermissions;
+
     protected static ?string $model = Offer::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedGift;
@@ -102,20 +103,20 @@ class OfferResource extends Resource
                             ->searchable()
                             ->dehydrated(false)
                             ->live()
-                            ->getSearchResultsUsing(fn(string $search): array => Product::query()
+                            ->getSearchResultsUsing(fn (string $search): array => Product::query()
                                 ->where('name', 'like', "%{$search}%")
                                 ->limit(20)
                                 ->pluck('name', 'id')
                                 ->all())
-                            ->getOptionLabelUsing(fn($value) => Product::find($value)?->name)
+                            ->getOptionLabelUsing(fn ($value) => Product::find($value)?->name)
                             ->afterStateUpdated(function ($state, Get $get, Set $set) {
-                                if (!$state) {
+                                if (! $state) {
                                     return;
                                 }
 
                                 $ids = array_map('intval', $get('product_ids') ?? []);
 
-                                if (!in_array((int) $state, $ids, true)) {
+                                if (! in_array((int) $state, $ids, true)) {
                                     $ids[] = (int) $state;
                                 }
 
@@ -184,7 +185,7 @@ class OfferResource extends Resource
                 CuratorColumn::make('image')->label('Thumbnail')->size(70),
                 TextColumn::make('name')->label('Offer Name')->wrap()->searchable(),
                 TextColumn::make('sort')->label('Sort'),
-                TextColumn::make('status')->label('Status')->formatStateUsing(fn(string $state) => ucfirst($state)),
+                TextColumn::make('status')->label('Status')->formatStateUsing(fn (string $state) => ucfirst($state)),
                 TextColumn::make('starts_at')->label('Start Date')->dateTime('d/m/Y h:i A'),
                 TextColumn::make('ends_at')->label('End Date')->dateTime('d/m/Y h:i A'),
                 TextColumn::make('description')->label('About')->limit(30),

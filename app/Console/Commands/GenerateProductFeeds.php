@@ -30,7 +30,7 @@ class GenerateProductFeeds extends Command
         // One writer per XML file; all are filled in a single pass over the products.
         $writers = [];
         foreach ($this->files as $file => $channel) {
-            $writers[$file] = $this->open($disk->path('feeds/' . $file) . '.tmp', $site, $feed->baseUrl());
+            $writers[$file] = $this->open($disk->path('feeds/'.$file).'.tmp', $site, $feed->baseUrl());
         }
 
         $count = 0;
@@ -51,14 +51,14 @@ class GenerateProductFeeds extends Command
             $w->flush();
 
             // Replace the live file only after the new one is complete.
-            $path = $disk->path('feeds/' . $file);
-            rename($path . '.tmp', $path);
+            $path = $disk->path('feeds/'.$file);
+            rename($path.'.tmp', $path);
 
             $this->info("{$file} written: {$count} products.");
         }
 
         if ($feed->skipped) {
-            $this->warn(count($feed->skipped) . ' product(s) left out of the XML feeds:');
+            $this->warn(count($feed->skipped).' product(s) left out of the XML feeds:');
             foreach ($feed->skipped as $s) {
                 $this->line("  #{$s['id']} {$s['name']} — {$s['reason']}");
             }
@@ -69,7 +69,7 @@ class GenerateProductFeeds extends Command
 
     private function open(string $tmp, string $site, string $baseUrl): XMLWriter
     {
-        $w = new XMLWriter();
+        $w = new XMLWriter;
         $w->openUri($tmp);
         $w->setIndent(true);
         $w->startDocument('1.0', 'UTF-8');
@@ -80,7 +80,7 @@ class GenerateProductFeeds extends Command
         $w->startElement('channel');
         $w->writeElement('title', $site);
         $w->writeElement('link', $baseUrl);
-        $w->writeElement('description', $site . ' product feed');
+        $w->writeElement('description', $site.' product feed');
 
         return $w;
     }

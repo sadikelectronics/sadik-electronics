@@ -100,7 +100,7 @@ class UserResource extends Resource
                 IconColumn::make('two_factor')
                     ->label('2FA')
                     ->boolean()
-                    ->state(fn(User $record): bool => filled($record->app_authentication_secret)),
+                    ->state(fn (User $record): bool => filled($record->app_authentication_secret)),
                 TextColumn::make('created_at')->label('Added')->date()->sortable(),
             ])
             ->filters([
@@ -115,7 +115,7 @@ class UserResource extends Resource
                     ->requiresConfirmation()
                     ->modalHeading('Reset two-factor login?')
                     ->modalDescription('This person will have to set up the authenticator app again the next time they sign in. Use this when they lose their phone.')
-                    ->visible(fn(User $record): bool => filled($record->app_authentication_secret)
+                    ->visible(fn (User $record): bool => filled($record->app_authentication_secret)
                         && $record->id !== Filament::auth()->id())
                     ->action(function (User $record): void {
                         // forceFill skips the guard in User::saveAppAuthenticationSecret(), which only blocks staff.
@@ -125,7 +125,7 @@ class UserResource extends Resource
                         ])->save();
 
                         Notification::make()
-                            ->title('Two-factor reset for ' . $record->name)
+                            ->title('Two-factor reset for '.$record->name)
                             ->success()
                             ->send();
                     }),

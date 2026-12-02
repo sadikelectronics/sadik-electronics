@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Concerns\HasPagePermission;
 use App\Models\ChatAssociate;
 use App\Models\ChatNumber;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
@@ -20,8 +21,6 @@ use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
-use App\Filament\Concerns\HasPagePermission;
-use UnitEnum;
 
 class Chat extends Page implements HasSchemas
 {
@@ -59,10 +58,10 @@ class Chat extends Page implements HasSchemas
     {
         $this->form->fill([
             'associates' => ChatAssociate::orderBy('sort')->get()
-                ->map(fn($a) => ['id' => $a->id, 'image_id' => $a->image_id, 'phone' => $a->phone, 'status' => $a->status])
+                ->map(fn ($a) => ['id' => $a->id, 'image_id' => $a->image_id, 'phone' => $a->phone, 'status' => $a->status])
                 ->all(),
             'numbers' => ChatNumber::orderBy('sort')->get()
-                ->map(fn($n) => ['id' => $n->id, 'phone' => $n->phone, 'status' => $n->status])
+                ->map(fn ($n) => ['id' => $n->id, 'phone' => $n->phone, 'status' => $n->status])
                 ->all(),
         ]);
     }
@@ -155,7 +154,7 @@ class Chat extends Page implements HasSchemas
                 $attrs[$key] = $row[$key] ?? null;
             }
 
-            $record = !empty($row['id']) ? $model::find($row['id']) : null;
+            $record = ! empty($row['id']) ? $model::find($row['id']) : null;
 
             if ($record) {
                 $record->update($attrs);

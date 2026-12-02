@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Concerns\HasPagePermission;
 use App\Models\HomeSeo;
 use BackedEnum;
 use Filament\Forms\Components\RichEditor;
@@ -14,7 +15,6 @@ use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use App\Filament\Concerns\HasPagePermission;
 use UnitEnum;
 
 class HomeSeoPage extends Page implements HasSchemas

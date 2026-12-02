@@ -4,11 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Review;
+use App\Models\RewardSetting;
 use App\Services\CartService;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use App\Models\RewardSetting;
 use Illuminate\Support\Facades\Auth;
 
 class CartController extends Controller
@@ -131,13 +131,13 @@ class CartController extends Controller
         } elseif ($balance <= 0) {
             $error = 'You have no reward points to use.';
         } elseif ($points > $balance) {
-            $error = 'You only have ' . number_format($balance) . ' points.';
+            $error = 'You only have '.number_format($balance).' points.';
         } elseif ($min > 0 && $points < $min) {
-            $error = 'Minimum ' . number_format($min) . ' points are required to redeem.';
+            $error = 'Minimum '.number_format($min).' points are required to redeem.';
         } elseif ($points > (int) floor($subtotal / $rate)) {
-            $error = 'You can use up to ' . number_format((int) floor($subtotal / $rate)) . ' points on this order.';
+            $error = 'You can use up to '.number_format((int) floor($subtotal / $rate)).' points on this order.';
         } elseif ((int) floor(round($points * $rate, 6)) < 1) {
-            $error = 'Enter at least ' . number_format((int) ceil(round(1 / $rate, 6))) . ' points to get ৳1 off.';
+            $error = 'Enter at least '.number_format((int) ceil(round(1 / $rate, 6))).' points to get ৳1 off.';
         }
 
         if ($error) {

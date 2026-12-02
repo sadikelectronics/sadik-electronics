@@ -79,12 +79,12 @@ class CustomerResource extends Resource
                     TextEntry::make('points')->label('Points'),
                     TextEntry::make('total_amount')
                         ->label('Total Spent')
-                        ->state(fn(Customer $record) => $record->orders()
+                        ->state(fn (Customer $record) => $record->orders()
                             ->whereIn('status', static::salesStatuses())
                             ->sum('total'))
-                        ->formatStateUsing(fn($state) => '৳' . number_format((float) $state))
+                        ->formatStateUsing(fn ($state) => '৳'.number_format((float) $state))
                         ->weight('bold')
-                        ->visible(fn() => static::canSeeMoney()),
+                        ->visible(fn () => static::canSeeMoney()),
                 ]),
 
             Section::make('Saved Addresses')
@@ -97,7 +97,7 @@ class CustomerResource extends Resource
                             TextEntry::make('label')
                                 ->label('Type')
                                 ->badge()
-                                ->formatStateUsing(fn($state) => CustomerAddress::LABELS[$state] ?? ucfirst((string) $state)),
+                                ->formatStateUsing(fn ($state) => CustomerAddress::LABELS[$state] ?? ucfirst((string) $state)),
                             TextEntry::make('name')->label('Name'),
                             TextEntry::make('phone')->label('Phone'),
                             TextEntry::make('area.name')->label('Area')->placeholder('-'),
@@ -112,9 +112,9 @@ class CustomerResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn(Builder $query) => $query
+            ->modifyQueryUsing(fn (Builder $query) => $query
                 ->withCount('orders')
-                ->withSum(['orders as spent' => fn($q) => $q->whereIn('status', static::salesStatuses())], 'total')
+                ->withSum(['orders as spent' => fn ($q) => $q->whereIn('status', static::salesStatuses())], 'total')
                 ->withMax('orders as last_order_at', 'created_at'))
             ->columns([
                 TextColumn::make('id')->label('ID'),
@@ -128,9 +128,9 @@ class CustomerResource extends Resource
                     ->sortable(),
                 TextColumn::make('spent')
                     ->label('Total spent')
-                    ->formatStateUsing(fn($state) => '৳' . number_format((float) $state))
+                    ->formatStateUsing(fn ($state) => '৳'.number_format((float) $state))
                     ->sortable()
-                    ->visible(fn() => static::canSeeMoney()),
+                    ->visible(fn () => static::canSeeMoney()),
                 TextColumn::make('last_order_at')
                     ->label('Last order')
                     ->dateTime('d M Y')

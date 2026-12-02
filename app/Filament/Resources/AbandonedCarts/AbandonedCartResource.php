@@ -42,7 +42,7 @@ class AbandonedCartResource extends Resource
     public static function getNavigationBadge(): ?string
     {
         $count = AbandonedCart::whereHas('cartItems')
-            ->whereDoesntHave('cartFollowUp', fn($q) => $q->where('called', true))
+            ->whereDoesntHave('cartFollowUp', fn ($q) => $q->where('called', true))
             ->count();
 
         return $count > 0 ? (string) $count : null;
@@ -74,7 +74,7 @@ class AbandonedCartResource extends Resource
         return (float) $record->cartItems->sum(function ($item) {
             $p = $item->product;
 
-            if (!$p) {
+            if (! $p) {
                 return 0;
             }
 
@@ -93,7 +93,7 @@ class AbandonedCartResource extends Resource
     {
         return $table
             ->heading('Abandoned Carts')
-            ->modifyQueryUsing(fn(Builder $query) => $query
+            ->modifyQueryUsing(fn (Builder $query) => $query
                 ->whereHas('cartItems')
                 ->with(['cartItems.product.variations', 'cartFollowUp.caller'])
                 ->withMax('cartItems as last_activity', 'updated_at'))
@@ -105,33 +105,33 @@ class AbandonedCartResource extends Resource
                 TextColumn::make('phone')
                     ->label('Phone')
                     ->icon(Heroicon::OutlinedPhone)
-                    ->url(fn(AbandonedCart $record) => 'tel:' . $record->phone)
+                    ->url(fn (AbandonedCart $record) => 'tel:'.$record->phone)
                     ->color('primary')
                     ->copyable()
                     ->searchable(),
 
                 TextColumn::make('products')
                     ->label('Products in cart')
-                    ->state(fn(AbandonedCart $record) => $record->cartItems
-                        ->map(fn($i) => ($i->product?->name ?? 'Deleted product') . ' × ' . $i->quantity)
+                    ->state(fn (AbandonedCart $record) => $record->cartItems
+                        ->map(fn ($i) => ($i->product?->name ?? 'Deleted product').' × '.$i->quantity)
                         ->all())
                     ->listWithLineBreaks()
                     ->bulleted()
                     ->wrap()
-                    ->searchable(query: fn(Builder $query, string $search) => $query->whereHas(
+                    ->searchable(query: fn (Builder $query, string $search) => $query->whereHas(
                         'cartItems.product',
-                        fn($q) => $q->where('name', 'like', "%{$search}%")
+                        fn ($q) => $q->where('name', 'like', "%{$search}%")
                     )),
 
                 TextColumn::make('cart_value')
                     ->label('Cart value')
-                    ->state(fn(AbandonedCart $record) => static::cartValue($record))
-                    ->formatStateUsing(fn($state) => '৳' . number_format((float) $state)),
+                    ->state(fn (AbandonedCart $record) => static::cartValue($record))
+                    ->formatStateUsing(fn ($state) => '৳'.number_format((float) $state)),
 
                 TextColumn::make('last_activity')
                     ->label('Last activity')
                     ->dateTime('d M, h:i A', 'Asia/Dhaka')
-                    ->description(fn(AbandonedCart $record) => $record->last_activity
+                    ->description(fn (AbandonedCart $record) => $record->last_activity
                         ? Carbon::parse($record->last_activity)->diffForHumans()
                         : null)
                     ->sortable(),
@@ -139,24 +139,24 @@ class AbandonedCartResource extends Resource
                 TextColumn::make('call_status')
                     ->label('Call status')
                     ->badge()
-                    ->state(fn(AbandonedCart $record) => $record->cartFollowUp?->called ? 'Called' : 'Not called')
-                    ->color(fn(string $state) => $state === 'Called' ? 'success' : 'warning')
+                    ->state(fn (AbandonedCart $record) => $record->cartFollowUp?->called ? 'Called' : 'Not called')
+                    ->color(fn (string $state) => $state === 'Called' ? 'success' : 'warning')
                     ->description(function (AbandonedCart $record) {
                         $f = $record->cartFollowUp;
 
-                        if (!$f?->called) {
+                        if (! $f?->called) {
                             return null;
                         }
 
                         return trim(
                             ($f->called_at?->timezone('Asia/Dhaka')->format('d M, h:i A') ?? '')
-                            . ($f->caller?->name ? ' · ' . $f->caller->name : '')
+                            .($f->caller?->name ? ' · '.$f->caller->name : '')
                         );
                     }),
 
                 TextColumn::make('note')
                     ->label('Note')
-                    ->state(fn(AbandonedCart $record) => $record->cartFollowUp?->note)
+                    ->state(fn (AbandonedCart $record) => $record->cartFollowUp?->note)
                     ->wrap()
                     ->limit(80)
                     ->placeholder('-'),
@@ -165,9 +165,9 @@ class AbandonedCartResource extends Resource
                 Filter::make('not_called')
                     ->label('Not called yet')
                     ->toggle()
-                    ->query(fn(Builder $query) => $query->whereDoesntHave(
+                    ->query(fn (Builder $query) => $query->whereDoesntHave(
                         'cartFollowUp',
-                        fn($q) => $q->where('called', true)
+                        fn ($q) => $q->where('called', true)
                     )),
             ])
             ->defaultSort('last_activity', 'desc')
@@ -178,7 +178,7 @@ class AbandonedCartResource extends Resource
                     ->label('Mark called')
                     ->icon(Heroicon::OutlinedCheckCircle)
                     ->color('success')
-                    ->visible(fn(AbandonedCart $record) => !$record->cartFollowUp?->called)
+                    ->visible(fn (AbandonedCart $record) => ! $record->cartFollowUp?->called)
                     ->action(function (AbandonedCart $record) {
                         CartFollowUp::updateOrCreate(
                             ['customer_id' => $record->id],
@@ -191,8 +191,8 @@ class AbandonedCartResource extends Resource
                 Action::make('callStatus')
                     ->label('Call note')
                     ->icon(Heroicon::OutlinedPencilSquare)
-                    ->modalHeading(fn(AbandonedCart $record) => 'Call status – ' . $record->name)
-                    ->fillForm(fn(AbandonedCart $record) => [
+                    ->modalHeading(fn (AbandonedCart $record) => 'Call status – '.$record->name)
+                    ->fillForm(fn (AbandonedCart $record) => [
                         'called' => (bool) $record->cartFollowUp?->called,
                         'note' => $record->cartFollowUp?->note,
                     ])

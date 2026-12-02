@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\CustomPages;
 
+use App\Filament\Concerns\HasRolePermissions;
 use App\Filament\Resources\CustomPages\Pages\CreateCustomPage;
 use App\Filament\Resources\CustomPages\Pages\EditCustomPage;
 use App\Filament\Resources\CustomPages\Pages\ListCustomPages;
@@ -16,13 +17,13 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use App\Filament\Concerns\HasRolePermissions;
 use Illuminate\Support\Str;
 use UnitEnum;
 
 class CustomPageResource extends Resource
 {
     use HasRolePermissions;
+
     protected static ?string $model = CustomPage::class;
 
     protected static string|UnitEnum|null $navigationGroup = 'Customer Manage';
@@ -61,7 +62,7 @@ class CustomPageResource extends Resource
                 ->notIn(['login', 'register', 'logout', 'account', 'locations', 'cart', 'checkout', 'admin'])
                 ->unique(ignoreRecord: true)
                 ->helperText('Lowercase letters, numbers and dashes only. The page opens at /your-slug')
-                ->disabled(fn(?CustomPage $record) => $record?->isProtected() ?? false)
+                ->disabled(fn (?CustomPage $record) => $record?->isProtected() ?? false)
                 ->dehydrated(),
 
             TextInput::make('seo_title')
@@ -99,7 +100,7 @@ class CustomPageResource extends Resource
                 DeleteAction::make()
                     ->iconButton()
                     ->tooltip('Delete page')
-                    ->hidden(fn(CustomPage $record) => $record->isProtected()),
+                    ->hidden(fn (CustomPage $record) => $record->isProtected()),
             ]);
     }
 

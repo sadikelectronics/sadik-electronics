@@ -4,7 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
         Schema::create('coupons', function (Blueprint $table) {
@@ -20,10 +21,10 @@ return new class extends Migration {
         });
 
         Schema::table('orders', function (Blueprint $table) {
-            if (!Schema::hasColumn('orders', 'coupon_code')) {
+            if (! Schema::hasColumn('orders', 'coupon_code')) {
                 $table->string('coupon_code', 40)->nullable();
             }
-            if (!Schema::hasColumn('orders', 'coupon_discount')) {
+            if (! Schema::hasColumn('orders', 'coupon_discount')) {
                 $table->decimal('coupon_discount', 12, 2)->default(0);
             }
         });

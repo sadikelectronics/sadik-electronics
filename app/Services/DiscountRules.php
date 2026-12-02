@@ -15,13 +15,13 @@ class DiscountRules
     {
         $productIds = array_map('intval', (array) $rule->product_ids);
         $categoryIds = array_map('intval', (array) $rule->category_ids);
-        $wholeCart = !$productIds && !$categoryIds;
+        $wholeCart = ! $productIds && ! $categoryIds;
 
-        if ($wholeCart && !$allowWholeCart) {
+        if ($wholeCart && ! $allowWholeCart) {
             return [];
         }
 
-        $products = ($wholeCart || !$categoryIds)
+        $products = ($wholeCart || ! $categoryIds)
             ? collect()
             : Product::whereIn('id', array_column($lines, 'product_id'))->get()->keyBy('id');
 
@@ -33,11 +33,11 @@ class DiscountRules
 
             $ok = $wholeCart || in_array($pid, $productIds, true);
 
-            if (!$ok && $categoryIds && $products->has($pid)) {
+            if (! $ok && $categoryIds && $products->has($pid)) {
                 $ok = (bool) array_intersect($categoryIds, self::categoryIds($products->get($pid)));
             }
 
-            if (!$ok || $lineTotal <= 0) {
+            if (! $ok || $lineTotal <= 0) {
                 continue;
             }
 

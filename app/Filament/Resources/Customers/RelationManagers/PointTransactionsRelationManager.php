@@ -20,8 +20,8 @@ class PointTransactionsRelationManager extends RelationManager
                 TextColumn::make('order.code')->label('Order')->placeholder('-'),
                 TextColumn::make('points')
                     ->label('Points')
-                    ->formatStateUsing(fn($state) => ($state > 0 ? '+' : '') . $state)
-                    ->color(fn($state) => $state > 0 ? 'success' : 'danger')
+                    ->formatStateUsing(fn ($state) => ($state > 0 ? '+' : '').$state)
+                    ->color(fn ($state) => $state > 0 ? 'success' : 'danger')
                     ->weight('bold'),
                 TextColumn::make('note')->label('Note')->wrap(),
             ])

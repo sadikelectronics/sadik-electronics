@@ -16,15 +16,15 @@ class OrderStatusMailTest extends TestCase
 
     private function order(?string $email = 'buyer@example.com'): Order
     {
-        $customer = Customer::unguarded(fn() => Customer::create([
+        $customer = Customer::unguarded(fn () => Customer::create([
             'name' => 'Buyer',
             'phone' => '01711111111',
             'email' => $email,
             'password' => 'secret-password',
         ]));
 
-        return Order::unguarded(fn() => Order::create([
-            'code' => 'T' . random_int(1000, 9999),
+        return Order::unguarded(fn () => Order::create([
+            'code' => 'T'.random_int(1000, 9999),
             'customer_id' => $customer->id,
             'status' => OrderStatus::Processing,
         ]));
@@ -37,7 +37,7 @@ class OrderStatusMailTest extends TestCase
 
         $order->update(['status' => OrderStatus::Delivered]);
 
-        Mail::assertQueued(OrderStatusMail::class, fn($m) => $m->hasTo('buyer@example.com'));
+        Mail::assertQueued(OrderStatusMail::class, fn ($m) => $m->hasTo('buyer@example.com'));
     }
 
     public function test_internal_steps_do_not_send_email(): void

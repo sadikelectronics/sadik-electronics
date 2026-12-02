@@ -2,9 +2,9 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Concerns\HasPagePermission;
 use BackedEnum;
 use Filament\Pages\Page;
-use App\Filament\Concerns\HasPagePermission;
 use UnitEnum;
 
 class CityArea extends Page

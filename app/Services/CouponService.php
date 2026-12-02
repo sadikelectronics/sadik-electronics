@@ -24,7 +24,7 @@ class CouponService
             return 'This coupon has expired.';
         }
 
-        if (!DiscountRules::lineDiscounts($coupon, $lines)) {
+        if (! DiscountRules::lineDiscounts($coupon, $lines)) {
             return 'This coupon does not apply to the products in your cart.';
         }
 
@@ -41,13 +41,13 @@ class CouponService
     {
         $code = session(self::SESSION_KEY);
 
-        if (!$code || !$lines) {
+        if (! $code || ! $lines) {
             return null;
         }
 
         $coupon = $this->find($code);
 
-        if (!$coupon || $this->check($coupon, $lines)) {
+        if (! $coupon || $this->check($coupon, $lines)) {
             session()->forget(self::SESSION_KEY);
 
             return null;
@@ -60,7 +60,7 @@ class CouponService
     {
         $coupon = $this->current($lines);
 
-        if (!$coupon) {
+        if (! $coupon) {
             return null;
         }
 

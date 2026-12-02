@@ -22,15 +22,15 @@ class ImageVariants
     public static function variantPath(string $path, int $size): string
     {
         $info = pathinfo($path);
-        $dir = ($info['dirname'] ?? '.') === '.' ? '' : $info['dirname'] . '/';
+        $dir = ($info['dirname'] ?? '.') === '.' ? '' : $info['dirname'].'/';
 
-        return $dir . $info['filename'] . '-' . $size . '.webp';
+        return $dir.$info['filename'].'-'.$size.'.webp';
     }
 
     /** The small copy's URL when it exists, otherwise the original's URL. */
     public static function url(?Media $media, int $size = 600): ?string
     {
-        if (!$media) {
+        if (! $media) {
             return null;
         }
 
@@ -49,23 +49,23 @@ class ImageVariants
     /** Create the small copies. Returns how many files were written. */
     public static function generate(Media $media, bool $force = false): int
     {
-        if (!self::supports($media)) {
+        if (! self::supports($media)) {
             return 0;
         }
 
         $disk = Storage::disk($media->disk ?: 'public');
 
-        if (!$disk->exists($media->path)) {
+        if (! $disk->exists($media->path)) {
             return 0;
         }
 
-        $manager = new ImageManager(new Driver());
+        $manager = new ImageManager(new Driver);
         $written = 0;
 
         foreach (self::SIZES as $size) {
             $variant = self::variantPath((string) $media->path, $size);
 
-            if (!$force && $disk->exists($variant)) {
+            if (! $force && $disk->exists($variant)) {
                 continue;
             }
 

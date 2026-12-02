@@ -14,7 +14,7 @@ class DiscountService
     {
         $empty = ['coupon_code' => null, 'coupon_discount' => 0.0, 'offer_discount' => 0.0, 'discount' => 0.0];
 
-        if (!$lines) {
+        if (! $lines) {
             return $empty;
         }
 

@@ -54,7 +54,7 @@ class ReferralService
 
         $referrer = Customer::where('referral_code', $code)->first();
 
-        if (!$referrer || $referrer->id === $new->id) {
+        if (! $referrer || $referrer->id === $new->id) {
             return;
         }
 
@@ -70,7 +70,7 @@ class ReferralService
             ]);
 
             if ($points > 0) {
-                RewardPoints::adjust($referrer, $points, 'Referral reward — ' . $new->name . ' joined with your code');
+                RewardPoints::adjust($referrer, $points, 'Referral reward — '.$new->name.' joined with your code');
             }
         });
     }

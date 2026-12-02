@@ -32,7 +32,7 @@ class SearchController extends Controller
 
         $products = $this->matching($q)
             ->with('variations')
-            ->orderByRaw('products.name LIKE ? desc', ['%' . $this->escape($q) . '%'])
+            ->orderByRaw('products.name LIKE ? desc', ['%'.$this->escape($q).'%'])
             ->orderByDesc('products.id')
             ->limit(10)
             ->get();
@@ -52,11 +52,11 @@ class SearchController extends Controller
         })->values();
 
         $categories = Category::with('logo')
-            ->where('name', 'like', '%' . $this->escape($q) . '%')
+            ->where('name', 'like', '%'.$this->escape($q).'%')
             ->orderBy('name')
             ->limit(10)
             ->get()
-            ->map(fn($c) => [
+            ->map(fn ($c) => [
                 'name' => $c->name,
                 'url' => route('category.show', $c->slug),
                 'image' => $c->logo?->url,
@@ -105,7 +105,7 @@ class SearchController extends Controller
             'price_desc' => $query->orderByRaw("($price) desc"),
             'price_asc' => $query->orderByRaw("($price) asc"),
             // No sort chosen: best match first (phrase in the name), then newest
-            default => $query->orderByRaw('products.name LIKE ? desc', ['%' . $this->escape($q) . '%'])->orderByDesc('products.id'),
+            default => $query->orderByRaw('products.name LIKE ? desc', ['%'.$this->escape($q).'%'])->orderByDesc('products.id'),
         };
 
         $with = ['variations'];
@@ -116,8 +116,8 @@ class SearchController extends Controller
         $products = $query->with($with)->paginate(20)->withQueryString();
 
         $mediaIds = $products->getCollection()
-            ->map(fn($p) => is_array($p->gallery) ? ($p->gallery[0] ?? null) : null)
-            ->filter(fn($v) => is_numeric($v))
+            ->map(fn ($p) => is_array($p->gallery) ? ($p->gallery[0] ?? null) : null)
+            ->filter(fn ($v) => is_numeric($v))
             ->unique()
             ->values();
 
@@ -146,13 +146,13 @@ class SearchController extends Controller
         $query = Product::query()->where('products.status', '!=', 'draft');
 
         foreach (preg_split('/\s+/', $q, -1, PREG_SPLIT_NO_EMPTY) as $word) {
-            $like = '%' . $this->escape($word) . '%';
+            $like = '%'.$this->escape($word).'%';
 
             $query->where(function ($w) use ($like) {
                 $w->where('products.name', 'like', $like);
 
                 if (method_exists(Product::class, 'brand')) {
-                    $w->orWhereHas('brand', fn($b) => $b->where('name', 'like', $like));
+                    $w->orWhereHas('brand', fn ($b) => $b->where('name', 'like', $like));
                 }
             });
         }

@@ -39,7 +39,7 @@ class CheckoutDiscountForm
                             ->required()
                             ->numeric()
                             ->minValue(0.01)
-                            ->maxValue(fn(Get $get) => $get('type') === 'percentage' ? 100 : null),
+                            ->maxValue(fn (Get $get) => $get('type') === 'percentage' ? 100 : null),
 
                         Select::make('type')
                             ->label('Discount Type')
@@ -72,22 +72,22 @@ class CheckoutDiscountForm
                             ->allowHtml()
                             ->live()
                             ->dehydrated(false)
-                            ->getSearchResultsUsing(fn(string $search): array => Product::query()
-                                ->where('name', 'like', '%' . $search . '%')
+                            ->getSearchResultsUsing(fn (string $search): array => Product::query()
+                                ->where('name', 'like', '%'.$search.'%')
                                 ->orderBy('name')
                                 ->limit(30)
                                 ->get()
-                                ->mapWithKeys(fn(Product $p) => [$p->id => CouponForm::productLabel($p)])
+                                ->mapWithKeys(fn (Product $p) => [$p->id => CouponForm::productLabel($p)])
                                 ->all())
-                            ->getOptionLabelUsing(fn($value): ?string => ($p = Product::find($value)) ? CouponForm::productLabel($p) : null)
+                            ->getOptionLabelUsing(fn ($value): ?string => ($p = Product::find($value)) ? CouponForm::productLabel($p) : null)
                             ->afterStateUpdated(function ($state, Set $set, Get $get) {
-                                if (!$state) {
+                                if (! $state) {
                                     return;
                                 }
 
                                 $ids = array_map('intval', (array) ($get('product_ids') ?? []));
 
-                                if (!in_array((int) $state, $ids, true)) {
+                                if (! in_array((int) $state, $ids, true)) {
                                     $ids[] = (int) $state;
                                 }
 
@@ -100,18 +100,18 @@ class CheckoutDiscountForm
                             ->placeholder('Search category')
                             ->multiple()
                             ->searchable()
-                            ->options(fn() => Category::query()->orderBy('name')->pluck('name', 'id')->all()),
+                            ->options(fn () => Category::query()->orderBy('name')->pluck('name', 'id')->all()),
 
                         Hidden::make('product_ids')->default([]),
                     ]),
 
                 View::make('filament.coupons.product-list')
                     ->columnSpanFull()
-                    ->viewData(fn(Get $get): array => [
+                    ->viewData(fn (Get $get): array => [
                         'rows' => Product::query()
                             ->whereIn('id', (array) ($get('product_ids') ?? []))
                             ->get()
-                            ->map(fn(Product $p) => [
+                            ->map(fn (Product $p) => [
                                 'id' => $p->id,
                                 'name' => $p->name,
                                 'thumb' => CouponForm::thumb($p),

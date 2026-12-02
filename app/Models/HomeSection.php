@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\Concerns\FlushesSiteCache;
 use App\Models\Concerns\LogsActivity;
+use Illuminate\Database\Eloquent\Model;
 
 class HomeSection extends Model
 {
     use FlushesSiteCache, LogsActivity;
+
     protected $fillable = [
         'type',
         'name',

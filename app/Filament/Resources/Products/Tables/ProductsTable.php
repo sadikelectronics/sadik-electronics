@@ -21,7 +21,7 @@ class ProductsTable
             ->columns([
                 ImageColumn::make('image.url')
                     ->label('Image')
-                    ->getStateUsing(fn($record) => filled($record->mainImage()?->url) ? url($record->mainImage()->url) : null)
+                    ->getStateUsing(fn ($record) => filled($record->mainImage()?->url) ? url($record->mainImage()->url) : null)
                     ->square()
                     ->imageSize(48),
 
@@ -34,12 +34,12 @@ class ProductsTable
                     ->label('Product type')
                     ->badge()
                     ->color('gray')
-                    ->formatStateUsing(fn($state) => $state === 'variable' ? 'Variable Product' : 'Simple Product'),
+                    ->formatStateUsing(fn ($state) => $state === 'variable' ? 'Variable Product' : 'Simple Product'),
 
                 TextColumn::make('status')
                     ->badge()
-                    ->color(fn($state) => $state === 'published' ? 'success' : 'gray')
-                    ->formatStateUsing(fn($state) => $state === 'published' ? 'Published' : 'Draft'),
+                    ->color(fn ($state) => $state === 'published' ? 'success' : 'gray')
+                    ->formatStateUsing(fn ($state) => $state === 'published' ? 'Published' : 'Draft'),
 
                 TextColumn::make('created_at')
                     ->label('Created at')
@@ -57,13 +57,13 @@ class ProductsTable
                         $title = trim((string) ($data['title'] ?? ''));
 
                         return mb_strlen($title) >= 3
-                            ? $query->where('name', 'like', '%' . $title . '%')
+                            ? $query->where('name', 'like', '%'.$title.'%')
                             : $query;
                     })
                     ->indicateUsing(function (array $data): ?string {
                         $title = trim((string) ($data['title'] ?? ''));
 
-                        return mb_strlen($title) >= 3 ? 'Title: ' . $title : null;
+                        return mb_strlen($title) >= 3 ? 'Title: '.$title : null;
                     }),
 
                 SelectFilter::make('category')

@@ -60,7 +60,7 @@ class EditOrder extends EditRecord
 
     private static function money(mixed $v): string
     {
-        return '৳' . number_format((float) $v);
+        return '৳'.number_format((float) $v);
     }
 
     private static function label(mixed $v): string
@@ -87,13 +87,13 @@ class EditOrder extends EditRecord
                 'Delivery instruction' => static::label($order->delivery_instruction),
                 'Total' => static::money($order->total),
             ],
-            'items' => $order->items()->get()->mapWithKeys(fn($i) => [
+            'items' => $order->items()->get()->mapWithKeys(fn ($i) => [
                 $i->id => [
-                    'name' => $i->product_name . (filled($i->variation_label) ? ' — ' . $i->variation_label : ''),
+                    'name' => $i->product_name.(filled($i->variation_label) ? ' — '.$i->variation_label : ''),
                     'price' => (float) $i->unit_price,
                     'qty' => (int) $i->quantity,
                     'install' => (float) $i->installation_charge,
-                ]
+                ],
             ])->all(),
             'billing' => json_encode($order->billing),
             'shipping' => json_encode($order->shipping),
@@ -106,23 +106,23 @@ class EditOrder extends EditRecord
 
         foreach ($new['fields'] as $name => $value) {
             if (($old['fields'][$name] ?? null) !== $value) {
-                $changes[] = $name . ': ' . ($old['fields'][$name] ?? '-') . ' → ' . $value;
+                $changes[] = $name.': '.($old['fields'][$name] ?? '-').' → '.$value;
             }
         }
 
         foreach ($new['items'] as $id => $item) {
             $was = $old['items'][$id] ?? null;
-            if (!$was) {
+            if (! $was) {
                 continue;
             }
             if ($was['price'] !== $item['price']) {
-                $changes[] = $item['name'] . ' price: ' . static::money($was['price']) . ' → ' . static::money($item['price']);
+                $changes[] = $item['name'].' price: '.static::money($was['price']).' → '.static::money($item['price']);
             }
             if ($was['qty'] !== $item['qty']) {
-                $changes[] = $item['name'] . ' quantity: ' . $was['qty'] . ' → ' . $item['qty'];
+                $changes[] = $item['name'].' quantity: '.$was['qty'].' → '.$item['qty'];
             }
             if ($was['install'] !== $item['install']) {
-                $changes[] = $item['name'] . ' installation: ' . static::money($was['install']) . ' → ' . static::money($item['install']);
+                $changes[] = $item['name'].' installation: '.static::money($was['install']).' → '.static::money($item['install']);
             }
         }
 

@@ -2,7 +2,9 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Concerns\HasPagePermission;
 use App\Models\SiteSetting;
+use Awcodes\Curator\Components\Forms\CuratorPicker;
 use BackedEnum;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
@@ -17,9 +19,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
-use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Filament\Support\Icons\Heroicon;
-use App\Filament\Concerns\HasPagePermission;
 use UnitEnum;
 
 class SiteSettings extends Page
@@ -128,7 +128,7 @@ class SiteSettings extends Page
                                                         ->columns(2)
                                                         ->reorderable()
                                                         ->collapsible()
-                                                        ->itemLabel(fn(array $state): ?string => $state['label'] ?? null)
+                                                        ->itemLabel(fn (array $state): ?string => $state['label'] ?? null)
                                                         ->addActionLabel('Add sub-sub item')
                                                         ->defaultItems(0)
                                                         ->columnSpanFull(),
@@ -137,7 +137,7 @@ class SiteSettings extends Page
                                                 ->reorderable()
                                                 ->collapsible()
                                                 ->collapsed()
-                                                ->itemLabel(fn(array $state): ?string => $state['label'] ?? null)
+                                                ->itemLabel(fn (array $state): ?string => $state['label'] ?? null)
                                                 ->addActionLabel('Add sub item')
                                                 ->defaultItems(0)
                                                 ->columnSpanFull(),
@@ -145,7 +145,7 @@ class SiteSettings extends Page
                                         ->columns(2)
                                         ->reorderable()
                                         ->collapsible()
-                                        ->itemLabel(fn(array $state): ?string => $state['label'] ?? null)
+                                        ->itemLabel(fn (array $state): ?string => $state['label'] ?? null)
                                         ->addActionLabel('Add menu item')
                                         ->defaultItems(0),
                                 ]),
@@ -170,7 +170,7 @@ class SiteSettings extends Page
                                                 ->addActionLabel('Add link')
                                                 ->defaultItems(0),
                                         ])
-                                        ->itemLabel(fn(array $state): ?string => $state['title'] ?? null)
+                                        ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
                                         ->reorderable()
                                         ->collapsible()
                                         ->maxItems(4)
@@ -207,7 +207,7 @@ class SiteSettings extends Page
                                         ])
                                         ->columns(2)
                                         ->reorderable()
-                                        ->itemLabel(fn(array $state): ?string => SiteSetting::NETWORKS[$state['network'] ?? ''] ?? null)
+                                        ->itemLabel(fn (array $state): ?string => SiteSetting::NETWORKS[$state['network'] ?? ''] ?? null)
                                         ->addActionLabel('Add social icon')
                                         ->defaultItems(0),
                                 ]),
@@ -248,7 +248,7 @@ class SiteSettings extends Page
                                     ->placeholder('G-XXXXXXXXXX')
                                     ->maxLength(30)
                                     ->regex('/^G-[A-Za-z0-9]+$/')
-                                    ->dehydrateStateUsing(fn($state) => filled($state) ? strtoupper(trim($state)) : null)
+                                    ->dehydrateStateUsing(fn ($state) => filled($state) ? strtoupper(trim($state)) : null)
                                     ->helperText('Paste the Measurement ID from Google Analytics. Leave empty to turn tracking off.'),
                             ]),
                             Section::make('Facebook Pixel')->schema([
@@ -257,7 +257,7 @@ class SiteSettings extends Page
                                     ->placeholder('1117506105482777')
                                     ->maxLength(30)
                                     ->regex('/^[0-9]{10,20}$/')
-                                    ->dehydrateStateUsing(fn($state) => filled($state) ? trim($state) : null)
+                                    ->dehydrateStateUsing(fn ($state) => filled($state) ? trim($state) : null)
                                     ->helperText('Numbers only, from Meta Events Manager. Leave empty to turn it off.'),
                             ]),
                         ]),

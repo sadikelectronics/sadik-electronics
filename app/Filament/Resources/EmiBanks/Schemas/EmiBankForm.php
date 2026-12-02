@@ -48,9 +48,9 @@ class EmiBankForm
                             ->reorderable(false)
                             ->addActionLabel('Add month')
                             ->columns(2)
-                            ->itemLabel(fn(array $state): string => empty($state['months'])
+                            ->itemLabel(fn (array $state): string => empty($state['months'])
                                 ? 'New plan'
-                                : $state['months'] . ' months · ' . (((float) ($state['interest_percent'] ?? 0)) == 0 ? 'No interest' : rtrim(rtrim((string) $state['interest_percent'], '0'), '.') . '%'))
+                                : $state['months'].' months · '.(((float) ($state['interest_percent'] ?? 0)) == 0 ? 'No interest' : rtrim(rtrim((string) $state['interest_percent'], '0'), '.').'%'))
                             ->schema([
                                 TextInput::make('months')
                                     ->label('Months')

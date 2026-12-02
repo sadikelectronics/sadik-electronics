@@ -7,9 +7,10 @@ use App\Models\DeliveryType;
 use App\Models\InstallationOption;
 use App\Models\Product;
 use App\Models\ProductAttribute;
-use App\Models\SpecificationTemplate;
 use App\Models\ProductAttributeValue;
+use App\Models\ProductHistory;
 use App\Models\ProductVariation;
+use App\Models\SpecificationTemplate;
 use Awcodes\Curator\Components\Forms\CuratorPicker;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Checkbox;
@@ -18,11 +19,10 @@ use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\Repeater\TableColumn;
-use Filament\Support\Icons\Heroicon;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -34,11 +34,12 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
-use App\Models\ProductHistory;
-use Filament\Schemas\Components\View;
+use Livewire\Component;
 
 class ProductForm
 {
@@ -100,10 +101,10 @@ class ProductForm
                                                 $all = Category::orderBy('name')->get(['id', 'name', 'parent_id']);
                                                 $byId = $all->keyBy('id');
 
-                                                return $all->mapWithKeys(fn($c) => [
+                                                return $all->mapWithKeys(fn ($c) => [
                                                     $c->id => ($c->parent_id && $byId->has($c->parent_id)
-                                                        ? $byId[$c->parent_id]->name . ' › '
-                                                        : '') . $c->name,
+                                                        ? $byId[$c->parent_id]->name.' › '
+                                                        : '').$c->name,
                                                 ])->all();
                                             })
                                             ->dehydrated(false)
@@ -117,11 +118,11 @@ class ProductForm
 
                                                 if ($category) {
                                                     $rows = $get('breadcrumbs') ?? [];
-                                                    $url = '/category/' . $category->slug;
+                                                    $url = '/category/'.$category->slug;
 
-                                                    $exists = collect($rows)->contains(fn($row) => ($row['url'] ?? null) === $url);
+                                                    $exists = collect($rows)->contains(fn ($row) => ($row['url'] ?? null) === $url);
 
-                                                    if (!$exists) {
+                                                    if (! $exists) {
                                                         $rows[(string) Str::uuid()] = [
                                                             'label' => $category->name,
                                                             'url' => $url,
@@ -143,7 +144,7 @@ class ProductForm
                                             ->reorderable(false)
                                             ->defaultItems(0)
                                             ->addActionLabel('Add custom breadcrumb')
-                                            ->deleteAction(fn(Action $action) => $action
+                                            ->deleteAction(fn (Action $action) => $action
                                                 ->icon(Heroicon::OutlinedMinus)
                                                 ->color('danger'))
                                             ->schema([
@@ -168,7 +169,7 @@ class ProductForm
                                         // Simple product
                                         Tabs::make('Product data tabs')
                                             ->vertical()
-                                            ->visible(fn(Get $get) => $get('product_type') === 'simple')
+                                            ->visible(fn (Get $get) => $get('product_type') === 'simple')
                                             ->tabs([
                                                 Tab::make('General')
                                                     ->schema([
@@ -213,7 +214,7 @@ class ProductForm
 
                                         // Variable product
                                         Tabs::make('Variable product tabs')
-                                            ->visible(fn(Get $get) => $get('product_type') === 'variable')
+                                            ->visible(fn (Get $get) => $get('product_type') === 'variable')
                                             ->tabs([
                                                 Tab::make('Attributes')
                                                     ->schema([
@@ -222,7 +223,7 @@ class ProductForm
                                                             ->addActionLabel('Add attribute')
                                                             ->defaultItems(0)
                                                             ->reorderable(false)
-                                                            ->itemLabel(fn(array $state): ?string => filled($state['attribute_id'] ?? null)
+                                                            ->itemLabel(fn (array $state): ?string => filled($state['attribute_id'] ?? null)
                                                                 ? ProductAttribute::find($state['attribute_id'])?->name
                                                                 : 'New attribute')
                                                             ->schema([
@@ -230,13 +231,13 @@ class ProductForm
                                                                     ->label('Attribute')
                                                                     ->required()
                                                                     ->live()
-                                                                    ->afterStateUpdated(fn(Set $set) => $set('term_ids', []))
+                                                                    ->afterStateUpdated(fn (Set $set) => $set('term_ids', []))
                                                                     ->options(function (Get $get) {
                                                                         $current = $get('attribute_id');
                                                                         $used = collect($get('attribute_terms', isAbsolute: true) ?? [])
                                                                             ->pluck('attribute_id')
                                                                             ->filter()
-                                                                            ->reject(fn($id) => (string) $id === (string) $current);
+                                                                            ->reject(fn ($id) => (string) $id === (string) $current);
 
                                                                         return ProductAttribute::whereNotIn('id', $used)->orderBy('name')->pluck('name', 'id');
                                                                     }),
@@ -247,7 +248,7 @@ class ProductForm
                                                                     ->searchable()
                                                                     ->required()
                                                                     ->live()
-                                                                    ->options(fn(Get $get) => ProductAttributeValue::where('product_attribute_id', $get('attribute_id'))
+                                                                    ->options(fn (Get $get) => ProductAttributeValue::where('product_attribute_id', $get('attribute_id'))
                                                                         ->orderBy('id')
                                                                         ->pluck('name', 'id'))
                                                                     ->hintActions([
@@ -255,12 +256,12 @@ class ProductForm
                                                                             ->label('Select All')
                                                                             ->action(function (Get $get, Set $set) {
                                                                                 $set('term_ids', ProductAttributeValue::where('product_attribute_id', $get('attribute_id'))
-                                                                                    ->orderBy('id')->pluck('id')->map(fn($id) => (string) $id)->all());
+                                                                                    ->orderBy('id')->pluck('id')->map(fn ($id) => (string) $id)->all());
                                                                             }),
                                                                         Action::make('clearAll')
                                                                             ->label('Clear')
                                                                             ->color('gray')
-                                                                            ->action(fn(Set $set) => $set('term_ids', [])),
+                                                                            ->action(fn (Set $set) => $set('term_ids', [])),
                                                                     ]),
                                                             ]),
                                                     ]),
@@ -270,11 +271,11 @@ class ProductForm
                                                         Actions::make([
                                                             Action::make('generateVariations')
                                                                 ->label('Generate variations')
-                                                                ->action(function (Get $get, Set $set, \Livewire\Component $livewire) {
+                                                                ->action(function (Get $get, Set $set, Component $livewire) {
                                                                     $rows = $get('attribute_terms', isAbsolute: true) ?: data_get($livewire, 'data.attribute_terms', []);
 
                                                                     $groups = collect($rows ?? [])
-                                                                        ->map(fn($row) => collect($row['term_ids'] ?? [])->map(fn($id) => (int) $id)->all())
+                                                                        ->map(fn ($row) => collect($row['term_ids'] ?? [])->map(fn ($id) => (int) $id)->all())
                                                                         ->filter()
                                                                         ->values()
                                                                         ->all();
@@ -300,7 +301,7 @@ class ProductForm
                                                                     $variations = data_get($livewire, 'data.variations') ?? [];
 
                                                                     $existing = collect($variations)
-                                                                        ->map(fn($v) => collect($v['term_ids'] ?? [])->map(fn($i) => (int) $i)->sort()->values()->implode('-'))
+                                                                        ->map(fn ($v) => collect($v['term_ids'] ?? [])->map(fn ($i) => (int) $i)->sort()->values()->implode('-'))
                                                                         ->all();
 
                                                                     $added = 0;
@@ -311,7 +312,7 @@ class ProductForm
                                                                         }
 
                                                                         $variations[(string) Str::uuid()] = [
-                                                                            'label' => collect($combo)->map(fn($id) => $names[$id] ?? '')->implode(' / '),
+                                                                            'label' => collect($combo)->map(fn ($id) => $names[$id] ?? '')->implode(' / '),
                                                                             'term_ids' => $combo,
                                                                             'stock_status' => 'in_stock',
                                                                             'stock_count' => 0,
@@ -324,7 +325,7 @@ class ProductForm
                                                                     $formData['variations'] = $variations;
                                                                     $livewire->data = $formData;
 
-                                                                    Notification::make()->title($added . ' variation(s) added. Save the product to keep them.')->success()->send();
+                                                                    Notification::make()->title($added.' variation(s) added. Save the product to keep them.')->success()->send();
                                                                 }),
                                                         ]),
 
@@ -334,8 +335,8 @@ class ProductForm
                                                             ->addActionLabel('Add new variant')
                                                             ->defaultItems(0)
                                                             ->reorderable(false)
-                                                            ->itemLabel(fn(array $state): string => (filled($state['id'] ?? null) ? '#' . $state['id'] . '  |  ' : '')
-                                                                . ($state['label'] ?? 'New variant'))
+                                                            ->itemLabel(fn (array $state): string => (filled($state['id'] ?? null) ? '#'.$state['id'].'  |  ' : '')
+                                                                .($state['label'] ?? 'New variant'))
                                                             ->schema([
                                                                 Hidden::make('term_ids'),
 
@@ -350,7 +351,7 @@ class ProductForm
                                                                         TextInput::make('sale_price')
                                                                             ->numeric()
                                                                             ->minValue(0)
-                                                                            ->maxValue(fn(Get $get) => filled($get('regular_price')) ? (float) $get('regular_price') - 0.01 : null)
+                                                                            ->maxValue(fn (Get $get) => filled($get('regular_price')) ? (float) $get('regular_price') - 0.01 : null)
                                                                             ->prefix('Tk'),
 
                                                                         Select::make('stock_status')
@@ -413,7 +414,7 @@ class ProductForm
                                     ->schema([
                                         Select::make('specification_template_id')
                                             ->label('Specification template')
-                                            ->options(fn() => SpecificationTemplate::orderBy('name')->pluck('name', 'id'))
+                                            ->options(fn () => SpecificationTemplate::orderBy('name')->pluck('name', 'id'))
                                             ->placeholder('No specification')
                                             ->searchable()
                                             ->live()
@@ -424,7 +425,7 @@ class ProductForm
                                                 foreach (($get('specifications') ?? []) as $g) {
                                                     $oldExtras[$g['group'] ?? ''] = $g['extras'] ?? [];
                                                     foreach (($g['rows'] ?? []) as $r) {
-                                                        $old[($g['group'] ?? '') . '|' . ($r['label'] ?? '')] = $r['value'] ?? null;
+                                                        $old[($g['group'] ?? '').'|'.($r['label'] ?? '')] = $r['value'] ?? null;
                                                     }
                                                 }
 
@@ -436,7 +437,7 @@ class ProductForm
                                                     foreach (($group['fields'] ?? []) as $field) {
                                                         $rows[(string) Str::uuid()] = [
                                                             'label' => $field['label'],
-                                                            'value' => $old[$group['name'] . '|' . $field['label']] ?? null,
+                                                            'value' => $old[$group['name'].'|'.$field['label']] ?? null,
                                                         ];
                                                     }
                                                     $new[(string) Str::uuid()] = [
@@ -451,12 +452,12 @@ class ProductForm
 
                                         Repeater::make('specifications')
                                             ->hiddenLabel()
-                                            ->visible(fn(Get $get) => filled($get('specification_template_id')))
+                                            ->visible(fn (Get $get) => filled($get('specification_template_id')))
                                             ->addable(false)
                                             ->deletable()
                                             ->reorderable(false)
                                             ->collapsible()
-                                            ->itemLabel(fn(array $state): ?string => $state['group'] ?? null)
+                                            ->itemLabel(fn (array $state): ?string => $state['group'] ?? null)
                                             ->schema([
                                                 Hidden::make('group'),
 
@@ -469,7 +470,7 @@ class ProductForm
                                                         Hidden::make('label'),
 
                                                         Textarea::make('value')
-                                                            ->label(fn(Get $get) => $get('label'))
+                                                            ->label(fn (Get $get) => $get('label'))
                                                             ->rows(2)
                                                             ->autosize(),
                                                     ]),
@@ -521,8 +522,6 @@ class ProductForm
                                             ]),
                                     ]),
 
-
-                                    
                                 Section::make('Description')
                                     ->schema([
                                         RichEditor::make('description')
@@ -566,10 +565,10 @@ class ProductForm
 
                                 Section::make('Product history')
                                     ->description('Last 3 changes')
-                                    ->hidden(fn(string $operation) => $operation === 'create')
+                                    ->hidden(fn (string $operation) => $operation === 'create')
                                     ->schema([
                                         View::make('filament.products.history')
-                                            ->viewData(fn(?Product $record) => ['rows' => ProductHistory::timeline($record)]),
+                                            ->viewData(fn (?Product $record) => ['rows' => ProductHistory::timeline($record)]),
                                     ]),
 
                                 Section::make('Product categories')
@@ -579,9 +578,9 @@ class ProductForm
                                             ->relationship(
                                                 'categories',
                                                 'name',
-                                                fn(Builder $query) => $query->orderByRaw('COALESCE(parent_id, id), parent_id IS NOT NULL, name'),
+                                                fn (Builder $query) => $query->orderByRaw('COALESCE(parent_id, id), parent_id IS NOT NULL, name'),
                                             )
-                                            ->getOptionLabelFromRecordUsing(fn(Category $record) => ($record->parent_id ? '— ' : '') . $record->name)
+                                            ->getOptionLabelFromRecordUsing(fn (Category $record) => ($record->parent_id ? '— ' : '').$record->name)
                                             ->columns(1)
                                             ->required(),
                                     ]),
@@ -602,12 +601,12 @@ class ProductForm
                                             ->multiple()
                                             ->searchable()
                                             ->maxItems(5)
-                                            ->getSearchResultsUsing(fn(string $search): array => Product::query()
+                                            ->getSearchResultsUsing(fn (string $search): array => Product::query()
                                                 ->where('name', 'like', "%{$search}%")
                                                 ->limit(30)
                                                 ->pluck('name', 'id')
                                                 ->all())
-                                            ->getOptionLabelsUsing(fn(array $values): array => Product::query()
+                                            ->getOptionLabelsUsing(fn (array $values): array => Product::query()
                                                 ->whereIn('id', $values)
                                                 ->pluck('name', 'id')
                                                 ->all()),
@@ -637,7 +636,7 @@ class ProductForm
                 ->numeric()
                 ->minValue(0)
                 ->prefix('Tk')
-                ->required(fn(Get $get) => (bool) $get("{$field}.{$item->id}.enabled"));
+                ->required(fn (Get $get) => (bool) $get("{$field}.{$item->id}.enabled"));
         }
 
         return $fields;

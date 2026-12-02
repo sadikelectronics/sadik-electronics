@@ -35,15 +35,15 @@ class ListCustomerPoints extends ListRecords
                         ->searchable()
                         ->required()
                         ->live()
-                        ->getSearchResultsUsing(fn(string $search) => Customer::query()
+                        ->getSearchResultsUsing(fn (string $search) => Customer::query()
                             ->where('name', 'like', "%{$search}%")
                             ->orWhere('phone', 'like', "%{$search}%")
                             ->limit(20)
                             ->get()
-                            ->mapWithKeys(fn($c) => [$c->id => $c->name . ' — ' . $c->phone . ' (' . $c->points . ' pts)'])
+                            ->mapWithKeys(fn ($c) => [$c->id => $c->name.' — '.$c->phone.' ('.$c->points.' pts)'])
                             ->all())
-                        ->getOptionLabelUsing(fn($value) => ($c = Customer::find($value))
-                            ? $c->name . ' — ' . $c->phone . ' (' . $c->points . ' pts)'
+                        ->getOptionLabelUsing(fn ($value) => ($c = Customer::find($value))
+                            ? $c->name.' — '.$c->phone.' ('.$c->points.' pts)'
                             : null),
 
                     Radio::make('direction')
@@ -61,7 +61,7 @@ class ListCustomerPoints extends ListRecords
                         ->minValue(1)
                         ->required()
                         ->rules([
-                            fn(Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
+                            fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
                                 if ($get('direction') === 'deduct') {
                                     $balance = (int) Customer::whereKey($get('customer_id'))->value('points');
 
@@ -85,7 +85,7 @@ class ListCustomerPoints extends ListRecords
                     RewardPoints::adjust($customer, $points, $data['note'], auth()->id());
 
                     Notification::make()
-                        ->title(($points > 0 ? 'Added ' : 'Deducted ') . abs($points) . ' points — ' . $customer->name)
+                        ->title(($points > 0 ? 'Added ' : 'Deducted ').abs($points).' points — '.$customer->name)
                         ->success()
                         ->send();
                 }),

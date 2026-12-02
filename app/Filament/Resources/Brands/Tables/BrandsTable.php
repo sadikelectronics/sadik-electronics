@@ -21,7 +21,7 @@ class BrandsTable
 
                 ImageColumn::make('logo.url')
                     ->label('Logo')
-                    ->getStateUsing(fn($record) => filled($record->logo?->url) ? url($record->logo->url) : null)
+                    ->getStateUsing(fn ($record) => filled($record->logo?->url) ? url($record->logo->url) : null)
                     ->square()
                     ->imageSize(32),
 

@@ -39,7 +39,7 @@ class CityTable extends Component implements HasActions, HasSchemas, HasTable
 
             Select::make('division_id')
                 ->label('Division')
-                ->options(fn() => Division::orderBy('id')->pluck('name', 'id'))
+                ->options(fn () => Division::orderBy('id')->pluck('name', 'id'))
                 ->required(),
 
             Select::make('status')
@@ -56,7 +56,7 @@ class CityTable extends Component implements HasActions, HasSchemas, HasTable
     public function table(Table $table): Table
     {
         return $table
-            ->query(fn() => City::query()->with('division'))
+            ->query(fn () => City::query()->with('division'))
             ->heading('City')
             ->columns([
                 TextColumn::make('id')->label('ID'),
@@ -64,11 +64,11 @@ class CityTable extends Component implements HasActions, HasSchemas, HasTable
                 TextColumn::make('division.name')->label('Division'),
                 TextColumn::make('status')
                     ->badge()
-                    ->color(fn($state) => $state === 'active' ? 'success' : 'danger')
-                    ->formatStateUsing(fn($state) => ucfirst($state)),
+                    ->color(fn ($state) => $state === 'active' ? 'success' : 'danger')
+                    ->formatStateUsing(fn ($state) => ucfirst($state)),
             ])
             ->defaultSort('id')
-            ->recordClasses(fn(City $record) => $record->id === $this->selectedCityId ? 'bg-gray-100 dark:bg-white/10' : null)
+            ->recordClasses(fn (City $record) => $record->id === $this->selectedCityId ? 'bg-gray-100 dark:bg-white/10' : null)
             ->headerActions([
                 CreateAction::make()
                     ->model(City::class)
@@ -80,7 +80,7 @@ class CityTable extends Component implements HasActions, HasSchemas, HasTable
                 Action::make('select')
                     ->label('Select')
                     ->color('gray')
-                    ->disabled(fn(City $record) => $record->id === $this->selectedCityId)
+                    ->disabled(fn (City $record) => $record->id === $this->selectedCityId)
                     ->action(function (City $record) {
                         $this->selectedCityId = $record->id;
                         $this->dispatch('city-selected', cityId: $record->id);

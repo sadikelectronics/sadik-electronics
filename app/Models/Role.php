@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\Concerns\LogsActivity;
-
 
 class Role extends Model
 {
     use LogsActivity;
+
     /** Sections a role can be given access to: key => label shown in admin. */
     public const SECTIONS = [
         'orders' => 'Orders',
@@ -53,6 +53,7 @@ class Role extends Model
 
     /** Sections that are single pages, so they only use the "view" ability. */
     public const PAGE_SECTIONS = ['chat', 'delivery-areas', 'home-seo', 'site-settings', 'media', 'sales-report'];
+
     protected $fillable = ['name', 'is_super', 'permissions'];
 
     protected function casts(): array

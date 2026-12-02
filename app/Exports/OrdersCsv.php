@@ -23,7 +23,7 @@ class OrdersCsv
             ->when(filled($data['status'] ?? null), fn ($q) => $q->where('status', $data['status']))
             ->when(filled($data['executive'] ?? null), fn ($q) => $q->where('assigned_to', $data['executive']));
 
-        $name = 'orders-' . $from->format('Y-m-d') . '-to-' . $to->format('Y-m-d') . '.csv';
+        $name = 'orders-'.$from->format('Y-m-d').'-to-'.$to->format('Y-m-d').'.csv';
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
@@ -49,7 +49,7 @@ class OrdersCsv
                     $o->shippingCity?->name,
                     $o->shippingArea?->name,
                     $o->delivery_type_name,
-                    $o->items->map(fn ($i) => $i->product_name . ' x' . $i->quantity)->implode('; '),
+                    $o->items->map(fn ($i) => $i->product_name.' x'.$i->quantity)->implode('; '),
                     (int) $o->items->sum('quantity'),
                     (float) $o->subtotal,
                     (float) $o->shipping_total,
@@ -77,7 +77,7 @@ class OrdersCsv
     private static function put($out, array $row): void
     {
         $row = array_map(
-            fn ($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'" . $v : $v,
+            fn ($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'".$v : $v,
             $row
         );
 

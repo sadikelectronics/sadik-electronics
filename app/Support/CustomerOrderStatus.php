@@ -51,6 +51,6 @@ class CustomerOrderStatus
 
     public static function isOngoing(Order $order): bool
     {
-        return !in_array(self::value($order), ['delivered', 'cancelled'], true);
+        return ! in_array(self::value($order), ['delivered', 'cancelled'], true);
     }
 }

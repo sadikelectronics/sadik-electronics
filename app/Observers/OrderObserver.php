@@ -19,13 +19,13 @@ class OrderObserver
     /** Tell the customer when the order reaches a step they care about. */
     public function updated(Order $order): void
     {
-        if (!$order->wasChanged('status')) {
+        if (! $order->wasChanged('status')) {
             return;
         }
 
         $status = $order->status;
 
-        if (!in_array($status, OrderStatusMail::notifies(), true)) {
+        if (! in_array($status, OrderStatusMail::notifies(), true)) {
             return;
         }
 

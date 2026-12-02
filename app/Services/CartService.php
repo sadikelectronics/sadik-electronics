@@ -3,9 +3,9 @@
 namespace App\Services;
 
 use App\Models\CartItem;
+use App\Models\Customer;
 use App\Models\InstallationOption;
 use App\Models\Product;
-use App\Models\Customer;
 use App\Models\RewardSetting;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +15,7 @@ class CartService
 {
     public static function key(int $productId, int $variationId = 0): string
     {
-        return $productId . '-' . $variationId;
+        return $productId.'-'.$variationId;
     }
 
     public function customerId(): ?int
@@ -32,7 +32,7 @@ class CartService
     {
         $cid = $this->customerId();
 
-        if (!$cid) {
+        if (! $cid) {
             return [];
         }
 
@@ -54,7 +54,7 @@ class CartService
     {
         $cid = $this->customerId();
 
-        if (!$cid) {
+        if (! $cid) {
             return;
         }
 
@@ -138,7 +138,7 @@ class CartService
     {
         $raw = $this->load();
 
-        if (!$raw) {
+        if (! $raw) {
             return [];
         }
 
@@ -163,7 +163,7 @@ class CartService
         foreach ($raw as $k => $line) {
             $product = $products->get($line['product_id']);
 
-            if (!$product) {
+            if (! $product) {
                 continue;
             }
 
@@ -172,7 +172,7 @@ class CartService
             if ($line['variation_id']) {
                 $variation = $product->variations->firstWhere('id', $line['variation_id']);
 
-                if (!$variation) {
+                if (! $variation) {
                     continue;
                 }
             }
@@ -189,7 +189,7 @@ class CartService
             foreach ((array) ($product->installation_charges ?? []) as $optionId => $row) {
                 $charge = (float) ($row['charge'] ?? 0);
 
-                if (!empty($row['enabled']) && $charge > 0 && $optionNames->has((int) $optionId)) {
+                if (! empty($row['enabled']) && $charge > 0 && $optionNames->has((int) $optionId)) {
                     $options[] = ['id' => (int) $optionId, 'name' => $optionNames[(int) $optionId], 'charge' => $charge];
                 }
             }
@@ -216,7 +216,7 @@ class CartService
                 'onSale' => $onSale,
                 'quantity' => $qty,
                 'subtotal' => $price * $qty,
-                'in_stock' => !str_contains(strtolower((string) $source->stock_status), 'out'),
+                'in_stock' => ! str_contains(strtolower((string) $source->stock_status), 'out'),
                 'install_options' => $options,
                 'install_id' => $chosen['id'] ?? null,
                 'install_charge' => $installCharge,
@@ -253,6 +253,7 @@ class CartService
             'total' => max(0, $subtotal + $installation - $discountAmount - $pointsAmount),
         ];
     }
+
     /**
      * Points the customer asked to spend, checked again against the current balance,
      * the minimum, and the order subtotal.
@@ -262,7 +263,7 @@ class CartService
         $cid = $this->customerId();
         $want = (int) session('cart.points', 0);
 
-        if (!$cid || $want <= 0) {
+        if (! $cid || $want <= 0) {
             return 0;
         }
 

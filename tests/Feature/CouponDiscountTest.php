@@ -12,9 +12,10 @@ use Tests\TestCase;
 
 class CouponDiscountTest extends TestCase
 {
-    use RefreshDatabase, BuildsShop;
+    use BuildsShop, RefreshDatabase;
 
     private const APPLY = 'http://localhost/cart/coupon';
+
     private const PLACE = 'http://localhost/checkout/place';
 
     /** Customer logged in with 2 x a 1000 Tk product (subtotal 2000, shipping 120). */
@@ -34,7 +35,7 @@ class CouponDiscountTest extends TestCase
 
     private function coupon(array $attrs): Coupon
     {
-        return Coupon::unguarded(fn() => Coupon::create($attrs + [
+        return Coupon::unguarded(fn () => Coupon::create($attrs + [
             'code' => 'SAVE10',
             'type' => 'percentage',
             'amount' => 10,

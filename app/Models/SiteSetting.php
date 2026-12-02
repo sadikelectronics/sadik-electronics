@@ -1,17 +1,20 @@
 <?php
 
 namespace App\Models;
-use App\Models\Concerns\LogsActivity;
 
+use App\Models\Concerns\FlushesSiteCache;
+use App\Models\Concerns\LogsActivity;
+use App\Support\SiteCache;
+use Awcodes\Curator\Models\Media;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
-use App\Models\Concerns\FlushesSiteCache;
 use Illuminate\Support\Str;
 
 class SiteSetting extends Model
 {
-    use LogsActivity, FlushesSiteCache;
+    use FlushesSiteCache, LogsActivity;
 
     public const NETWORKS = [
         'facebook' => 'Facebook',
@@ -40,11 +43,12 @@ class SiteSetting extends Model
     protected static function booted(): void
     {
         // Keep the cache time up to date the moment staff save it.
-        static::saved(fn(self $s) => \Illuminate\Support\Facades\Cache::forever(
+        static::saved(fn (self $s) => Cache::forever(
             'site.cache_minutes',
             (int) ($s->cache_minutes ?? 60)
         ));
     }
+
     public static function current(): self
     {
         if (self::$cache) {
@@ -52,11 +56,11 @@ class SiteSetting extends Model
         }
 
         try {
-            $row = \App\Support\SiteCache::remember('site.setting', function () {
+            $row = SiteCache::remember('site.setting', function () {
                 $row = self::query()->first();
 
                 if ($row) {
-                    \Illuminate\Support\Facades\Cache::forever('site.cache_minutes', (int) ($row->cache_minutes ?? 60));
+                    Cache::forever('site.cache_minutes', (int) ($row->cache_minutes ?? 60));
                 }
 
                 return $row;
@@ -86,7 +90,7 @@ class SiteSetting extends Model
         }
 
         return is_numeric($value)
-            ? \Awcodes\Curator\Models\Media::find((int) $value)?->url
+            ? Media::find((int) $value)?->url
             : null;
     }
 
@@ -109,7 +113,7 @@ class SiteSetting extends Model
     public function phones(): array
     {
         return collect(preg_split('/\R+/', (string) $this->phone))
-            ->map(fn($p) => trim($p))
+            ->map(fn ($p) => trim($p))
             ->filter()
             ->values()
             ->all();
@@ -129,12 +133,12 @@ class SiteSetting extends Model
             $network = $item['network'] ?? null;
             $url = trim((string) ($item['url'] ?? ''));
 
-            if (!$network || $url === '' || !isset(self::NETWORKS[$network])) {
+            if (! $network || $url === '' || ! isset(self::NETWORKS[$network])) {
                 continue;
             }
 
-            if ($network === 'whatsapp' && !Str::startsWith($url, 'http')) {
-                $url = 'https://wa.me/' . preg_replace('/\D+/', '', $url);
+            if ($network === 'whatsapp' && ! Str::startsWith($url, 'http')) {
+                $url = 'https://wa.me/'.preg_replace('/\D+/', '', $url);
             }
 
             $out[] = ['network' => $network, 'label' => self::NETWORKS[$network], 'url' => $url];

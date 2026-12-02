@@ -58,7 +58,7 @@ class SalesReport extends Page implements HasSchemas
 
         $this->form->fill([
             'quick' => 'this_month',
-            'range' => $from->toDateString() . ' → ' . $to->toDateString(),
+            'range' => $from->toDateString().' → '.$to->toDateString(),
             'executive' => null,
             'search' => null,
         ]);
@@ -84,23 +84,23 @@ class SalesReport extends Page implements HasSchemas
                         ->native(false)
                         ->live()
                         ->afterStateUpdated(function ($state, Set $set) {
-                            if (!$state) {
+                            if (! $state) {
                                 return;
                             }
 
                             [$from, $to] = $this->presetRange($state);
-                            $set('range', $from->toDateString() . ' → ' . $to->toDateString());
+                            $set('range', $from->toDateString().' → '.$to->toDateString());
                         }),
 
                     ViewField::make('range')
                         ->label('Date range')
                         ->view('filament.reports.date-range')
                         ->live()
-                        ->afterStateUpdated(fn(Set $set) => $set('quick', null)),
+                        ->afterStateUpdated(fn (Set $set) => $set('quick', null)),
 
                     Select::make('executive')
                         ->label('Sales executive')
-                        ->options(fn() => User::query()->salesExecutives()->orderBy('name')->pluck('name', 'id')->all())
+                        ->options(fn () => User::query()->salesExecutives()->orderBy('name')->pluck('name', 'id')->all())
                         ->placeholder('All executives')
                         ->searchable()
                         ->native(false)
@@ -117,7 +117,7 @@ class SalesReport extends Page implements HasSchemas
     /** Orders from "confirmed" onward. Cancelled orders are never counted. */
     private function saleStatuses(): array
     {
-        return array_map(fn(OrderStatus $s) => $s->value, [
+        return array_map(fn (OrderStatus $s) => $s->value, [
             OrderStatus::Confirmed,
             OrderStatus::PreparedForDelivery,
             OrderStatus::InDelivery,
@@ -175,10 +175,10 @@ class SalesReport extends Page implements HasSchemas
         $query = DB::table('order_items as oi')
             ->join('orders as o', 'o.id', '=', 'oi.order_id')
             ->whereIn('o.status', $this->saleStatuses())
-            ->when(!empty($d['executive']), fn($q) => $q->where('o.assigned_to', $d['executive']))
+            ->when(! empty($d['executive']), fn ($q) => $q->where('o.assigned_to', $d['executive']))
             ->when(filled($d['search'] ?? null), function ($q) use ($d) {
-                $like = '%' . trim($d['search']) . '%';
-                $q->where(fn($w) => $w->where('oi.product_name', 'like', $like)->orWhere('oi.sku', 'like', $like));
+                $like = '%'.trim($d['search']).'%';
+                $q->where(fn ($w) => $w->where('oi.product_name', 'like', $like)->orWhere('oi.sku', 'like', $like));
             });
 
         if ($withDates) {
@@ -227,12 +227,12 @@ class SalesReport extends Page implements HasSchemas
 
         // Whole-order total (with delivery), only when no product search narrows the items
         $collected = null;
-        if (!filled($d['search'] ?? null)) {
+        if (! filled($d['search'] ?? null)) {
             $appTz = config('app.timezone');
             $collected = DB::table('orders as o')
                 ->whereIn('o.status', $this->saleStatuses())
                 ->whereBetween('o.created_at', [$from->copy()->setTimezone($appTz), $to->copy()->setTimezone($appTz)])
-                ->when(!empty($d['executive']), fn($q) => $q->where('o.assigned_to', $d['executive']))
+                ->when(! empty($d['executive']), fn ($q) => $q->where('o.assigned_to', $d['executive']))
                 ->sum('o.total');
         }
 
@@ -262,7 +262,7 @@ class SalesReport extends Page implements HasSchemas
             'collected' => $collected,
             'monthly' => $monthly,
             'year' => $year,
-            'rangeLabel' => $from->format('d M Y') . ' – ' . $to->format('d M Y'),
+            'rangeLabel' => $from->format('d M Y').' – '.$to->format('d M Y'),
         ];
     }
 
@@ -272,7 +272,7 @@ class SalesReport extends Page implements HasSchemas
             Action::make('export')
                 ->label('Download CSV')
                 ->icon(Heroicon::OutlinedArrowDownTray)
-                ->action(fn() => $this->exportCsv()),
+                ->action(fn () => $this->exportCsv()),
         ];
     }
 
@@ -289,7 +289,7 @@ class SalesReport extends Page implements HasSchemas
             ->orderByDesc('net')
             ->get();
 
-        $filename = 'sales-report-' . $from->format('Y-m-d') . '-to-' . $to->format('Y-m-d') . '.csv';
+        $filename = 'sales-report-'.$from->format('Y-m-d').'-to-'.$to->format('Y-m-d').'.csv';
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');

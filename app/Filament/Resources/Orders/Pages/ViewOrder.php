@@ -28,7 +28,7 @@ class ViewOrder extends ViewRecord
             Action::make('print')
                 ->label('Print')
                 ->icon(Heroicon::OutlinedPrinter)
-                ->url(fn(Order $record) => url('/orders/' . $record->id . '/invoice'))
+                ->url(fn (Order $record) => url('/orders/'.$record->id.'/invoice'))
                 ->openUrlInNewTab(),
 
             EditAction::make()
@@ -39,18 +39,18 @@ class ViewOrder extends ViewRecord
                 ->label('Make payment')
                 ->icon(Heroicon::OutlinedBanknotes)
                 ->color('warning')
-                ->visible(fn(Order $record) => $record->dueTotal() > 0)
+                ->visible(fn (Order $record) => $record->dueTotal() > 0)
                 ->modalHeading('Payment')
-                ->modalDescription(fn(Order $record) => 'Total Amount: ৳' . number_format((float) $record->total)
-                    . '  |  Due: ৳' . number_format($record->dueTotal()))
+                ->modalDescription(fn (Order $record) => 'Total Amount: ৳'.number_format((float) $record->total)
+                    .'  |  Due: ৳'.number_format($record->dueTotal()))
                 ->modalSubmitActionLabel('Finalize Payment')
                 ->modalCancelActionLabel('Close')
-                ->fillForm(fn(Order $record) => [
+                ->fillForm(fn (Order $record) => [
                     'amount' => $record->dueTotal(),
                     'charge' => 0,
                     'paid_at' => now(),
                 ])
-                ->schema(fn(Order $record): array => [
+                ->schema(fn (Order $record): array => [
                     TextInput::make('amount')
                         ->label('Receivable Amount')
                         ->placeholder('Receivable Amount')
@@ -102,7 +102,7 @@ class ViewOrder extends ViewRecord
 
                     $record->histories()->create([
                         'user_id' => auth()->id(),
-                        'action' => 'Payment received: ৳' . number_format((float) $data['amount']),
+                        'action' => 'Payment received: ৳'.number_format((float) $data['amount']),
                         'meta' => ['reference' => $data['reference']],
                     ]);
 
@@ -111,7 +111,7 @@ class ViewOrder extends ViewRecord
 
                         $record->histories()->create([
                             'user_id' => auth()->id(),
-                            'action' => 'Status updated to ' . OrderStatus::Processing->getLabel() . ' (full payment received)',
+                            'action' => 'Status updated to '.OrderStatus::Processing->getLabel().' (full payment received)',
                         ]);
                     }
 
@@ -123,7 +123,7 @@ class ViewOrder extends ViewRecord
                 ->icon(Heroicon::OutlinedArrowPath)
                 ->color('gray')
                 ->modalHeading('Update order status')
-                ->fillForm(fn(Order $record) => [
+                ->fillForm(fn (Order $record) => [
                     'status' => $record->status?->value,
                     'sub_status' => $record->sub_status?->value,
                     'assigned_to' => $record->assigned_to,
@@ -155,7 +155,7 @@ class ViewOrder extends ViewRecord
                         : OrderStatus::from($data['status']);
 
                     $subStatus = $data['sub_status'] ?? null;
-                    if ($subStatus && !$subStatus instanceof OrderSubStatus) {
+                    if ($subStatus && ! $subStatus instanceof OrderSubStatus) {
                         $subStatus = OrderSubStatus::from($subStatus);
                     }
 
@@ -167,7 +167,7 @@ class ViewOrder extends ViewRecord
 
                     $record->histories()->create([
                         'user_id' => auth()->id(),
-                        'action' => 'Status updated to ' . $status->getLabel(),
+                        'action' => 'Status updated to '.$status->getLabel(),
                         'meta' => [
                             'sub_status' => $subStatus?->value,
                             'note' => $data['note'] ?? null,

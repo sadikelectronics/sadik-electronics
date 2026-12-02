@@ -10,7 +10,7 @@ use Tests\TestCase;
 
 class CouponTest extends TestCase
 {
-    use RefreshDatabase, BuildsShop;
+    use BuildsShop, RefreshDatabase;
 
     private const APPLY = 'http://localhost/cart/coupon';
 

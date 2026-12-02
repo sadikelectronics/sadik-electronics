@@ -17,6 +17,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 
 class OrdersTable
 {
@@ -41,14 +42,14 @@ class OrdersTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn(Builder $query) => $query
+            ->modifyQueryUsing(fn (Builder $query) => $query
                 ->with(['shippingCity.division', 'shippingArea', 'items'])
                 ->withSum('payments', 'amount'))
             ->columns([
                 TextColumn::make('code')
                     ->label('Code')
                     ->weight('bold')
-                    ->extraCellAttributes(fn(Order $record) => [
+                    ->extraCellAttributes(fn (Order $record) => [
                         'class' => 'oc-source',
                         'data-source' => $record->source->getLabel(),
                     ]),
@@ -61,14 +62,14 @@ class OrdersTable
                 TextColumn::make('billing.name')
                     ->label('Customer')
                     ->wrap()
-                    ->description(fn(Order $record) => $record->billing['phone'] ?? null),
+                    ->description(fn (Order $record) => $record->billing['phone'] ?? null),
 
                 TextColumn::make('shipping.address_1')
                     ->label('Address')
                     ->wrap()
                     ->limit(120)
-                    ->description(fn(Order $record) => $record->shippingCity
-                        ? $record->shippingCity->name . ', ' . $record->shippingCity->division?->name
+                    ->description(fn (Order $record) => $record->shippingCity
+                        ? $record->shippingCity->name.', '.$record->shippingCity->division?->name
                         : null),
 
                 TextColumn::make('shippingCity.name')
@@ -83,15 +84,15 @@ class OrdersTable
 
                 TextColumn::make('products')
                     ->label('Product')
-                    ->state(fn(Order $record) => $record->items->pluck('product_name')->implode(', '))
+                    ->state(fn (Order $record) => $record->items->pluck('product_name')->implode(', '))
                     ->wrap()
                     ->limit(80),
 
                 SelectColumn::make('assigned_to')
                     ->label('Assigned to')
                     ->placeholder('Select')
-                    ->options(fn($record) => User::salesExecutiveOptions($record?->assigned_to))
-                    ->extraCellAttributes(fn(Order $record) => [
+                    ->options(fn ($record) => User::salesExecutiveOptions($record?->assigned_to))
+                    ->extraCellAttributes(fn (Order $record) => [
                         'class' => 'oc-status',
                         'data-status' => $record->status->getLabel(),
                         'style' => self::statusStyle($record),
@@ -115,7 +116,7 @@ class OrdersTable
                             $q->where('billing->name', 'like', "%{$value}%")
                                 ->orWhere('billing->phone', 'like', "%{$value}%")
                                 ->orWhere('shipping->phone', 'like', "%{$value}%")
-                                ->orWhereHas('items', fn(Builder $items) => $items->where('product_name', 'like', "%{$value}%"));
+                                ->orWhereHas('items', fn (Builder $items) => $items->where('product_name', 'like', "%{$value}%"));
                         });
                     }),
 
@@ -150,15 +151,15 @@ class OrdersTable
                         $tz = config('app.timezone');
 
                         return $query->whereBetween('created_at', [
-                            \Illuminate\Support\Carbon::parse($from, 'Asia/Dhaka')->startOfDay()->setTimezone($tz),
-                            \Illuminate\Support\Carbon::parse($until, 'Asia/Dhaka')->endOfDay()->setTimezone($tz),
+                            Carbon::parse($from, 'Asia/Dhaka')->startOfDay()->setTimezone($tz),
+                            Carbon::parse($until, 'Asia/Dhaka')->endOfDay()->setTimezone($tz),
                         ]);
                     }),
 
                 SelectFilter::make('assigned_to')
                     ->label('Staff')
                     ->placeholder('Select Staff')
-                    ->options(fn() => User::query()->salesExecutives()->orderBy('name')->pluck('name', 'id')->all()),
+                    ->options(fn () => User::query()->salesExecutives()->orderBy('name')->pluck('name', 'id')->all()),
 
                 SelectFilter::make('status')
                     ->label('Status')
@@ -166,7 +167,7 @@ class OrdersTable
                     ->options(OrderStatus::class),
             ], layout: FiltersLayout::AboveContent)
             ->filtersFormColumns(5)
-            ->filtersApplyAction(fn(Action $action) => $action->label('Filter and Search')->color('success'))
+            ->filtersApplyAction(fn (Action $action) => $action->label('Filter and Search')->color('success'))
             ->deferFilters()
             ->defaultSort('created_at', 'desc')
             ->paginationPageOptions([20, 40, 60, 100])

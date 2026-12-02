@@ -5,14 +5,15 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
         Schema::table('customers', function (Blueprint $table) {
-            if (!Schema::hasColumn('customers', 'referral_code')) {
+            if (! Schema::hasColumn('customers', 'referral_code')) {
                 $table->string('referral_code', 12)->nullable()->unique();
             }
-            if (!Schema::hasColumn('customers', 'referred_by')) {
+            if (! Schema::hasColumn('customers', 'referred_by')) {
                 $table->unsignedBigInteger('referred_by')->nullable()->index();
             }
         });
@@ -25,9 +26,9 @@ return new class extends Migration {
             $table->timestamps();
         });
 
-        $settings = (new RewardSetting())->getTable();
+        $settings = (new RewardSetting)->getTable();
 
-        if (Schema::hasTable($settings) && !Schema::hasColumn($settings, 'referral_points')) {
+        if (Schema::hasTable($settings) && ! Schema::hasColumn($settings, 'referral_points')) {
             Schema::table($settings, function (Blueprint $table) {
                 $table->unsignedInteger('referral_points')->default(50);
             });

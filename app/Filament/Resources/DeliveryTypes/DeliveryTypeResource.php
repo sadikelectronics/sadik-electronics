@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\DeliveryTypes;
 
+use App\Filament\Concerns\HasRolePermissions;
 use App\Filament\Resources\DeliveryTypes\Pages\ManageDeliveryTypes;
 use App\Models\DeliveryType;
 use BackedEnum;
@@ -13,13 +14,13 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
-use App\Filament\Concerns\HasRolePermissions;
 use Filament\Tables\Table;
 use UnitEnum;
 
 class DeliveryTypeResource extends Resource
 {
     use HasRolePermissions;
+
     protected static ?string $model = DeliveryType::class;
 
     protected static string|BackedEnum|null $navigationIcon = null;
@@ -64,8 +65,8 @@ class DeliveryTypeResource extends Resource
 
                 TextColumn::make('status')
                     ->badge()
-                    ->color(fn($state) => $state === 'active' ? 'success' : 'danger')
-                    ->formatStateUsing(fn($state) => $state === 'active' ? 'Active' : 'Inactive'),
+                    ->color(fn ($state) => $state === 'active' ? 'success' : 'danger')
+                    ->formatStateUsing(fn ($state) => $state === 'active' ? 'Active' : 'Inactive'),
             ])
             ->defaultSort('id')
             ->recordUrl(null)
@@ -75,9 +76,9 @@ class DeliveryTypeResource extends Resource
                 EditAction::make()->modalHeading('Edit Delivery Type'),
 
                 Action::make('toggleStatus')
-                    ->label(fn(DeliveryType $record) => $record->isActive() ? 'Inactive' : 'Active')
-                    ->color(fn(DeliveryType $record) => $record->isActive() ? 'danger' : 'success')
-                    ->action(fn(DeliveryType $record) => $record->update([
+                    ->label(fn (DeliveryType $record) => $record->isActive() ? 'Inactive' : 'Active')
+                    ->color(fn (DeliveryType $record) => $record->isActive() ? 'danger' : 'success')
+                    ->action(fn (DeliveryType $record) => $record->update([
                         'status' => $record->isActive() ? 'inactive' : 'active',
                     ])),
 

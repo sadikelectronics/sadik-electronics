@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Orders;
 use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
 use App\Enums\OrderSubStatus;
+use App\Filament\Concerns\HasRolePermissions;
 use App\Filament\Pages\AddNewOrder;
 use App\Filament\Resources\Orders\Pages\EditOrder;
 use App\Filament\Resources\Orders\Pages\ListOrders;
@@ -25,7 +26,6 @@ use Filament\Infolists\Components\ViewEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
-use App\Filament\Concerns\HasRolePermissions;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -35,6 +35,7 @@ use UnitEnum;
 class OrderResource extends Resource
 {
     use HasRolePermissions;
+
     protected static ?string $model = Order::class;
 
     protected static string|BackedEnum|null $navigationIcon = null;
@@ -64,8 +65,8 @@ class OrderResource extends Resource
                                         ->addable(false)
                                         ->deletable(false)
                                         ->reorderable(false)
-                                        ->itemLabel(fn(array $state): string => ($state['product_name'] ?? 'Item')
-                                            . (filled($state['variation_label'] ?? null) ? ' — ' . $state['variation_label'] : ''))
+                                        ->itemLabel(fn (array $state): string => ($state['product_name'] ?? 'Item')
+                                            .(filled($state['variation_label'] ?? null) ? ' — '.$state['variation_label'] : ''))
                                         ->columns(3)
                                         ->schema([
                                             Hidden::make('installation_name'),
@@ -85,8 +86,8 @@ class OrderResource extends Resource
                                                 ->required(),
 
                                             TextInput::make('installation_charge')
-                                                ->label(fn(Get $get) => filled($get('installation_name'))
-                                                    ? $get('installation_name') . ' (each)'
+                                                ->label(fn (Get $get) => filled($get('installation_name'))
+                                                    ? $get('installation_name').' (each)'
                                                     : 'Installation (each)')
                                                 ->numeric()
                                                 ->minValue(0)
@@ -116,12 +117,12 @@ class OrderResource extends Resource
                                     Select::make('assigned_to')
                                         ->label('Assigned to')
                                         ->placeholder('Select')
-                                        ->options(fn($record) => User::salesExecutiveOptions($record?->assigned_to)),
+                                        ->options(fn ($record) => User::salesExecutiveOptions($record?->assigned_to)),
 
                                     Select::make('delivery_type_id')
                                         ->label('Delivery Type')
                                         ->placeholder('Select delivery type')
-                                        ->options(fn() => DeliveryType::orderBy('id')->pluck('name', 'id'))
+                                        ->options(fn () => DeliveryType::orderBy('id')->pluck('name', 'id'))
                                         ->columnSpanFull(),
 
                                     TextInput::make('shipping_total')
@@ -160,7 +161,7 @@ class OrderResource extends Resource
 
     public static function infolist(Schema $schema): Schema
     {
-        $money = fn($state) => '৳' . number_format((float) $state);
+        $money = fn ($state) => '৳'.number_format((float) $state);
 
         return $schema->components([
             Grid::make(['default' => 1, 'lg' => 3])
@@ -203,7 +204,7 @@ class OrderResource extends Resource
                                     TextEntry::make('subtotal')->label('Subtotal')->formatStateUsing($money)->inlineLabel()->weight('bold'),
                                     TextEntry::make('payment_method')
                                         ->label('Payment Method')
-                                        ->formatStateUsing(fn($state) => match ($state) {
+                                        ->formatStateUsing(fn ($state) => match ($state) {
                                             'cod' => 'Cash on Delivery',
                                             'card_on_delivery' => 'Card on Delivery',
                                             default => $state ?: '-',
@@ -214,7 +215,7 @@ class OrderResource extends Resource
                                     TextEntry::make('checkout_discount')->label('Checkout Discount')->formatStateUsing($money)->inlineLabel(),
                                     TextEntry::make('points_discount')
                                         ->label('Points Discount')
-                                        ->state(fn(Order $record) => max(0, (float) $record->discount - (float) $record->coupon_discount - (float) $record->checkout_discount))
+                                        ->state(fn (Order $record) => max(0, (float) $record->discount - (float) $record->coupon_discount - (float) $record->checkout_discount))
                                         ->formatStateUsing($money)
                                         ->inlineLabel(),
                                     TextEntry::make('discount')->label('Total Discount')->formatStateUsing($money)->inlineLabel()->weight('bold'),
@@ -237,7 +238,7 @@ class OrderResource extends Resource
 
                                     TextEntry::make('paid')
                                         ->label('Total Paid')
-                                        ->state(fn(Order $record) => $record->paidTotal())
+                                        ->state(fn (Order $record) => $record->paidTotal())
                                         ->formatStateUsing($money)
                                         ->color('success')
                                         ->weight('bold')
@@ -245,7 +246,7 @@ class OrderResource extends Resource
 
                                     TextEntry::make('due')
                                         ->label('Total Due')
-                                        ->state(fn(Order $record) => $record->dueTotal())
+                                        ->state(fn (Order $record) => $record->dueTotal())
                                         ->formatStateUsing($money)
                                         ->color('danger')
                                         ->weight('bold')
@@ -294,7 +295,7 @@ class OrderResource extends Resource
                                     ViewEntry::make('history')
                                         ->hiddenLabel()
                                         ->view('filament.orders.history')
-                                        ->state(fn(Order $record) => static::historyState($record)),
+                                        ->state(fn (Order $record) => static::historyState($record)),
                                 ]),
                         ]),
                 ]),
@@ -315,17 +316,17 @@ class OrderResource extends Resource
             $meta = is_array($meta) ? $meta : [];
 
             $lines = [];
-            if (!empty($meta['sub_status'])) {
-                $lines[] = 'Sub status: ' . (OrderSubStatus::tryFrom($meta['sub_status'])?->getLabel() ?? $meta['sub_status']);
+            if (! empty($meta['sub_status'])) {
+                $lines[] = 'Sub status: '.(OrderSubStatus::tryFrom($meta['sub_status'])?->getLabel() ?? $meta['sub_status']);
             }
-            if (!empty($meta['reference'])) {
-                $lines[] = 'Reference: ' . $meta['reference'];
+            if (! empty($meta['reference'])) {
+                $lines[] = 'Reference: '.$meta['reference'];
             }
             foreach ((array) ($meta['changes'] ?? []) as $change) {
                 $lines[] = $change;
             }
-            if (!empty($meta['note'])) {
-                $lines[] = 'Note: ' . $meta['note'];
+            if (! empty($meta['note'])) {
+                $lines[] = 'Note: '.$meta['note'];
             }
 
             return [
@@ -337,8 +338,8 @@ class OrderResource extends Resource
         })->all();
 
         // Always end the timeline with the moment the order was placed.
-        $hasPlaced = $histories->contains(fn($h) => preg_match('/^order (placed|created)/i', (string) $h->action));
-        if (!$hasPlaced) {
+        $hasPlaced = $histories->contains(fn ($h) => preg_match('/^order (placed|created)/i', (string) $h->action));
+        if (! $hasPlaced) {
             $source = $record->source;
             $rows[] = [
                 'action' => 'Order placed',
@@ -350,6 +351,7 @@ class OrderResource extends Resource
 
         return $rows;
     }
+
     public static function table(Table $table): Table
     {
         return OrdersTable::configure($table);

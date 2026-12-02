@@ -20,7 +20,7 @@ class StockAlertController extends Controller
 
         $product = Product::with('variations')->where('status', '!=', 'draft')->find($data['product_id']);
 
-        if (!$product) {
+        if (! $product) {
             return response()->json(['message' => 'Product not found.'], 404);
         }
 
@@ -30,21 +30,21 @@ class StockAlertController extends Controller
         if ($product->variations->isNotEmpty()) {
             $variation = $product->variations->firstWhere('id', (int) ($data['variation_id'] ?? 0));
 
-            if (!$variation) {
+            if (! $variation) {
                 return response()->json(['message' => 'Please choose an option first.'], 422);
             }
         }
 
         $source = $variation ?? $product;
 
-        if (!str_contains(strtolower((string) $source->stock_status), 'out')) {
+        if (! str_contains(strtolower((string) $source->stock_status), 'out')) {
             return response()->json(['message' => 'Good news, this item is available now.'], 422);
         }
 
         // Bangladesh mobile number only.
         $phone = $this->normalizePhone($data['contact']);
 
-        if (!preg_match('/^01[3-9]\d{8}$/', $phone)) {
+        if (! preg_match('/^01[3-9]\d{8}$/', $phone)) {
             return response()->json(['message' => 'Please enter a valid mobile number like 01XXXXXXXXX.'], 422);
         }
 
@@ -70,11 +70,11 @@ class StockAlertController extends Controller
         $d = preg_replace('/\D+/', '', $phone);
 
         if (str_starts_with($d, '880')) {
-            return '0' . substr($d, 3);
+            return '0'.substr($d, 3);
         }
 
         if (strlen($d) === 10 && str_starts_with($d, '1')) {
-            return '0' . $d;
+            return '0'.$d;
         }
 
         return $d;

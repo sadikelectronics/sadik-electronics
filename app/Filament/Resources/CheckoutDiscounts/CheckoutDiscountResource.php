@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\CheckoutDiscounts;
 
+use App\Filament\Concerns\HasRolePermissions;
 use App\Filament\Resources\CheckoutDiscounts\Pages\CreateCheckoutDiscount;
 use App\Filament\Resources\CheckoutDiscounts\Pages\EditCheckoutDiscount;
 use App\Filament\Resources\CheckoutDiscounts\Pages\ListCheckoutDiscounts;
@@ -10,7 +11,6 @@ use App\Filament\Resources\CheckoutDiscounts\Tables\CheckoutDiscountsTable;
 use App\Models\CheckoutDiscount;
 use BackedEnum;
 use Filament\Resources\Resource;
-use App\Filament\Concerns\HasRolePermissions;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
@@ -19,6 +19,7 @@ use UnitEnum;
 class CheckoutDiscountResource extends Resource
 {
     use HasRolePermissions;
+
     protected static ?string $model = CheckoutDiscount::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;

@@ -12,7 +12,7 @@ class CompareController extends Controller
     public function index(Request $request)
     {
         $ids = collect(explode(',', (string) $request->query('ids')))
-            ->map(fn($i) => (int) $i)
+            ->map(fn ($i) => (int) $i)
             ->filter()
             ->unique()
             ->take(2)
@@ -24,10 +24,10 @@ class CompareController extends Controller
             ->get()
             ->keyBy('id');
 
-        $ordered = $ids->map(fn($id) => $products->get($id))->filter()->values();
+        $ordered = $ids->map(fn ($id) => $products->get($id))->filter()->values();
         $media = $this->mediaFor($ordered);
 
-        $cards = $ordered->map(fn($p) => $this->card($p, $media))->values();
+        $cards = $ordered->map(fn ($p) => $this->card($p, $media))->values();
 
         return view('compare.index', [
             'cards' => $cards,
@@ -48,8 +48,8 @@ class CompareController extends Controller
 
         $products = Product::with(['variations', 'image'])
             ->where('status', '!=', 'draft')
-            ->where('name', 'like', '%' . $q . '%')
-            ->when($exclude, fn($query) => $query->where('id', '!=', $exclude))
+            ->where('name', 'like', '%'.$q.'%')
+            ->when($exclude, fn ($query) => $query->where('id', '!=', $exclude))
             ->limit(8)
             ->get();
 
@@ -104,7 +104,7 @@ class CompareController extends Controller
             'price' => $onSale ? $sale : $regular,
             'regular' => $regular,
             'onSale' => $onSale,
-            'in_stock' => !str_contains(strtolower((string) $source->stock_status), 'out'),
+            'in_stock' => ! str_contains(strtolower((string) $source->stock_status), 'out'),
             'has_variations' => $p->variations->isNotEmpty(),
             'template_id' => $p->specification_template_id,
             'specs' => array_values((array) ($p->specifications ?? [])),
@@ -126,7 +126,7 @@ class CompareController extends Controller
             foreach ($card['specs'] as $group) {
                 $groupName = trim((string) ($group['group'] ?? ''));
 
-                 $allRows = array_merge(
+                $allRows = array_merge(
                     array_values((array) ($group['rows'] ?? [])),
                     array_values((array) ($group['extras'] ?? []))
                 );
@@ -152,7 +152,7 @@ class CompareController extends Controller
             $rows = [];
 
             foreach ($group['rows'] as $label => $values) {
-                $filled = array_filter($values, fn($v) => $v !== null);
+                $filled = array_filter($values, fn ($v) => $v !== null);
 
                 $rows[] = [
                     'label' => (string) $label,

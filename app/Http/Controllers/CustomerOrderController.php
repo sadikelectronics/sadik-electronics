@@ -18,13 +18,13 @@ class CustomerOrderController extends Controller
 
         $orders = $customer->orders()->with('items')->get();
 
-        $ongoing = $orders->filter(fn($o) => CustomerOrderStatus::isOngoing($o))->values();
-        $past = $orders->reject(fn($o) => CustomerOrderStatus::isOngoing($o))->values();
+        $ongoing = $orders->filter(fn ($o) => CustomerOrderStatus::isOngoing($o))->values();
+        $past = $orders->reject(fn ($o) => CustomerOrderStatus::isOngoing($o))->values();
 
         $tab = $request->query('tab') === 'cancelled' ? 'cancelled' : 'all';
 
         if ($tab === 'cancelled') {
-            $past = $past->filter(fn($o) => CustomerOrderStatus::value($o) === 'cancelled')->values();
+            $past = $past->filter(fn ($o) => CustomerOrderStatus::value($o) === 'cancelled')->values();
         }
 
         return view('account.orders', [
@@ -56,7 +56,7 @@ class CustomerOrderController extends Controller
 
     private function products(Collection $orders): Collection
     {
-        $ids = $orders->flatMap(fn($o) => $o->items->pluck('product_id'))->filter()->unique();
+        $ids = $orders->flatMap(fn ($o) => $o->items->pluck('product_id'))->filter()->unique();
 
         return Product::with('brand')->whereIn('id', $ids)->get()->keyBy('id');
     }

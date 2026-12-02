@@ -95,7 +95,7 @@ class CustomerAddressController extends Controller
         $digits = preg_replace('/\D+/', '', (string) $phone);
 
         if (str_starts_with($digits, '880')) {
-            $digits = '0' . substr($digits, 3);
+            $digits = '0'.substr($digits, 3);
         }
 
         return $digits;

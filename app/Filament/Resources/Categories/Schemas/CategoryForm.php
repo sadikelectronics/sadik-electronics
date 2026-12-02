@@ -57,12 +57,12 @@ class CategoryForm
                                             ->relationship(
                                                 'parent',
                                                 'name',
-                                                fn(Builder $query, ?Model $record) => $record
+                                                fn (Builder $query, ?Model $record) => $record
                                                     ? $query->whereKeyNot([$record->getKey(), ...$record->descendantIds()])
                                                     : $query,
                                             )
                                             ->rules([
-                                                fn(?Model $record): Closure => function (string $attribute, $value, Closure $fail) use ($record) {
+                                                fn (?Model $record): Closure => function (string $attribute, $value, Closure $fail) use ($record) {
                                                     if ($record && $value && in_array((int) $value, array_map('intval', [$record->getKey(), ...$record->descendantIds()]), true)) {
                                                         $fail('A category cannot be placed under itself or one of its own subcategories.');
                                                     }

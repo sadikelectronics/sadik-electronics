@@ -5,7 +5,6 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
-
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
@@ -26,7 +25,7 @@ Schedule::call($rebuildFeeds)
 Schedule::call($rebuildFeeds)
     ->name('feeds-dirty-rebuild')
     ->everyTenMinutes()
-    ->when(fn() => Cache::pull('feeds.dirty', false))
+    ->when(fn () => Cache::pull('feeds.dirty', false))
     ->withoutOverlapping();
 
 // Database + uploads backup: clean old ones first, then back up (Dhaka time).
