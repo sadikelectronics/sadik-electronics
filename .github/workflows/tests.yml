@@ -29,6 +29,8 @@ jobs:
       DB_PORT: 3306
       DB_USERNAME: root
       DB_PASSWORD: root
+      BACKUP_NOTIFY_EMAIL: admin@example.com
+      ORDER_ALERT_EMAIL: admin@example.com
 
     steps:
       - uses: actions/checkout@v4
