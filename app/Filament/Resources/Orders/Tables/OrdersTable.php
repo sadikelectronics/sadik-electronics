@@ -6,6 +6,8 @@ use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\User;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ViewField;
@@ -17,6 +19,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 
 class OrdersTable
@@ -180,6 +183,17 @@ class OrdersTable
                     ->iconButton()
                     ->icon(Heroicon::OutlinedEye)
                     ->tooltip('View order'),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    BulkAction::make('printInvoices')
+                        ->label('Print invoices')
+                        ->icon(Heroicon::OutlinedPrinter)
+                        ->deselectRecordsAfterCompletion()
+                        ->action(function (Collection $records, $livewire) {
+                            $livewire->redirect(url('/orders-invoices?ids='.$records->pluck('id')->implode(',')));
+                        }),
+                ]),
             ]);
     }
 }

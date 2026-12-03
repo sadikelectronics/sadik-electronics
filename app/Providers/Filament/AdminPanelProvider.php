@@ -24,6 +24,7 @@ use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
@@ -103,6 +104,26 @@ class AdminPanelProvider extends PanelProvider
                         'order' => Order::with(['items.product', 'careBy', 'assignedTo'])->findOrFail($order),
                     ]);
                 })->name('orders.invoice');
+
+                Route::get('/orders-invoices', function (Request $request) {
+                    abort_unless(Filament::auth()->user()?->hasPermission('orders', 'view'), 403);
+
+                    $ids = collect(explode(',', (string) $request->query('ids')))
+                        ->filter(fn ($id) => ctype_digit($id))
+                        ->map(fn ($id) => (int) $id)
+                        ->unique()
+                        ->take(100)
+                        ->all();
+
+                    abort_if($ids === [], 404);
+
+                    return view('invoices.bulk', [
+                        'orders' => Order::with(['items.product', 'careBy', 'assignedTo'])
+                            ->whereIn('id', $ids)
+                            ->orderBy('created_at')
+                            ->get(),
+                    ]);
+                })->name('orders.invoices');
             })
             ->renderHook(
                 PanelsRenderHook::USER_MENU_BEFORE,
