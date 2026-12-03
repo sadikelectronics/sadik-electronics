@@ -388,7 +388,7 @@
                         @if ($item['image'])<img src="{{ $item['image'] }}" alt="" loading="lazy">@endif
                     </a>
                     <div>
-                        <a class="wl-name" href="{{ $item['url'] }}">{{ $item['name'] }}</a>
+                        <a class="wl-name notranslate" translate="no" href="{{ $item['url'] }}">{{ $item['name'] }}</a>
                         <div class="wl-status">
                             Status:
                             @if ($item['in_stock'])

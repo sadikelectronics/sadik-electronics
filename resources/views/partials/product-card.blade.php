@@ -1,48 +1,48 @@
 @php
-        // Price
-        $regular = (float) $p->regular_price;
-        $sale = $p->sale_price !== null ? (float) $p->sale_price : null;
+// Price
+$regular = (float) $p->regular_price;
+$sale = $p->sale_price !== null ? (float) $p->sale_price : null;
 
-        // Variable products: take the cheapest variation when the product itself has no price
-        if ($regular <= 0 && $p->relationLoaded('variations') && $p->variations->count()) {
-            $regular = (float) $p->variations->min('regular_price');
-            $minSale = $p->variations->filter(fn($v) => $v->sale_price !== null && $v->sale_price > 0)->min('sale_price');
-            $sale = $minSale !== null ? (float) $minSale : null;
-        }
+// Variable products: take the cheapest variation when the product itself has no price
+if ($regular <= 0 && $p->relationLoaded('variations') && $p->variations->count()) {
+    $regular = (float) $p->variations->min('regular_price');
+    $minSale = $p->variations->filter(fn($v) => $v->sale_price !== null && $v->sale_price > 0)->min('sale_price');
+    $sale = $minSale !== null ? (float) $minSale : null;
+}
 
-        $onSale = $sale !== null && $sale > 0 && $sale < $regular;
-        $price = $onSale ? $sale : $regular;
-        $percent = $onSale && $regular > 0 ? (int) round(($regular - $sale) / $regular * 100) : 0;
+$onSale = $sale !== null && $sale > 0 && $sale < $regular;
+$price = $onSale ? $sale : $regular;
+$percent = $onSale && $regular > 0 ? (int) round(($regular - $sale) / $regular * 100) : 0;
 
-        // Image (small WebP copy when it exists, see App\Support\ImageVariants)
-        $first = is_array($p->gallery ?? null) ? ($p->gallery[0] ?? null) : null;
-        $img = is_numeric($first)
-            ? (isset($media[$first]) ? \App\Support\ImageVariants::url($media[$first], 600) : null)
-            : (is_string($first) && $first !== '' ? $first : null);
+// Image (small WebP copy when it exists, see App\Support\ImageVariants)
+$first = is_array($p->gallery ?? null) ? ($p->gallery[0] ?? null) : null;
+$img = is_numeric($first)
+    ? (isset($media[$first]) ? \App\Support\ImageVariants::url($media[$first], 600) : null)
+    : (is_string($first) && $first !== '' ? $first : null);
 
-        // Second photo, shown on hover. Uses $media when the page already loaded it, otherwise one small lookup.
-        $second = is_array($p->gallery ?? null) ? ($p->gallery[1] ?? null) : null;
-        if (is_array($second)) {
-            $second = $second['id'] ?? null;
-        }
-        $img2 = null;
-        if (is_numeric($second)) {
-        $img2 = \App\Support\ImageVariants::url($media[$second] ?? \Awcodes\Curator\Models\Media::find($second), 600);
-    } elseif (is_string($second) && $second !== '') {
-        $img2 = $second;
-    }
-    if ($img2 === $img) {
-        $img2 = null;
-    }
-        // Rating
-        $reviews = $p->relationLoaded('reviews') ? $p->reviews : collect();
-        $avg = (float) $reviews->avg('rating');
-        $count = $reviews->count();
+// Second photo, shown on hover. Uses $media when the page already loaded it, otherwise one small lookup.
+$second = is_array($p->gallery ?? null) ? ($p->gallery[1] ?? null) : null;
+if (is_array($second)) {
+    $second = $second['id'] ?? null;
+}
+$img2 = null;
+if (is_numeric($second)) {
+    $img2 = \App\Support\ImageVariants::url($media[$second] ?? \Awcodes\Curator\Models\Media::find($second), 600);
+} elseif (is_string($second) && $second !== '') {
+    $img2 = $second;
+}
+if ($img2 === $img) {
+    $img2 = null;
+}
+// Rating
+$reviews = $p->relationLoaded('reviews') ? $p->reviews : collect();
+$avg = (float) $reviews->avg('rating');
+$count = $reviews->count();
 
-        $out = str_contains(strtolower((string) ($p->stock_status ?? '')), 'out');
-        $hasVariations = $p->relationLoaded('variations') && $p->variations->count() > 0;
-        $url = route('product.show', $p->slug);
-        $wished = in_array($p->id, $wishedIds ?? [], true);
+$out = str_contains(strtolower((string) ($p->stock_status ?? '')), 'out');
+$hasVariations = $p->relationLoaded('variations') && $p->variations->count() > 0;
+$url = route('product.show', $p->slug);
+$wished = in_array($p->id, $wishedIds ?? [], true);
 @endphp
 
 @once
@@ -138,7 +138,7 @@
         @endif
     </a>
 
-    <a class="pc-name" href="{{ $url }}">{{ $p->name }}</a>
+    <a class="pc-name notranslate" translate="no" href="{{ $url }}">{{ $p->name }}</a>
 
     <div class="pc-price">
         <b>৳ {{ number_format($price) }}</b>

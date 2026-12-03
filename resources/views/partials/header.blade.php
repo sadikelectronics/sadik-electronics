@@ -772,9 +772,9 @@ $logoHeight = (int) ($site->logo_height ?: 44);
 @if ($site->announcement_enabled && $site->announcement_text)
     <div class="sx-announce">
         @if ($site->announcement_link)
-            <a href="{{ $site->announcement_link }}">{{ $site->announcement_text }}</a>
+            <a href="{{ $site->announcement_link }}">{{ __($site->announcement_text) }}</a>
         @else
-            {{ $site->announcement_text }}
+            {{ __($site->announcement_text) }}
         @endif
     </div>
 @endif
@@ -783,7 +783,7 @@ $logoHeight = (int) ($site->logo_height ?: 44);
     <div class="sx-topbar">
         <div class="sx-wrap">
             <div>
-                @if ($site->working_hours)<span>{{ $site->working_hours }}</span>@endif
+                @if ($site->working_hours)<span>{{ __($site->working_hours) }}</span>@endif
             </div>
             <div>
                 @if ($site->firstPhone())
@@ -821,7 +821,7 @@ $logoHeight = (int) ($site->logo_height ?: 44);
 
         <form class="sx-search" action="{{ url('/search') }}" method="GET" role="search">
             <input type="search" name="q" value="{{ request('q') }}"
-                placeholder="{{ $site->search_placeholder ?: 'Search for products…' }}" aria-label="Search">
+                placeholder="{{ __($site->search_placeholder ?: 'Search for products…') }}" aria-label="Search">
             <button type="submit" aria-label="Search">
                 <svg viewBox="0 0 24 24">
                     <circle cx="11" cy="11" r="7" />
@@ -830,9 +830,16 @@ $logoHeight = (int) ($site->logo_height ?: 44);
             </button>
         </form>
 
-        <div class="sx-actions">
+                <div class="sx-actions">
+            <div class="sx-lang notranslate" translate="no" role="group" aria-label="Language">
+                <a href="{{ route('lang.switch', ['locale' => 'en']) }}"
+                    class="{{ app()->getLocale() === 'en' ? 'on' : '' }}">EN</a>
+                <a href="{{ route('lang.switch', ['locale' => 'bn']) }}"
+                    class="{{ app()->getLocale() === 'bn' ? 'on' : '' }}">বাং</a>
+            </div>
+
             <a class="sx-act hide-m" href="{{ Route::has('offers.index') ? route('offers.index') : '#' }}"
-                aria-label="Offers">
+                aria-label="{{ __('Offers') }}">
                 <svg viewBox="0 0 24 24">
                     <rect x="3" y="8" width="18" height="4" rx="1" fill="#FF9F1C" stroke="#FF9F1C" />
                     <path d="M5 12v8h14v-8" fill="#FFB84D" stroke="#FF9F1C" />
@@ -840,27 +847,27 @@ $logoHeight = (int) ($site->logo_height ?: 44);
                     <path d="M12 8c-1.5-3-5-3.5-5-1.2C7 8 9 8 12 8zM12 8c1.5-3 5-3.5 5-1.2C17 8 15 8 12 8z" fill="none"
                         stroke="#FF9F1C" />
                 </svg>
-                <span class="t">Offers</span>
+                <span class="t">{{ __('Offers') }}</span>
             </a>
 
-            <a class="sx-act hide-m" href="{{ route('compare.index') }}" data-compare-link aria-label="Compare">
+            <a class="sx-act hide-m" href="{{ route('compare.index') }}" data-compare-link aria-label="{{ __('Compare') }}">
                 <svg viewBox="0 0 24 24">
                     <path d="M7 7h13" />
                     <path d="M16 3l4 4-4 4" />
                     <path d="M17 17H4" />
                     <path d="M8 13l-4 4 4 4" />
                 </svg>
-                <span class="t">Compare</span>
+                <span class="t">{{ __('Compare') }}</span>
                 <span class="sx-badge" data-compare-count hidden>0</span>
             </a>
 
-            <a class="sx-act cart" href="{{ $cartUrl }}" aria-label="Cart">
+            <a class="sx-act cart" href="{{ $cartUrl }}" aria-label="{{ __('Cart') }}">
                 <svg viewBox="0 0 24 24">
                     <circle cx="9" cy="20" r="1.5" />
                     <circle cx="18" cy="20" r="1.5" />
                     <path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" />
                 </svg>
-                <span class="t">Cart</span>
+                <span class="t">{{ __('Cart') }}</span>
                 <span class="sx-badge" data-cart-count>{{ $cartCount }}</span>
             </a>
 
@@ -882,7 +889,7 @@ $logoHeight = (int) ($site->logo_height ?: 44);
                         <circle cx="12" cy="8" r="4" />
                         <path d="M4 21a8 8 0 0 1 16 0" />
                     </svg>
-                    <span class="t">Login</span>
+                    <span class="t">{{ __('Login') }}</span>
                 </a>
             @endif
         </div>
@@ -901,7 +908,7 @@ $logoHeight = (int) ($site->logo_height ?: 44);
 
         <nav class="sx-nav" id="sx-nav">
             <div class="sx-nav-head">
-                <span>Menu Item</span>
+                <span>{{ __('Menu Item') }}</span>
                 <button type="button" class="sx-nav-close" aria-label="Close menu" onclick="sxMenu(false)">
                     <svg viewBox="0 0 24 24">
                         <path d="M6 6l12 12M18 6 6 18" />
@@ -915,31 +922,31 @@ $logoHeight = (int) ($site->logo_height ?: 44);
                         <li class="{{ !empty($item['children']) ? 'has-sub' : '' }}">
                             <a href="{{ $href($item) }}" class="{{ $isOn($item) ? 'on' : '' }}" @if (empty($item['url']))
                             onclick="return false" @endif>
-                                {{ $item['label'] }}
+                                {{ __($item['label']) }}
                                 @if (!empty($item['children'])) {!! $caret !!} @endif
                             </a>
 
                             @if (!empty($item['children']))
-                                <button type="button" class="sx-tg" aria-label="Open {{ $item['label'] }}"
+                                <button type="button" class="sx-tg" aria-label="Open {{ __($item['label']) }}"
                                     onclick="sxToggle(this.parentElement)">{!! $chev !!}</button>
 
                                 <ul class="sub">
                                     @foreach ($item['children'] as $child)
                                         <li class="{{ !empty($child['children']) ? 'has-sub' : '' }}">
                                             <a href="{{ $href($child) }}" class="{{ $isOn($child) ? 'on' : '' }}" @if (empty($child['url'])) onclick="return false" @endif>
-                                                {{ $child['label'] }}
+                                                {{ __($child['label']) }}
                                                 @if (!empty($child['children'])) {!! $caret !!} @endif
                                             </a>
 
                                             @if (!empty($child['children']))
-                                                <button type="button" class="sx-tg" aria-label="Open {{ $child['label'] }}"
+                                                <button type="button" class="sx-tg" aria-label="Open {{ __($child['label']) }}"
                                                     onclick="sxToggle(this.parentElement)">{!! $chev !!}</button>
 
                                                 <ul class="sub">
                                                     @foreach ($child['children'] as $grand)
                                                         <li>
                                                             <a href="{{ $href($grand) }}" class="{{ $isOn($grand) ? 'on' : '' }}" @if (empty($grand['url'])) onclick="return false" @endif>
-                                                                {{ $grand['label'] }}
+                                                                {{ __($grand['label']) }}
                                                             </a>
                                                         </li>
                                                     @endforeach
@@ -962,7 +969,7 @@ $logoHeight = (int) ($site->logo_height ?: 44);
         <svg viewBox="0 0 24 24">
             <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
         </svg>
-        <span>Home</span>
+        <span>{{ __('Home') }}</span>
     </a>
 
     <button type="button" onclick="sxMenu()">
@@ -972,7 +979,7 @@ $logoHeight = (int) ($site->logo_height ?: 44);
             <rect x="3" y="14" width="7" height="7" rx="1" />
             <rect x="14" y="14" width="7" height="7" rx="1" />
         </svg>
-        <span>Category</span>
+        <span>{{ __('Category') }}</span>
     </button>
 
     <a href="{{ Route::has('offers.index') ? route('offers.index') : '#' }}" class="sx-boffer">
@@ -984,7 +991,7 @@ $logoHeight = (int) ($site->logo_height ?: 44);
                 <path d="M12 8c-1.5-3-5-3.5-5-1.2C7 8 9 8 12 8zM12 8c1.5-3 5-3.5 5-1.2C17 8 15 8 12 8z" />
             </svg>
         </span>
-        <span>Offers</span>
+        <span>{{ __('Offers') }}</span>
     </a>
 
     <a href="{{ $customer ? route('account.orders') : route('login') }}"
@@ -994,7 +1001,7 @@ $logoHeight = (int) ($site->logo_height ?: 44);
             <path d="M3 6h18" />
             <path d="M16 10a4 4 0 0 1-8 0" />
         </svg>
-        <span>Order</span>
+        <span>{{ __('Order') }}</span>
     </a>
 
     <a href="{{ $customer ? route('account') : route('login') }}"
@@ -1007,7 +1014,7 @@ $logoHeight = (int) ($site->logo_height ?: 44);
                 <path d="M4 21a8 8 0 0 1 16 0" />
             </svg>
         @endif
-        <span>{{ $customer ? 'Account' : 'Login' }}</span>
+        <span>{{ $customer ? __('Account') : __('Login') }}</span>
     </a>
 </nav>
 

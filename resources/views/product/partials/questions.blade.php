@@ -1,8 +1,8 @@
 @php
-    $qaLoggedIn = \Illuminate\Support\Facades\Auth::guard('customer')->check();
-    $qaBase = \App\Models\Question::where('product_id', $product->id)->where('is_published', true);
-    $qaCount = (clone $qaBase)->count();
-    $qaList = (clone $qaBase)->latest()->limit(30)->get();
+$qaLoggedIn = \Illuminate\Support\Facades\Auth::guard('customer')->check();
+$qaBase = \App\Models\Question::where('product_id', $product->id)->where('is_published', true);
+$qaCount = (clone $qaBase)->count();
+$qaList = (clone $qaBase)->latest()->limit(30)->get();
 @endphp
 
 <style>
@@ -339,87 +339,87 @@
                     <img src="{{ $images->first() }}" alt="">
                 @endif
                 <div>
-                    <b>{{ $product->name }}</b>
+                    <b class="notranslate" translate="no">{{ $product->name }}</b>
                     @if ($product->brand?->name)
                         <span>Brand: {{ $product->brand->name }}</span>
                     @endif
-                </div>
-            </div>
+                    </div>
+                    </div>
 
-            <h3>Ask Your Question</h3>
-            <label for="qa-text">Question<i>*</i></label>
-            <textarea id="qa-text" maxlength="1000" placeholder="Enter your question here"></textarea>
-            <div class="qa-err" id="qa-err"></div>
-            <button type="button" class="qa-submit" id="qa-submit">Submit</button>
-        </div>
-    </div>
+                    <h3>Ask Your Question</h3>
+                    <label for="qa-text">Question<i>*</i></label>
+                    <textarea id="qa-text" maxlength="1000" placeholder="Enter your question here"></textarea>
+                    <div class="qa-err" id="qa-err"></div>
+                    <button type="button" class="qa-submit" id="qa-submit">Submit</button>
+                    </div>
+                    </div>
 
-    <script>
-        (function () {
-            var modal = document.getElementById('qa-modal');
-            var text = document.getElementById('qa-text');
-            var err = document.getElementById('qa-err');
-            var submit = document.getElementById('qa-submit');
+                    <script>
+                        (function () {
+                            var modal = document.getElementById('qa-modal');
+                            var text = document.getElementById('qa-text');
+                            var err = document.getElementById('qa-err');
+                            var submit = document.getElementById('qa-submit');
 
-            // Keep the pop-up outside the page layout so it always covers the whole screen.
-            document.body.appendChild(modal);
+                            // Keep the pop-up outside the page layout so it always covers the whole screen.
+                            document.body.appendChild(modal);
 
-            function open() { err.textContent = ''; modal.hidden = false; document.body.style.overflow = 'hidden'; text.focus(); }
-            function close() { modal.hidden = true; document.body.style.overflow = ''; }
+                            function open() { err.textContent = ''; modal.hidden = false; document.body.style.overflow = 'hidden'; text.focus(); }
+                            function close() { modal.hidden = true; document.body.style.overflow = ''; }
 
-            document.getElementById('qa-open').addEventListener('click', open);
-            modal.querySelectorAll('[data-qa-close]').forEach(function (e) { e.addEventListener('click', close); });
-            document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
+                            document.getElementById('qa-open').addEventListener('click', open);
+                            modal.querySelectorAll('[data-qa-close]').forEach(function (e) { e.addEventListener('click', close); });
+                            document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
 
-            submit.addEventListener('click', function () {
-                err.textContent = '';
+                            submit.addEventListener('click', function () {
+                                err.textContent = '';
 
-                if (text.value.trim().length < 5) {
-                    err.textContent = 'Please write your question (at least 5 characters).';
-                    return;
-                }
+                                if (text.value.trim().length < 5) {
+                                    err.textContent = 'Please write your question (at least 5 characters).';
+                                    return;
+                                }
 
-                submit.disabled = true;
+                                submit.disabled = true;
 
-                fetch('{{ route('product-question.store') }}', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-                    body: JSON.stringify({ product_id: {{ $product->id }}, question: text.value })
-                })
-                    .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-                    .then(function (res) {
-                        submit.disabled = false;
+                                fetch('{{ route('product-question.store') }}', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                                    body: JSON.stringify({ product_id: {{ $product->id }}, question: text.value })
+                                })
+                                    .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+                                    .then(function (res) {
+                                        submit.disabled = false;
 
-                        if (res.j && res.j.login) { window.location.href = res.j.login; return; }
+                                        if (res.j && res.j.login) { window.location.href = res.j.login; return; }
 
-                        if (!res.ok) {
-                            err.textContent = (res.j.errors && res.j.errors.question && res.j.errors.question[0]) || res.j.message || 'Could not send your question.';
-                            return;
-                        }
+                                        if (!res.ok) {
+                                            err.textContent = (res.j.errors && res.j.errors.question && res.j.errors.question[0]) || res.j.message || 'Could not send your question.';
+                                            return;
+                                        }
 
-                        text.value = '';
-                        close();
-                        window.pdToast(res.j.message);
-                    })
-                    .catch(function () {
-                        submit.disabled = false;
-                        err.textContent = 'Something went wrong. Try again.';
-                    });
-            });
-        })();
-    </script>
+                                        text.value = '';
+                                        close();
+                                        window.pdToast(res.j.message);
+                                    })
+                                    .catch(function () {
+                                        submit.disabled = false;
+                                        err.textContent = 'Something went wrong. Try again.';
+                                    });
+                            });
+                        })();
+                    </script>
 @else
-    <script>
-        // Guests: remember this page, then go to login. After login they come back here.
-        document.getElementById('qa-login').addEventListener('click', function () {
-            fetch('{{ route('product-question.store') }}', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-                body: JSON.stringify({ product_id: {{ $product->id }} })
-            })
-                .then(function (r) { return r.json(); })
-                .then(function (j) { window.location.href = (j && j.login) ? j.login : '{{ route('login') }}'; })
-                .catch(function () { window.location.href = '{{ route('login') }}'; });
-        });
-    </script>
-@endif
+                        <script>
+                            // Guests: remember this page, then go to login. After login they come back here.
+                            document.getElementById('qa-login').addEventListener('click', function () {
+                                fetch('{{ route('product-question.store') }}', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                                    body: JSON.stringify({ product_id: {{ $product->id }} })
+                                })
+                                    .then(function (r) { return r.json(); })
+                                    .then(function (j) { window.location.href = (j && j.login) ? j.login : '{{ route('login') }}'; })
+                                    .catch(function () { window.location.href = '{{ route('login') }}'; });
+                            });
+                        </script>
+                    @endif

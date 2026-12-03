@@ -1,5 +1,5 @@
 @php
-    $reviewName = auth('customer')->user()->name;
+$reviewName = auth('customer')->user()->name;
 @endphp
 
 <style>
@@ -51,7 +51,7 @@
             @endif
         </div>
         <div class="pm-title">
-            <h3>{{ $product->name }}</h3>
+            <h3 class="notranslate" translate="no">{{ $product->name }}</h3>
             @if ($product->brand?->name)<span>Brand: {{ $product->brand->name }}</span>@endif
         </div>
         <button type="button" class="pm-close" aria-label="Close" onclick="document.getElementById('pm-modal').close()">×</button>

@@ -1,4 +1,4 @@
-@extends('layouts.store')
+                                    @extends('layouts.store')
 
 @section('title', 'Shopping Cart — ' . \App\Models\SiteSetting::current()->site_name)
 
@@ -958,449 +958,449 @@
 @endpush
 
 @section('content')
-    @php
-        $money = fn($n) => '৳' . number_format($n);
-        $wishedIds = \App\Models\Wishlist::idsFor();
-    @endphp
+        @php
+    $money = fn($n) => '৳' . number_format($n);
+    $wishedIds = \App\Models\Wishlist::idsFor();
+        @endphp
 
-    <div class="ct-wrap">
-        <div class="ct-grid">
+        <div class="ct-wrap">
+            <div class="ct-grid">
 
-            {{-- ============ Left: items ============ --}}
-            <div class="ct-main">
-                <h1 class="ct-title">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="9" cy="20" r="1.6" />
-                        <circle cx="18" cy="20" r="1.6" />
-                        <path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" />
-                        <path d="M12.5 7v5M10 9.5h5" />
-                    </svg>
-                    Shopping Cart ({{ $totals['items'] }})
-                </h1>
-
-                @if (count($lines))
-                    <div class="ct-head">
-                        <span>Products details</span>
-                        <span>Price</span>
-                        <span>Quantity</span>
-                        <span>Subtotal</span>
-                    </div>
-
-                    @foreach ($lines as $line)
-                        <div class="ct-row" data-key="{{ $line['key'] }}" data-pid="{{ $line['product_id'] }}"
-                            data-name="{{ $line['name'] }}" data-price="{{ $line['price'] }}" data-qty="{{ $line['quantity'] }}"
-                            data-brand="{{ collect([$line['brand'] ?? '', filled($line['sold_by'] ?? '') ? 'Sold by: ' . $line['sold_by'] : ''])->filter()->implode(' | ') }}">
-                            <div class="ct-prod">
-                                <a class="ct-img" href="{{ $line['url'] }}">
-                                    @if ($line['image'])
-                                        <img src="{{ $line['image'] }}" alt="" loading="lazy">
-                                    @endif
-                                </a>
-
-                                <div class="ct-info">
-                                    <a class="ct-name" href="{{ $line['url'] }}">{{ $line['name'] }}</a>
-
-                                    @php
-                                        $meta = array_filter([
-                                            $line['brand'] ? 'Brand: ' . $line['brand'] : null,
-                                            !empty($line['sold_by']) ? 'Sold by: ' . $line['sold_by'] : null,
-                                            $line['variant'] ?: null,
-                                        ]);
-                                    @endphp
-                                    @if (count($meta))
-                                        <div class="ct-meta">{{ implode('  |  ', $meta) }}</div>
-                                    @endif
-
-                                    @unless ($line['in_stock'])
-                                        <span class="ct-out">Out of stock</span>
-                                    @endunless
-
-                                    @if (count($line['install_options']))
-                                        <div class="ct-install">
-                                            <label for="inst-{{ $line['key'] }}">Installation</label>
-                                            <select id="inst-{{ $line['key'] }}" class="js-install">
-                                                <option value="">No installation</option>
-                                                @foreach ($line['install_options'] as $opt)
-                                                    <option value="{{ $opt['id'] }}" @selected($line['install_id'] === $opt['id'])>
-                                                        {{ $opt['name'] }} — {{ $money($opt['charge']) }} / unit
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            @if ($line['install_total'] > 0)
-                                                <span class="ct-install-note">+ {{ $money($line['install_total']) }}</span>
-                                            @endif
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <div class="ct-price">
-                                <b>{{ $money($line['price']) }}</b>
-                                @if ($line['onSale'])<s>{{ $money($line['regular']) }}</s>@endif
-                            </div>
-
-                            <div class="ct-qtywrap">
-                                <div class="ct-qty">
-                                    <button type="button" class="js-minus" aria-label="Decrease">−</button>
-                                    <input type="text" inputmode="numeric" value="{{ $line['quantity'] }}" class="js-qty"
-                                        aria-label="Quantity">
-                                    <button type="button" class="js-plus" aria-label="Increase">+</button>
-                                </div>
-                            </div>
-
-                            <div>
-                                <div class="ct-sub">
-                                    {{ $money($line['subtotal']) }}
-                                </div>
-                                <button type="button" class="ct-del js-remove" aria-label="Remove">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M3 6h18" />
-                                        <path d="M8 6V4h8v2" />
-                                        <path d="M19 6l-1 14H6L5 6" />
-                                        <path d="M10 11v6M14 11v6" />
-                                    </svg>
-                                </button>
-                            </div>
-                        </div>
-                    @endforeach
-                @else
-                    <div class="ct-empty">
-                        <svg viewBox="0 0 262 230" aria-hidden="true">
-                            <rect x="6" y="18" width="250" height="192" rx="62" fill="#C7DDD8" />
-                            <path d="M131 98 L100 46" stroke="#0F766E" stroke-width="13" stroke-linecap="round" />
-                            <path d="M131 98 L100 46" stroke="#3F8F80" stroke-width="8" stroke-linecap="round" />
-                            <path d="M64 120h134l-19 78a8 8 0 0 1-8 6H91a8 8 0 0 1-8-6z" fill="#86B5A8" stroke="#0F766E"
-                                stroke-width="3" stroke-linejoin="round" />
-                            <rect x="50" y="96" width="162" height="28" rx="5" fill="#3F8F80" stroke="#0F766E"
-                                stroke-width="3" />
-                            <circle cx="131" cy="110" r="14" fill="#86B5A8" stroke="#0F766E" stroke-width="3" />
-                            <path d="M106 142v42M131 142v42M156 142v42" stroke="#0F766E" stroke-width="8"
-                                stroke-linecap="round" />
-                            <rect x="150" y="26" width="64" height="46" rx="10" fill="#86B5A8" stroke="#0F766E"
-                                stroke-width="3" />
-                            <path d="M168 72l-8 14 20-14z" fill="#86B5A8" stroke="#0F766E" stroke-width="3"
-                                stroke-linejoin="round" />
-                            <text x="182" y="62" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="30"
-                                font-weight="800" fill="#0F766E">0</text>
+                {{-- ============ Left: items ============ --}}
+                <div class="ct-main">
+                    <h1 class="ct-title">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="9" cy="20" r="1.6" />
+                            <circle cx="18" cy="20" r="1.6" />
+                            <path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" />
+                            <path d="M12.5 7v5M10 9.5h5" />
                         </svg>
-                        <h3>Your cart is currently empty.</h3>
-                        <p>Before proceed to checkout you must add some products to your shopping cart. You will find a lot of
-                            interesting products on our "Shop" page.</p>
-                        <a href="{{ url('/') }}">Return to shop</a>
-                    </div>
-                @endif
+                        Shopping Cart ({{ $totals['items'] }})
+                    </h1>
 
-                @if (count($lines))
-                    <div class="ct-back">
-                        <a href="{{ url('/') }}">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M19 12H5M12 19l-7-7 7-7" />
-                            </svg>
-                            Continue shopping
-                        </a>
-                    </div>
-                @endif
-            </div>
+                    @if (count($lines))
+                        <div class="ct-head">
+                            <span>Products details</span>
+                            <span>Price</span>
+                            <span>Quantity</span>
+                            <span>Subtotal</span>
+                        </div>
 
-            {{-- ============ Right: order summary ============ --}}
-            <aside class="ct-side">
-                <h2>Order Summary</h2>
+                        @foreach ($lines as $line)
+                            <div class="ct-row" data-key="{{ $line['key'] }}" data-pid="{{ $line['product_id'] }}"
+                                data-name="{{ $line['name'] }}" data-price="{{ $line['price'] }}" data-qty="{{ $line['quantity'] }}"
+                                data-brand="{{ collect([$line['brand'] ?? '', filled($line['sold_by'] ?? '') ? 'Sold by: ' . $line['sold_by'] : ''])->filter()->implode(' | ') }}">
+                                <div class="ct-prod">
+                                    <a class="ct-img" href="{{ $line['url'] }}">
+                                        @if ($line['image'])
+                                            <img src="{{ $line['image'] }}" alt="" loading="lazy">
+                                        @endif
+                                    </a>
 
-                @php $coupon = app(\App\Services\CouponService::class)->applied($lines); @endphp
-                <h3>Apply discount code</h3>
-                <div class="ct-apply">
-                    <input type="text" placeholder="Enter discount code" id="ct-code" value="{{ $coupon['code'] ?? '' }}"
-                        @readonly($coupon)>
-                    <button type="button" id="ct-code-btn">{{ $coupon ? 'Remove' : 'Apply' }}</button>
-                </div>
-                @if ($coupon)
-                    <p class="hint" style="margin:10px 0 0;color:var(--primary)">
-                        {{ $coupon['code'] }} applied (−{{ $money($totals['coupon_discount']) }}).
-                    </p>
-                @endif
+                                    <div class="ct-info">
+                                        <a class="ct-name notranslate" translate="no" href="{{ $line['url'] }}">{{ $line['name'] }}</a>
 
-                <h3>Use reward points</h3>
-                <p class="hint">You have {{ number_format((int) (auth('customer')->user()?->points ?? 0)) }} club points
-                    available.</p>
-                <div class="ct-apply">
-                    <input type="text" inputmode="numeric" placeholder="Enter reward amount" id="ct-points"
-                        value="{{ $totals['points_used'] ?: '' }}">
-                    <button type="button" id="ct-points-apply">{{ $totals['points_used'] ? 'Update' : 'Apply' }}</button>
-                </div>
-                @if ($totals['points_used'])
-                    <p class="hint" style="margin:10px 0 0;color:var(--primary)">
-                        {{ number_format($totals['points_used']) }} points applied (−{{ $money($totals['points']) }}).
-                        <a href="#" id="ct-points-remove" style="text-decoration:underline">Remove</a>
-                    </p>
-                @endif
+                                        @php
+                                            $meta = array_filter([
+                                                $line['brand'] ? 'Brand: ' . $line['brand'] : null,
+                                                !empty($line['sold_by']) ? 'Sold by: ' . $line['sold_by'] : null,
+                                                $line['variant'] ?: null,
+                                            ]);
+                                        @endphp
+                                        @if (count($meta))
+                                            <div class="ct-meta">{{ implode('  |  ', $meta) }}</div>
+                                        @endif
 
-                <div class="ct-sums">
-                    <div class="green"><span>Subtotal ({{ $totals['items'] }}):</span>
-                        <b>{{ $money($totals['subtotal']) }}</b>
-                    </div>
-                    <div><span>Discount:</span> <b>{{ $money($totals['discount']) }}</b></div>
-                    <div><span>Points Discount:</span> <b>{{ $money($totals['points']) }}</b></div>
-                    @if ($totals['installation'] > 0)
-                        <div><span>Installation:</span> <b>{{ $money($totals['installation']) }}</b></div>
-                    @endif
-                    <div><span>Shipping:</span> <b>will be added</b></div>
-                    <div class="total"><span>Total:</span> <b>{{ $money($totals['total']) }}</b></div>
-                </div>
+                                        @unless ($line['in_stock'])
+                                            <span class="ct-out">Out of stock</span>
+                                        @endunless
 
-                <button type="button" class="ct-checkout" onclick="window.location.href='{{ route('checkout.index') }}'"
-                    @disabled(!count($lines))>Checkout</button>
-            </aside>
-        </div>
+                                        @if (count($line['install_options']))
+                                            <div class="ct-install">
+                                                <label for="inst-{{ $line['key'] }}">Installation</label>
+                                                <select id="inst-{{ $line['key'] }}" class="js-install">
+                                                    <option value="">No installation</option>
+                                                    @foreach ($line['install_options'] as $opt)
+                                                        <option value="{{ $opt['id'] }}" @selected($line['install_id'] === $opt['id'])>
+                                                            {{ $opt['name'] }} — {{ $money($opt['charge']) }} / unit
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                                @if ($line['install_total'] > 0)
+                                                    <span class="ct-install-note">+ {{ $money($line['install_total']) }}</span>
+                                                @endif
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
 
-        {{-- ============ Offer products ============ --}}
-        @if (count($offers))
-            <section class="ct-offers">
-                <h2>Offer products only for you</h2>
+                                <div class="ct-price">
+                                    <b>{{ $money($line['price']) }}</b>
+                                    @if ($line['onSale'])<s>{{ $money($line['regular']) }}</s>@endif
+                                </div>
 
-                <div class="ct-cards">
-                    @foreach ($offers as $item)
-                        <article class="ct-card">
-                            <a class="ct-link" href="{{ $item['url'] }}" aria-label="{{ $item['name'] }}"></a>
+                                <div class="ct-qtywrap">
+                                    <div class="ct-qty">
+                                        <button type="button" class="js-minus" aria-label="Decrease">−</button>
+                                        <input type="text" inputmode="numeric" value="{{ $line['quantity'] }}" class="js-qty"
+                                            aria-label="Quantity">
+                                        <button type="button" class="js-plus" aria-label="Increase">+</button>
+                                    </div>
+                                </div>
 
-                            <div class="ct-ctop">
-                                @if ($item['discount'] > 0)<span class="ct-off">-{{ $item['discount'] }}%</span>@endif
-
-                                <div class="ct-icons">
-                                    @if ($item['in_stock'])
-                                        <button type="button" class="js-offer-add" data-product="{{ $item['id'] }}"
-                                            data-variation="{{ $item['variation_id'] }}" data-name="{{ $item['name'] }}"
-                                            data-price="{{ $item['price'] }}" aria-label="Add to cart">
-                                            <svg viewBox="0 0 24 24">
-                                                <circle cx="9" cy="20" r="1.5" />
-                                                <circle cx="18" cy="20" r="1.5" />
-                                                <path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" />
-                                            </svg>
-                                        </button>
-                                    @endif
-                                    <button type="button" class="js-wish {{ in_array($item['id'], $wishedIds) ? 'on' : '' }}"
-                                        data-product="{{ $item['id'] }}" aria-label="Add to wishlist">
+                                <div>
+                                    <div class="ct-sub">
+                                        {{ $money($line['subtotal']) }}
+                                    </div>
+                                    <button type="button" class="ct-del js-remove" aria-label="Remove">
                                         <svg viewBox="0 0 24 24">
-                                            <path
-                                                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                                            <path d="M3 6h18" />
+                                            <path d="M8 6V4h8v2" />
+                                            <path d="M19 6l-1 14H6L5 6" />
+                                            <path d="M10 11v6M14 11v6" />
                                         </svg>
                                     </button>
                                 </div>
                             </div>
+                        @endforeach
+                    @else
+                        <div class="ct-empty">
+                            <svg viewBox="0 0 262 230" aria-hidden="true">
+                                <rect x="6" y="18" width="250" height="192" rx="62" fill="#C7DDD8" />
+                                <path d="M131 98 L100 46" stroke="#0F766E" stroke-width="13" stroke-linecap="round" />
+                                <path d="M131 98 L100 46" stroke="#3F8F80" stroke-width="8" stroke-linecap="round" />
+                                <path d="M64 120h134l-19 78a8 8 0 0 1-8 6H91a8 8 0 0 1-8-6z" fill="#86B5A8" stroke="#0F766E"
+                                    stroke-width="3" stroke-linejoin="round" />
+                                <rect x="50" y="96" width="162" height="28" rx="5" fill="#3F8F80" stroke="#0F766E"
+                                    stroke-width="3" />
+                                <circle cx="131" cy="110" r="14" fill="#86B5A8" stroke="#0F766E" stroke-width="3" />
+                                <path d="M106 142v42M131 142v42M156 142v42" stroke="#0F766E" stroke-width="8"
+                                    stroke-linecap="round" />
+                                <rect x="150" y="26" width="64" height="46" rx="10" fill="#86B5A8" stroke="#0F766E"
+                                    stroke-width="3" />
+                                <path d="M168 72l-8 14 20-14z" fill="#86B5A8" stroke="#0F766E" stroke-width="3"
+                                    stroke-linejoin="round" />
+                                <text x="182" y="62" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="30"
+                                    font-weight="800" fill="#0F766E">0</text>
+                            </svg>
+                            <h3>Your cart is currently empty.</h3>
+                            <p>Before proceed to checkout you must add some products to your shopping cart. You will find a lot of
+                                interesting products on our "Shop" page.</p>
+                            <a href="{{ url('/') }}">Return to shop</a>
+                        </div>
+                    @endif
 
-                            <div class="ct-cimg">
-                                @if ($item['image'])<img src="{{ $item['image'] }}" alt="" loading="lazy">@endif
-                            </div>
-
-                            <span class="ct-cname">{{ $item['name'] }}</span>
-
-                            <div class="ct-cprice">
-                                <b>{{ $money($item['price']) }}</b>
-                                @if ($item['onSale'])<s>{{ $money($item['regular']) }}</s>@endif
-                            </div>
-
-                            <div class="ct-stars">
-                                @for ($i = 1; $i <= 5; $i++)
-                                    <svg class="{{ $i <= round($item['rating']) ? 'on' : '' }}" viewBox="0 0 24 24">
-                                        <polygon
-                                            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                                    </svg>
-                                @endfor
-                                <span>({{ $item['reviews'] }})</span>
-                            </div>
-                        </article>
-                    @endforeach
+                    @if (count($lines))
+                        <div class="ct-back">
+                            <a href="{{ url('/') }}">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                                </svg>
+                                Continue shopping
+                            </a>
+                        </div>
+                    @endif
                 </div>
-            </section>
+
+                {{-- ============ Right: order summary ============ --}}
+                <aside class="ct-side">
+                    <h2>Order Summary</h2>
+
+                    @php $coupon = app(\App\Services\CouponService::class)->applied($lines); @endphp
+                    <h3>Apply discount code</h3>
+                    <div class="ct-apply">
+                        <input type="text" placeholder="Enter discount code" id="ct-code" value="{{ $coupon['code'] ?? '' }}"
+                            @readonly($coupon)>
+                        <button type="button" id="ct-code-btn">{{ $coupon ? 'Remove' : 'Apply' }}</button>
+                    </div>
+                    @if ($coupon)
+                        <p class="hint" style="margin:10px 0 0;color:var(--primary)">
+                            {{ $coupon['code'] }} applied (−{{ $money($totals['coupon_discount']) }}).
+                        </p>
+                    @endif
+
+                    <h3>Use reward points</h3>
+                    <p class="hint">You have {{ number_format((int) (auth('customer')->user()?->points ?? 0)) }} club points
+                        available.</p>
+                    <div class="ct-apply">
+                        <input type="text" inputmode="numeric" placeholder="Enter reward amount" id="ct-points"
+                            value="{{ $totals['points_used'] ?: '' }}">
+                        <button type="button" id="ct-points-apply">{{ $totals['points_used'] ? 'Update' : 'Apply' }}</button>
+                    </div>
+                    @if ($totals['points_used'])
+                        <p class="hint" style="margin:10px 0 0;color:var(--primary)">
+                            {{ number_format($totals['points_used']) }} points applied (−{{ $money($totals['points']) }}).
+                            <a href="#" id="ct-points-remove" style="text-decoration:underline">Remove</a>
+                        </p>
+                    @endif
+
+                    <div class="ct-sums">
+                        <div class="green"><span>Subtotal ({{ $totals['items'] }}):</span>
+                            <b>{{ $money($totals['subtotal']) }}</b>
+                        </div>
+                        <div><span>Discount:</span> <b>{{ $money($totals['discount']) }}</b></div>
+                        <div><span>Points Discount:</span> <b>{{ $money($totals['points']) }}</b></div>
+                        @if ($totals['installation'] > 0)
+                            <div><span>Installation:</span> <b>{{ $money($totals['installation']) }}</b></div>
+                        @endif
+                        <div><span>Shipping:</span> <b>will be added</b></div>
+                        <div class="total"><span>Total:</span> <b>{{ $money($totals['total']) }}</b></div>
+                    </div>
+
+                    <button type="button" class="ct-checkout" onclick="window.location.href='{{ route('checkout.index') }}'"
+                        @disabled(!count($lines))>Checkout</button>
+                </aside>
+            </div>
+
+            {{-- ============ Offer products ============ --}}
+            @if (count($offers))
+                <section class="ct-offers">
+                    <h2>Offer products only for you</h2>
+
+                    <div class="ct-cards">
+                        @foreach ($offers as $item)
+                            <article class="ct-card">
+                                <a class="ct-link" href="{{ $item['url'] }}" aria-label="{{ $item['name'] }}"></a>
+
+                                <div class="ct-ctop">
+                                    @if ($item['discount'] > 0)<span class="ct-off">-{{ $item['discount'] }}%</span>@endif
+
+                                    <div class="ct-icons">
+                                        @if ($item['in_stock'])
+                                            <button type="button" class="js-offer-add" data-product="{{ $item['id'] }}"
+                                                data-variation="{{ $item['variation_id'] }}" data-name="{{ $item['name'] }}"
+                                                data-price="{{ $item['price'] }}" aria-label="Add to cart">
+                                                <svg viewBox="0 0 24 24">
+                                                    <circle cx="9" cy="20" r="1.5" />
+                                                    <circle cx="18" cy="20" r="1.5" />
+                                                    <path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" />
+                                                </svg>
+                                            </button>
+                                        @endif
+                                        <button type="button" class="js-wish {{ in_array($item['id'], $wishedIds) ? 'on' : '' }}"
+                                            data-product="{{ $item['id'] }}" aria-label="Add to wishlist">
+                                            <svg viewBox="0 0 24 24">
+                                                <path
+                                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="ct-cimg">
+                                    @if ($item['image'])<img src="{{ $item['image'] }}" alt="" loading="lazy">@endif
+                                </div>
+
+                                <span class="ct-cname notranslate" translate="no">{{ $item['name'] }}</span>
+
+                                <div class="ct-cprice">
+                                    <b>{{ $money($item['price']) }}</b>
+                                    @if ($item['onSale'])<s>{{ $money($item['regular']) }}</s>@endif
+                                </div>
+
+                                <div class="ct-stars">
+                                    @for ($i = 1; $i <= 5; $i++)
+                                        <svg class="{{ $i <= round($item['rating']) ? 'on' : '' }}" viewBox="0 0 24 24">
+                                            <polygon
+                                                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                                        </svg>
+                                    @endfor
+                                    <span>({{ $item['reviews'] }})</span>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+        </div>
+
+        <div class="ct-toast" id="ct-toast"></div>
+
+        @php
+            $trkItems = collect($lines)->map(fn($l) => [
+                'id' => $l['product_id'],
+                'name' => $l['name'],
+                'price' => $l['price'],
+                'qty' => $l['quantity'],
+                'brand' => collect([$l['brand'] ?? '', filled($l['sold_by'] ?? '') ? 'Sold by: ' . $l['sold_by'] : ''])->filter()->implode(' | '),
+            ])->values();
+        @endphp
+        @if ($trkItems->isNotEmpty())
+            <script>
+                if (window.trk) { trk.viewCart(@json($trkItems)); }
+            </script>
         @endif
-    </div>
-
-    <div class="ct-toast" id="ct-toast"></div>
-
-    @php
-        $trkItems = collect($lines)->map(fn($l) => [
-            'id' => $l['product_id'],
-            'name' => $l['name'],
-            'price' => $l['price'],
-            'qty' => $l['quantity'],
-            'brand' => collect([$l['brand'] ?? '', filled($l['sold_by'] ?? '') ? 'Sold by: ' . $l['sold_by'] : ''])->filter()->implode(' | '),
-        ])->values();
-    @endphp
-    @if ($trkItems->isNotEmpty())
         <script>
-            if (window.trk) { trk.viewCart(@json($trkItems)); }
-        </script>
-    @endif
-    <script>
-        (function () {
-            var CSRF = '{{ csrf_token() }}';
-            var BASE = '{{ url('/cart') }}';
-            var toast = document.getElementById('ct-toast'), timer;
+            (function () {
+                var CSRF = '{{ csrf_token() }}';
+                var BASE = '{{ url('/cart') }}';
+                var toast = document.getElementById('ct-toast'), timer;
 
-            window.ctToast = function (msg) {
-                toast.textContent = msg;
-                toast.classList.add('show');
-                clearTimeout(timer);
-                timer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
-            };
+                window.ctToast = function (msg) {
+                    toast.textContent = msg;
+                    toast.classList.add('show');
+                    clearTimeout(timer);
+                    timer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+                };
 
-            function send(url, method, body) {
-                return fetch(url, {
-                    method: method,
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
-                    body: body ? JSON.stringify(body) : undefined
-                }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); });
-            }
+                function send(url, method, body) {
+                    return fetch(url, {
+                        method: method,
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
+                        body: body ? JSON.stringify(body) : undefined
+                    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); });
+                }
 
-            function hardReload() { window.location.reload(); }
-            function reload() { refresh(); }
+                function hardReload() { window.location.reload(); }
+                function reload() { refresh(); }
 
-            /* Re-draw the cart area from the server without a page reload */
-            function refresh() {
-                return fetch(window.location.href, { headers: { 'Accept': 'text/html' }, credentials: 'same-origin' })
-                    .then(function (r) { return r.text(); })
-                    .then(function (html) {
-                        var doc = new DOMParser().parseFromString(html, 'text/html');
-                        var fresh = doc.querySelector('.ct-wrap');
-                        var cur = document.querySelector('.ct-wrap');
-                        if (!fresh || !cur) { hardReload(); return; }
+                /* Re-draw the cart area from the server without a page reload */
+                function refresh() {
+                    return fetch(window.location.href, { headers: { 'Accept': 'text/html' }, credentials: 'same-origin' })
+                        .then(function (r) { return r.text(); })
+                        .then(function (html) {
+                            var doc = new DOMParser().parseFromString(html, 'text/html');
+                            var fresh = doc.querySelector('.ct-wrap');
+                            var cur = document.querySelector('.ct-wrap');
+                            if (!fresh || !cur) { hardReload(); return; }
 
-                        cur.innerHTML = fresh.innerHTML;
+                            cur.innerHTML = fresh.innerHTML;
 
-                        // header cart count (everything except the compare badge)
-                        var a = document.querySelectorAll('.sx-badge:not([data-compare-count])');
-                        var b = doc.querySelectorAll('.sx-badge:not([data-compare-count])');
-                        a.forEach(function (el, i) {
-                            if (!b[i]) return;
-                            el.textContent = b[i].textContent;
-                            if (b[i].hasAttribute('hidden')) { el.setAttribute('hidden', ''); } else { el.removeAttribute('hidden'); }
+                            // header cart count (everything except the compare badge)
+                            var a = document.querySelectorAll('.sx-badge:not([data-compare-count])');
+                            var b = doc.querySelectorAll('.sx-badge:not([data-compare-count])');
+                            a.forEach(function (el, i) {
+                                if (!b[i]) return;
+                                el.textContent = b[i].textContent;
+                                if (b[i].hasAttribute('hidden')) { el.setAttribute('hidden', ''); } else { el.removeAttribute('hidden'); }
+                            });
+
+                            init();
+                        })
+                        .catch(hardReload);
+                }
+
+                function setQty(row, qty) {
+                    qty = Math.max(1, Math.min(99, parseInt(qty, 10) || 1));
+                    send(BASE + '/' + row.dataset.key, 'PATCH', { quantity: qty }).then(function (res) {
+                        if (res.ok) { reload(); } else { ctToast('Could not update quantity'); }
+                    });
+                }
+
+                function savePoints(value) {
+                    send('{{ route('cart.points') }}', 'POST', { points: value }).then(function (res) {
+                        if (res.j && res.j.login) { window.location.href = res.j.login; return; }
+                        if (res.ok) { reload(); } else { ctToast(res.j.message || 'Could not apply points'); }
+                    });
+                }
+
+                function init() {
+                    document.querySelectorAll('.ct-row').forEach(function (row) {
+                        var input = row.querySelector('.js-qty');
+
+                        row.querySelector('.js-minus').addEventListener('click', function () { setQty(row, (parseInt(input.value, 10) || 1) - 1); });
+                        row.querySelector('.js-plus').addEventListener('click', function () { setQty(row, (parseInt(input.value, 10) || 1) + 1); });
+                        input.addEventListener('change', function () { setQty(row, input.value); });
+
+                        row.querySelector('.js-remove').addEventListener('click', function () {
+                            if (row.dataset.busy) return;
+                            row.dataset.busy = '1';
+                            row.style.opacity = '.5';
+
+                            send(BASE + '/' + row.dataset.key, 'DELETE').then(function (res) {
+                                if (!res.ok) {
+                                    row.style.opacity = '';
+                                    delete row.dataset.busy;
+                                    ctToast('Could not remove the item');
+                                    return;
+                                }
+                                if (window.trk) {
+                                    trk.removeFromCart([{
+                                        id: row.dataset.pid, name: row.dataset.name,
+                                        price: row.dataset.price, qty: row.dataset.qty,
+                                        brand: row.dataset.brand || ''
+                                    }]);
+                                }
+                                ctToast('Item removed from cart');
+                                refresh();
+                            });
                         });
 
-                        init();
-                    })
-                    .catch(hardReload);
-            }
+                        var sel = row.querySelector('.js-install');
+                        if (sel) {
+                            sel.addEventListener('change', function () {
+                                send(BASE + '/' + row.dataset.key + '/installation', 'PATCH', { installation_id: sel.value ? parseInt(sel.value, 10) : null }).then(reload);
+                            });
+                        }
+                    });
 
-            function setQty(row, qty) {
-                qty = Math.max(1, Math.min(99, parseInt(qty, 10) || 1));
-                send(BASE + '/' + row.dataset.key, 'PATCH', { quantity: qty }).then(function (res) {
-                    if (res.ok) { reload(); } else { ctToast('Could not update quantity'); }
-                });
-            }
+                    document.querySelectorAll('.js-offer-add').forEach(function (btn) {
+                        btn.addEventListener('click', function () {
+                            send(BASE + '/add', 'POST', {
+                                product_id: parseInt(btn.dataset.product, 10),
+                                variation_id: parseInt(btn.dataset.variation, 10) || null,
+                                quantity: 1
+                            }).then(function (res) {
+                                if (res.j && res.j.login) { window.location.href = res.j.login; return; }
+                                if (res.ok) {
+                                    if (window.trk) {
+                                        trk.addToCart([{ id: btn.dataset.product, name: btn.dataset.name || '', price: btn.dataset.price, qty: 1 }]);
+                                    }
+                                    setTimeout(reload, 300);
+                                } else { ctToast(res.j.message || 'Could not add to cart'); }
+                            });
+                        });
+                    });
 
-            function savePoints(value) {
-                send('{{ route('cart.points') }}', 'POST', { points: value }).then(function (res) {
-                    if (res.j && res.j.login) { window.location.href = res.j.login; return; }
-                    if (res.ok) { reload(); } else { ctToast(res.j.message || 'Could not apply points'); }
-                });
-            }
+                    document.querySelectorAll('.js-wish').forEach(function (btn) {
+                        btn.addEventListener('click', function () {
+                            send('{{ route('wishlist.toggle') }}', 'POST', { product_id: parseInt(btn.dataset.product, 10) }).then(function (res) {
+                                if (res.j && res.j.login) { window.location.href = res.j.login; return; }
+                                if (!res.ok) { ctToast(res.j.message || 'Could not update wishlist'); return; }
 
-            function init() {
-                document.querySelectorAll('.ct-row').forEach(function (row) {
-                    var input = row.querySelector('.js-qty');
+                                btn.classList.toggle('on', !!res.j.wished);
+                                ctToast(res.j.message);
+                            });
+                        });
+                    });
 
-                    row.querySelector('.js-minus').addEventListener('click', function () { setQty(row, (parseInt(input.value, 10) || 1) - 1); });
-                    row.querySelector('.js-plus').addEventListener('click', function () { setQty(row, (parseInt(input.value, 10) || 1) + 1); });
-                    input.addEventListener('change', function () { setQty(row, input.value); });
-
-                    row.querySelector('.js-remove').addEventListener('click', function () {
-                        if (row.dataset.busy) return;
-                        row.dataset.busy = '1';
-                        row.style.opacity = '.5';
-
-                        send(BASE + '/' + row.dataset.key, 'DELETE').then(function (res) {
-                            if (!res.ok) {
-                                row.style.opacity = '';
-                                delete row.dataset.busy;
-                                ctToast('Could not remove the item');
+                    /* ----- discount code ----- */
+                    var codeBtn = document.getElementById('ct-code-btn');
+                    if (codeBtn) {
+                        codeBtn.addEventListener('click', function () {
+                            if (codeBtn.textContent.trim() === 'Remove') {
+                                send('{{ route('cart.coupon.remove') }}', 'DELETE').then(reload);
                                 return;
                             }
-                            if (window.trk) {
-                                trk.removeFromCart([{
-                                    id: row.dataset.pid, name: row.dataset.name,
-                                    price: row.dataset.price, qty: row.dataset.qty,
-                                    brand: row.dataset.brand || ''
-                                }]);
-                            }
-                            ctToast('Item removed from cart');
-                            refresh();
-                        });
-                    });
 
-                    var sel = row.querySelector('.js-install');
-                    if (sel) {
-                        sel.addEventListener('change', function () {
-                            send(BASE + '/' + row.dataset.key + '/installation', 'PATCH', { installation_id: sel.value ? parseInt(sel.value, 10) : null }).then(reload);
+                            var code = document.getElementById('ct-code').value.trim();
+
+                            if (!code) { ctToast('Please enter a discount code'); return; }
+
+                            send('{{ route('cart.coupon.apply') }}', 'POST', { code: code }).then(function (res) {
+                                if (res.j && res.j.login) { window.location.href = res.j.login; return; }
+                                if (res.ok) { reload(); return; }
+
+                                var msg = res.j.message;
+                                if (!msg && res.j.errors) { msg = res.j.errors[Object.keys(res.j.errors)[0]][0]; }
+                                ctToast(msg || 'Could not apply the code');
+                            });
                         });
                     }
-                });
 
-                document.querySelectorAll('.js-offer-add').forEach(function (btn) {
-                    btn.addEventListener('click', function () {
-                        send(BASE + '/add', 'POST', {
-                            product_id: parseInt(btn.dataset.product, 10),
-                            variation_id: parseInt(btn.dataset.variation, 10) || null,
-                            quantity: 1
-                        }).then(function (res) {
-                            if (res.j && res.j.login) { window.location.href = res.j.login; return; }
-                            if (res.ok) {
-                                if (window.trk) {
-                                    trk.addToCart([{ id: btn.dataset.product, name: btn.dataset.name || '', price: btn.dataset.price, qty: 1 }]);
-                                }
-                                setTimeout(reload, 300);
-                            } else { ctToast(res.j.message || 'Could not add to cart'); }
-                        });
-                    });
-                });
+                    /* ----- reward points ----- */
+                    var pApply = document.getElementById('ct-points-apply');
+                    var pRemove = document.getElementById('ct-points-remove');
 
-                document.querySelectorAll('.js-wish').forEach(function (btn) {
-                    btn.addEventListener('click', function () {
-                        send('{{ route('wishlist.toggle') }}', 'POST', { product_id: parseInt(btn.dataset.product, 10) }).then(function (res) {
-                            if (res.j && res.j.login) { window.location.href = res.j.login; return; }
-                            if (!res.ok) { ctToast(res.j.message || 'Could not update wishlist'); return; }
-
-                            btn.classList.toggle('on', !!res.j.wished);
-                            ctToast(res.j.message);
-                        });
-                    });
-                });
-
-                /* ----- discount code ----- */
-                var codeBtn = document.getElementById('ct-code-btn');
-                if (codeBtn) {
-                    codeBtn.addEventListener('click', function () {
-                        if (codeBtn.textContent.trim() === 'Remove') {
-                            send('{{ route('cart.coupon.remove') }}', 'DELETE').then(reload);
-                            return;
-                        }
-
-                        var code = document.getElementById('ct-code').value.trim();
-
-                        if (!code) { ctToast('Please enter a discount code'); return; }
-
-                        send('{{ route('cart.coupon.apply') }}', 'POST', { code: code }).then(function (res) {
-                            if (res.j && res.j.login) { window.location.href = res.j.login; return; }
-                            if (res.ok) { reload(); return; }
-
-                            var msg = res.j.message;
-                            if (!msg && res.j.errors) { msg = res.j.errors[Object.keys(res.j.errors)[0]][0]; }
-                            ctToast(msg || 'Could not apply the code');
-                        });
-                    });
+                    if (pApply) {
+                        pApply.addEventListener('click', function () { savePoints(document.getElementById('ct-points').value.trim()); });
+                    }
+                    if (pRemove) {
+                        pRemove.addEventListener('click', function (e) { e.preventDefault(); savePoints(0); });
+                    }
                 }
 
-                /* ----- reward points ----- */
-                var pApply = document.getElementById('ct-points-apply');
-                var pRemove = document.getElementById('ct-points-remove');
-
-                if (pApply) {
-                    pApply.addEventListener('click', function () { savePoints(document.getElementById('ct-points').value.trim()); });
-                }
-                if (pRemove) {
-                    pRemove.addEventListener('click', function (e) { e.preventDefault(); savePoints(0); });
-                }
-            }
-
-            init();
-        })();
-    </script>
+                init();
+            })();
+        </script>
 @endsection

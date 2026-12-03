@@ -180,6 +180,7 @@
     @include('partials.footer')
     @include('partials.live-search')
     @include('partials.chat-widget')
+    @include('partials.auto-translate')
 </body>
 
 </html>

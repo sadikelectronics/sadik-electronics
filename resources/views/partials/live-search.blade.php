@@ -193,7 +193,8 @@
 
                 var box = document.createElement('div');
                 var name = document.createElement('div');
-                name.className = 'ls-name';
+                name.className = 'ls-name notranslate';
+                name.setAttribute('translate', 'no');
                 name.textContent = r.name;
                 box.appendChild(name);
 

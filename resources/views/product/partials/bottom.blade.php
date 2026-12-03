@@ -1,26 +1,26 @@
 @php
-    $hasSide = view()->exists('product.partials.sidebar') && !empty($bundle);
+$hasSide = view()->exists('product.partials.sidebar') && !empty($bundle);
 
-    // Description comes from the rich editor; drop any script/style tags.
-    $descHtml = preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', '', (string) $product->description);
-    $hasDesc = trim(strip_tags($descHtml, '<img><iframe><table><video>')) !== '';
+// Description comes from the rich editor; drop any script/style tags.
+$descHtml = preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', '', (string) $product->description);
+$hasDesc = trim(strip_tags($descHtml, '<img><iframe><table><video>')) !== '';
 
-    // Specification: keep only rows that have a value, drop groups left empty.
-    $specGroups = collect($product->specifications ?? [])
-        ->map(function ($g) {
-            $rows = collect(array_values((array) ($g['rows'] ?? [])))
-                ->concat(array_values((array) ($g['extras'] ?? [])))
-                ->filter(fn($r) => trim((string) ($r['value'] ?? '')) !== '')
-                ->values();
+// Specification: keep only rows that have a value, drop groups left empty.
+$specGroups = collect($product->specifications ?? [])
+    ->map(function ($g) {
+        $rows = collect(array_values((array) ($g['rows'] ?? [])))
+            ->concat(array_values((array) ($g['extras'] ?? [])))
+            ->filter(fn($r) => trim((string) ($r['value'] ?? '')) !== '')
+            ->values();
 
-            return ['name' => $g['group'] ?? '', 'rows' => $rows];
-        })
-        ->filter(fn($g) => $g['rows']->isNotEmpty())
-        ->values();
-    $hasSpec = $specGroups->isNotEmpty();
+        return ['name' => $g['group'] ?? '', 'rows' => $rows];
+    })
+    ->filter(fn($g) => $g['rows']->isNotEmpty())
+    ->values();
+$hasSpec = $specGroups->isNotEmpty();
 
-    $tabCount = ($hasSpec ? 1 : 0) + ($hasDesc ? 1 : 0) + 2;
-    $star = '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>';
+$tabCount = ($hasSpec ? 1 : 0) + ($hasDesc ? 1 : 0) + 2;
+$star = '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>';
 @endphp
 
 <style>
@@ -730,182 +730,180 @@
             <div class="pb-rhead">
                 <div>
                     <h2>Reviews ({{ $reviewCount }})</h2>
-                    <p>Ratings &amp; Reviews of {{ $product->name }}</p>
-                </div>
-
-                @if ($reviewState === 'ok')
-                    <button type="button" class="pb-wr" onclick="pbOpenReview()">Write a Review</button>
-                @elseif ($reviewState === 'guest')
-                    <button type="button" class="pb-wr" id="rv-login">Write a Review</button>
-                @else
-                    <button type="button" class="pb-wr"
-                        onclick="pdToast('{{ $reviewState === 'done' ? 'You have already reviewed this product' : 'You can review this product after your order is delivered' }}')">Write
-                        a Review</button>
-                @endif
-            </div>
-
-            @if ($reviewCount > 0)
-                <div class="pb-sum">
-                    <div class="pb-avg">
-                        <b>{{ number_format($avgRating, 1) }}<small>/5</small></b>
-                        <div class="pb-st">
-                            @for ($i = 1; $i <= 5; $i++)
-                                <svg class="{{ $i <= round($avgRating) ? 'on' : '' }}" viewBox="0 0 24 24">{!! $star !!}</svg>
-                            @endfor
-                        </div>
-                        <span class="note">{{ $positive }}% positive</span>
+                    <p>Ratings &amp; Reviews of <span class="notranslate" translate="no">{{ $product->name }}</span></p>
                     </div>
-
-                    <div class="pb-bars">
-                        @foreach ($ratingCounts as $stars => $count)
-                            <div class="pb-bar">
+                    
+                    @if ($reviewState === 'ok')
+                        <button type="button" class="pb-wr" onclick="pbOpenReview()">Write a Review</button>
+                    @elseif ($reviewState === 'guest')
+                        <button type="button" class="pb-wr" id="rv-login">Write a Review</button>
+                    @else
+                        <button type="button" class="pb-wr"
+                            onclick="pdToast('{{ $reviewState === 'done' ? 'You have already reviewed this product' : 'You can review this product after your order is delivered' }}')">Write
+                            a Review</button>
+                    @endif
+                    </div>
+                    
+                    @if ($reviewCount > 0)
+                        <div class="pb-sum">
+                            <div class="pb-avg">
+                                <b>{{ number_format($avgRating, 1) }}<small>/5</small></b>
                                 <div class="pb-st">
                                     @for ($i = 1; $i <= 5; $i++)
-                                        <svg class="{{ $i <= $stars ? 'on' : '' }}" viewBox="0 0 24 24">{!! $star !!}</svg>
+                                        <svg class="{{ $i <= round($avgRating) ? 'on' : '' }}" viewBox="0 0 24 24">{!! $star !!}</svg>
                                     @endfor
                                 </div>
-                                <div class="pb-track">
-                                    <div class="pb-fill"
-                                        style="width: {{ $reviewCount ? round($count / $reviewCount * 100) : 0 }}%"></div>
-                                </div>
-                                <span class="n">{{ $count }}</span>
+                                <span class="note">{{ $positive }}% positive</span>
                             </div>
-                        @endforeach
-                    </div>
-                </div>
 
-                <div class="pb-rlist">
-                    @foreach ($reviews as $review)
-                        @php
-                            $photos = collect($review->images ?? [])->map(fn($id) => $reviewMedia->get($id))->filter();
-                        @endphp
-                        <article class="pb-rev">
-                            <div class="pb-ava">
-                                <svg viewBox="0 0 24 24">
-                                    <circle cx="12" cy="8" r="4" />
-                                    <path d="M4 21a8 8 0 0 1 16 0" />
-                                </svg>
-                            </div>
-                            <div>
-                                <h3 class="pb-rname">{{ $review->customer_name }}</h3>
-                                <div class="pb-rmeta">
-                                    <span class="pb-st" style="display:flex;gap:2px">
-                                        @for ($i = 1; $i <= 5; $i++)
-                                            <svg class="{{ $i <= $review->rating ? 'on' : '' }}"
-                                                viewBox="0 0 24 24">{!! $star !!}</svg>
-                                        @endfor
-                                    </span>
-                                    <span class="votes">
-                                        <span>
-                                            <svg viewBox="0 0 24 24">
-                                                <path
-                                                    d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" />
-                                            </svg>
-                                            {{ (int) $review->likes }}
-                                        </span>
-                                        <span>
-                                            <svg viewBox="0 0 24 24">
-                                                <path
-                                                    d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17" />
-                                            </svg>
-                                            {{ (int) $review->dislikes }}
-                                        </span>
-                                    </span>
-                                    <span class="date">{{ $review->created_at->format('F j, Y') }}</span>
-                                </div>
-                                <p class="pb-rcomment">{!! nl2br(e($review->comment)) !!}</p>
-
-                                @if ($photos->isNotEmpty())
-                                    <div class="pb-rphotos">
-                                        @foreach ($photos as $photo)
-                                            <a href="{{ $photo->url }}" target="_blank" rel="noopener"><img src="{{ $photo->url }}"
-                                                    alt="" loading="lazy"></a>
-                                        @endforeach
+                            <div class="pb-bars">
+                                @foreach ($ratingCounts as $stars => $count)
+                                    <div class="pb-bar">
+                                        <div class="pb-st">
+                                            @for ($i = 1; $i <= 5; $i++)
+                                                <svg class="{{ $i <= $stars ? 'on' : '' }}" viewBox="0 0 24 24">{!! $star !!}</svg>
+                                            @endfor
+                                        </div>
+                                        <div class="pb-track">
+                                            <div class="pb-fill" style="width: {{ $reviewCount ? round($count / $reviewCount * 100) : 0 }}%"></div>
+                                        </div>
+                                        <span class="n">{{ $count }}</span>
                                     </div>
-                                @endif
+                                @endforeach
                             </div>
-                        </article>
-                    @endforeach
-                </div>
-            @else
-                <div class="pb-empty">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                        <path d="m9 10 2 2 4-4" />
-                    </svg>
-                    <div>This product has no reviews yet. Be the first to write a review.</div>
-                </div>
-            @endif
-        </section>
+                        </div>
 
-        {{-- Questions --}}
-        @include('product.partials.questions')
-    </div>
+                        <div class="pb-rlist">
+                            @foreach ($reviews as $review)
+                                @php
+                                    $photos = collect($review->images ?? [])->map(fn($id) => $reviewMedia->get($id))->filter();
+                                @endphp
+                                <article class="pb-rev">
+                                    <div class="pb-ava">
+                                        <svg viewBox="0 0 24 24">
+                                            <circle cx="12" cy="8" r="4" />
+                                            <path d="M4 21a8 8 0 0 1 16 0" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h3 class="pb-rname">{{ $review->customer_name }}</h3>
+                                        <div class="pb-rmeta">
+                                            <span class="pb-st" style="display:flex;gap:2px">
+                                                @for ($i = 1; $i <= 5; $i++)
+                                                    <svg class="{{ $i <= $review->rating ? 'on' : '' }}" viewBox="0 0 24 24">{!! $star !!}</svg>
+                                                @endfor
+                                            </span>
+                                            <span class="votes">
+                                                <span>
+                                                    <svg viewBox="0 0 24 24">
+                                                        <path
+                                                            d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" />
+                                                    </svg>
+                                                    {{ (int) $review->likes }}
+                                                </span>
+                                                <span>
+                                                    <svg viewBox="0 0 24 24">
+                                                        <path
+                                                            d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17" />
+                                                    </svg>
+                                                    {{ (int) $review->dislikes }}
+                                                </span>
+                                            </span>
+                                            <span class="date">{{ $review->created_at->format('F j, Y') }}</span>
+                                        </div>
+                                        <p class="pb-rcomment">{!! nl2br(e($review->comment)) !!}</p>
 
-    @if ($hasSide)
-        @include('product.partials.sidebar')
-    @endif
-</div>
+                                        @if ($photos->isNotEmpty())
+                                            <div class="pb-rphotos">
+                                                @foreach ($photos as $photo)
+                                                    <a href="{{ $photo->url }}" target="_blank" rel="noopener"><img src="{{ $photo->url }}" alt=""
+                                                            loading="lazy"></a>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    </div>
+                                </article>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="pb-empty">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                                <path d="m9 10 2 2 4-4" />
+                            </svg>
+                            <div>This product has no reviews yet. Be the first to write a review.</div>
+                        </div>
+                    @endif
+                    </section>
+                    
+                    {{-- Questions --}}
+                    @include('product.partials.questions')
+                    </div>
+                    
+                    @if ($hasSide)
+                        @include('product.partials.sidebar')
+                    @endif
+                    </div>
+                    
+                    @if ($reviewState === 'ok')
+                        @include('product.partials.review-modal')
+                    @endif
+                    
+                    @if ($reviewState === 'guest')
+                        <script>
+                            // Guests: remember this page, then go to login. After login they come back to the Reviews section.
+                            document.getElementById('rv-login').addEventListener('click', function () {
+                                fetch('{{ route('product-question.store') }}', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                                    body: JSON.stringify({ product_id: {{ $product->id }}, anchor: 'reviews' })
+                                })
+                                    .then(function (r) { return r.json(); })
+                                    .then(function (j) { window.location.href = (j && j.login) ? j.login : '{{ route('login') }}'; })
+                                    .catch(function () { window.location.href = '{{ route('login') }}'; });
+                            });
+                        </script>
+                    @endif
+                    
+                    <script>
+                        (function () {
+                            var header = document.querySelector('.sx-header');
+                            var bar = document.getElementById('pb-tabs');
+                            var tabs = bar ? bar.querySelectorAll('button') : [];
 
-@if ($reviewState === 'ok')
-    @include('product.partials.review-modal')
-@endif
+                            // Keep the sticky tab bar right under the sticky site header.
+                            function setVars() {
+                                var root = document.documentElement.style;
+                                root.setProperty('--pd-hdr', (header ? header.offsetHeight : 0) + 'px');
+                                root.setProperty('--pd-tabs', (bar ? bar.offsetHeight : 60) + 'px');
+                            }
+                            setVars();
+                            window.addEventListener('resize', setVars);
+                            window.addEventListener('load', setVars);
 
-@if ($reviewState === 'guest')
-    <script>
-        // Guests: remember this page, then go to login. After login they come back to the Reviews section.
-        document.getElementById('rv-login').addEventListener('click', function () {
-            fetch('{{ route('product-question.store') }}', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-                body: JSON.stringify({ product_id: {{ $product->id }}, anchor: 'reviews' })
-            })
-                .then(function (r) { return r.json(); })
-                .then(function (j) { window.location.href = (j && j.login) ? j.login : '{{ route('login') }}'; })
-                .catch(function () { window.location.href = '{{ route('login') }}'; });
-        });
-    </script>
-@endif
+                            tabs.forEach(function (b) {
+                                b.addEventListener('click', function () {
+                                    var el = document.getElementById(b.dataset.target);
+                                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                });
+                            });
 
-<script>
-    (function () {
-        var header = document.querySelector('.sx-header');
-        var bar = document.getElementById('pb-tabs');
-        var tabs = bar ? bar.querySelectorAll('button') : [];
+                            // Highlight the tab of the section currently on screen.
+                            function spy() {
+                                if (!tabs.length) return;
+                                var offset = (header ? header.offsetHeight : 0) + (bar ? bar.offsetHeight : 60) + 40;
+                                var current = tabs[0];
+                                tabs.forEach(function (b) {
+                                    var el = document.getElementById(b.dataset.target);
+                                    if (el && el.getBoundingClientRect().top - offset <= 0) current = b;
+                                });
+                                tabs.forEach(function (b) { b.classList.toggle('on', b === current); });
+                            }
+                            window.addEventListener('scroll', spy, { passive: true });
+                            spy();
 
-        // Keep the sticky tab bar right under the sticky site header.
-        function setVars() {
-            var root = document.documentElement.style;
-            root.setProperty('--pd-hdr', (header ? header.offsetHeight : 0) + 'px');
-            root.setProperty('--pd-tabs', (bar ? bar.offsetHeight : 60) + 'px');
-        }
-        setVars();
-        window.addEventListener('resize', setVars);
-        window.addEventListener('load', setVars);
-
-        tabs.forEach(function (b) {
-            b.addEventListener('click', function () {
-                var el = document.getElementById(b.dataset.target);
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
-        });
-
-        // Highlight the tab of the section currently on screen.
-        function spy() {
-            if (!tabs.length) return;
-            var offset = (header ? header.offsetHeight : 0) + (bar ? bar.offsetHeight : 60) + 40;
-            var current = tabs[0];
-            tabs.forEach(function (b) {
-                var el = document.getElementById(b.dataset.target);
-                if (el && el.getBoundingClientRect().top - offset <= 0) current = b;
-            });
-            tabs.forEach(function (b) { b.classList.toggle('on', b === current); });
-        }
-        window.addEventListener('scroll', spy, { passive: true });
-        spy();
-
-        @if (session('status'))
-            window.addEventListener('load', function () { window.pdToast(@json(session('status'))); });
-        @endif
-    })();
-</script>
+                            @if (session('status'))
+                                window.addEventListener('load', function () { window.pdToast(@json(session('status'))); });
+                            @endif
+                        })();
+                    </script>

@@ -1,6 +1,6 @@
 @php
-    use App\Support\CustomerOrderStatus as S;
-    $status = S::value($order);
+use App\Support\CustomerOrderStatus as S;
+$status = S::value($order);
 @endphp
 
 <div class="order-card">
@@ -20,25 +20,25 @@
                 @if ($image) <img src="{{ $image }}" alt=""> @else {!! $placeholder !!} @endif
             </div>
             <div class="o-info">
-                <h3 class="o-name">{{ $item->product_name }}</h3>
+                <h3 class="o-name notranslate" translate="no">{{ $item->product_name }}</h3>
                 @if ($item->variation_label)
                 <div class="o-var">{{ $item->variation_label }}</div> @endif
                 <div class="o-price">৳{{ number_format((float) $item->unit_price) }}</div>
                 <div class="o-qty">Qty: {{ $item->quantity }}</div>
-            </div>
-            @if (in_array($status, ['delivered', 'cancelled'], true))
-                <div class="o-actions">
-                    <button type="button" class="o-btn dark" disabled title="Coming soon">Buy Again</button>
-                    @if ($status === 'delivered' && $item->product_id)
-                        @if (in_array($item->id, $reviewed, true))
-                            <button type="button" class="o-btn" disabled>Reviewed ✓</button>
-                        @else
-                            <button type="button" class="o-btn write" data-item="{{ $item->id }}" data-name="{{ $item->product_name }}"
-                                onclick="openReview(this.dataset)">Write Review</button>
-                        @endif
-                    @endif
                 </div>
-            @endif
-        </div>
+                @if (in_array($status, ['delivered', 'cancelled'], true))
+                    <div class="o-actions">
+                        <button type="button" class="o-btn dark" disabled title="Coming soon">Buy Again</button>
+                        @if ($status === 'delivered' && $item->product_id)
+                            @if (in_array($item->id, $reviewed, true))
+                                <button type="button" class="o-btn" disabled>Reviewed ✓</button>
+                            @else
+                                <button type="button" class="o-btn write" data-item="{{ $item->id }}" data-name="{{ $item->product_name }}"
+                                    onclick="openReview(this.dataset)">Write Review</button>
+                            @endif
+                        @endif
+                    </div>
+                @endif
+                </div>
     @endforeach
-</div>
+                </div>

@@ -107,7 +107,7 @@
                                     <img src="{{ $c['image'] }}" alt="{{ $c['name'] }}">
                                 @endif
                             </a>
-                            <a class="cp-name" href="{{ $c['url'] }}">{{ $c['name'] }}</a>
+                            <a class="cp-name notranslate" translate="no" href="{{ $c['url'] }}">{{ $c['name'] }}</a>
                             <div class="cp-price">
                                 <b>৳ {{ number_format($c['price']) }}</b>
                                 @if ($c['onSale'])

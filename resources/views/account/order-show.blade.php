@@ -399,34 +399,34 @@
 @endpush
 
 @php
-    use App\Support\CustomerOrderStatus as S;
+use App\Support\CustomerOrderStatus as S;
 
-    $status = S::value($order);
-    $reached = S::step($order);
-    $paid = $order->paidTotal();
-    $due = $order->dueTotal();
-    $ship = $order->shipping ?? [];
+$status = S::value($order);
+$reached = S::step($order);
+$paid = $order->paidTotal();
+$due = $order->dueTotal();
+$ship = $order->shipping ?? [];
 
-    $placeholder = '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>';
+$placeholder = '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>';
 
-    $cart = '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>';
-    $pkgCheck = '<path d="m16 16 2 2 4-4"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" x2="12" y1="22" y2="12"/>';
-    $truck = '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>';
+$cart = '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>';
+$pkgCheck = '<path d="m16 16 2 2 4-4"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" x2="12" y1="22" y2="12"/>';
+$truck = '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>';
 
-    $steps = [
-        ['Order Placed', $cart],
-        ['Authorized', $pkgCheck],
-        ['Processing for Delivery', $truck],
-        ['In Delivery', $truck],
-        ['Delivered', $pkgCheck],
-    ];
+$steps = [
+    ['Order Placed', $cart],
+    ['Authorized', $pkgCheck],
+    ['Processing for Delivery', $truck],
+    ['In Delivery', $truck],
+    ['Delivered', $pkgCheck],
+];
 
-    $addressParts = collect([
-        $ship['address_1'] ?? null,
-        $ship['address_2'] ?? null,
-        $order->shippingArea?->name,
-        $order->shippingCity?->name,
-    ])->filter()->implode(', ');
+$addressParts = collect([
+    $ship['address_1'] ?? null,
+    $ship['address_2'] ?? null,
+    $order->shippingArea?->name,
+    $order->shippingCity?->name,
+])->filter()->implode(', ');
 @endphp
 
 @section('account')
@@ -457,125 +457,125 @@
     <div class="od-sec">
         <h3>Product Details</h3>
         @foreach ($order->items as $item)
-            @php
-                $product = $products->get($item->product_id);
-                $image = $product?->mainImage()?->url;
-            @endphp
-            <div class="p-box">
-                <div class="thumb">
-                    @if ($image) <img src="{{ $image }}" alt=""> @else {!! $placeholder !!} @endif
-                </div>
-                <div>
-                    <h4 class="p-name">{{ $item->product_name }}</h4>
-                    @if ($item->variation_label)
-                    <div class="p-sub">{{ $item->variation_label }}</div> @endif
                     @php
-                        $brandMeta = array_filter([
-                            $product?->brand?->name ? 'Brand: ' . $product->brand->name : null,
-                            filled($product?->brand?->sold_by) ? 'Sold by: ' . trim($product->brand->sold_by) : null,
-                        ]);
+            $product = $products->get($item->product_id);
+            $image = $product?->mainImage()?->url;
                     @endphp
-                    @if (count($brandMeta))
-                        <div class="p-sub" style="color:#111827;font-weight:600">{{ implode('  |  ', $brandMeta) }}</div>
-                    @endif
-                    <div class="p-price">৳{{ number_format((float) $item->unit_price) }}</div>
-                    <div class="p-sub">Qty: {{ $item->quantity }}</div>
-                    @if ($item->installation_name)
-                        <div class="p-sub">{{ $item->installation_name }}: ৳{{ number_format((float) $item->installation_charge) }}
-                            each</div>
-                    @endif
-                </div>
-            </div>
+                    <div class="p-box">
+                        <div class="thumb">
+                            @if ($image) <img src="{{ $image }}" alt=""> @else {!! $placeholder !!} @endif
+                        </div>
+                        <div>
+                            <h4 class="p-name notranslate" translate="no">{{ $item->product_name }}</h4>
+                            @if ($item->variation_label)
+                            <div class="p-sub">{{ $item->variation_label }}</div> @endif
+                            @php
+                                $brandMeta = array_filter([
+                                    $product?->brand?->name ? 'Brand: ' . $product->brand->name : null,
+                                    filled($product?->brand?->sold_by) ? 'Sold by: ' . trim($product->brand->sold_by) : null,
+                                ]);
+                            @endphp
+                            @if (count($brandMeta))
+                                <div class="p-sub" style="color:#111827;font-weight:600">{{ implode('  |  ', $brandMeta) }}</div>
+                            @endif
+                            <div class="p-price">৳{{ number_format((float) $item->unit_price) }}</div>
+                            <div class="p-sub">Qty: {{ $item->quantity }}</div>
+                            @if ($item->installation_name)
+                                <div class="p-sub">{{ $item->installation_name }}: ৳{{ number_format((float) $item->installation_charge) }}
+                                    each</div>
+                            @endif
+                            </div>
+                            </div>
         @endforeach
-    </div>
+                    </div>
 
-    <div class="od-sec">
-        <div class="sum-head">
-            <h3>Order Summary</h3>
-            <h3>Order Total</h3>
-        </div>
+                    <div class="od-sec">
+                        <div class="sum-head">
+                            <h3>Order Summary</h3>
+                            <h3>Order Total</h3>
+                        </div>
 
-        <div class="sum-row"><span>Subtotal({{ $order->items->sum('quantity') }})</span><span>৳
-                {{ number_format((float) $order->subtotal) }}</span></div>
-        <div class="sum-row"><span>Shipping</span><span>৳ {{ number_format((float) $order->shipping_total) }}</span></div>
-        @if ((float) $order->installation_total > 0)
-            <div class="sum-row"><span>Installation</span><span>৳ {{ number_format((float) $order->installation_total) }}</span>
-            </div>
-        @endif
-        @if ((float) $order->extra_charge > 0)
-            <div class="sum-row"><span>Extra charge</span><span>৳ {{ number_format((float) $order->extra_charge) }}</span></div>
-        @endif
-        @php
-            $couponOff = (float) $order->coupon_discount;
-            $offerOff = (float) $order->checkout_discount;
-            $pointsOff = max(0, (float) $order->discount - $couponOff - $offerOff);
-        @endphp
-        @if ($couponOff > 0)
-            <div class="sum-row"><span>Coupon{{ $order->coupon_code ? ' (' . $order->coupon_code . ')' : '' }}</span><span>− ৳
-                    {{ number_format($couponOff) }}</span></div>
-        @endif
-        @if ($offerOff > 0)
-            <div class="sum-row"><span>Checkout Discount</span><span>− ৳ {{ number_format($offerOff) }}</span></div>
-        @endif
-        @if ($pointsOff > 0)
-            <div class="sum-row"><span>Points Discount</span><span>− ৳ {{ number_format($pointsOff) }}</span></div>
-        @endif
+                        <div class="sum-row"><span>Subtotal({{ $order->items->sum('quantity') }})</span><span>৳
+                                {{ number_format((float) $order->subtotal) }}</span></div>
+                        <div class="sum-row"><span>Shipping</span><span>৳ {{ number_format((float) $order->shipping_total) }}</span></div>
+                        @if ((float) $order->installation_total > 0)
+                            <div class="sum-row"><span>Installation</span><span>৳ {{ number_format((float) $order->installation_total) }}</span>
+                            </div>
+                        @endif
+                        @if ((float) $order->extra_charge > 0)
+                            <div class="sum-row"><span>Extra charge</span><span>৳ {{ number_format((float) $order->extra_charge) }}</span></div>
+                        @endif
+                        @php
+                            $couponOff = (float) $order->coupon_discount;
+                            $offerOff = (float) $order->checkout_discount;
+                            $pointsOff = max(0, (float) $order->discount - $couponOff - $offerOff);
+                        @endphp
+                        @if ($couponOff > 0)
+                            <div class="sum-row"><span>Coupon{{ $order->coupon_code ? ' (' . $order->coupon_code . ')' : '' }}</span><span>− ৳
+                                    {{ number_format($couponOff) }}</span></div>
+                        @endif
+                        @if ($offerOff > 0)
+                            <div class="sum-row"><span>Checkout Discount</span><span>− ৳ {{ number_format($offerOff) }}</span></div>
+                        @endif
+                        @if ($pointsOff > 0)
+                            <div class="sum-row"><span>Points Discount</span><span>− ৳ {{ number_format($pointsOff) }}</span></div>
+                        @endif
 
-        <div class="sum-total"><span>Grand Total</span><span>৳ {{ number_format((float) $order->total) }}</span></div>
+                        <div class="sum-total"><span>Grand Total</span><span>৳ {{ number_format((float) $order->total) }}</span></div>
 
-        @if ($status === 'delivered' && $rewardPoints > 0)
-            <div class="reward">🎁 You earned {{ number_format($rewardPoints) }} reward points on this order.</div>
-        @elseif (!in_array($status, ['delivered', 'cancelled'], true) && $rewardPoints > 0)
-            <div class="reward">🎁 You will earn {{ number_format($rewardPoints) }} reward points once this order is delivered.
-            </div>
-        @endif
-    </div>
+                        @if ($status === 'delivered' && $rewardPoints > 0)
+                            <div class="reward">🎁 You earned {{ number_format($rewardPoints) }} reward points on this order.</div>
+                        @elseif (!in_array($status, ['delivered', 'cancelled'], true) && $rewardPoints > 0)
+                            <div class="reward">🎁 You will earn {{ number_format($rewardPoints) }} reward points once this order is delivered.
+                            </div>
+                        @endif
+                    </div>
 
-    <div class="od-sec">
-        <h3>Payment Information</h3>
-        <div class="pay-title">
-            @if ($status === 'cancelled') Cancelled
-            @elseif ($due <= 0) Paid
-            @elseif ($paid > 0) Partially paid
-            @else Payment pending
-            @endif
-        </div>
+                    <div class="od-sec">
+                        <h3>Payment Information</h3>
+                        <div class="pay-title">
+                            @if ($status === 'cancelled') Cancelled
+                            @elseif ($due <= 0) Paid
+                            @elseif ($paid > 0) Partially paid
+                            @else Payment pending
+                            @endif
+                        </div>
 
-        @php
-            $methodNames = ['cod' => 'Cash on Delivery', 'card_on_delivery' => 'Card on Delivery'];
-        @endphp
-        @if ($order->payment_method)
-            <div class="muted" style="margin-bottom:6px">Payment method:
-                <strong style="color:var(--text)">{{ $methodNames[$order->payment_method] ?? $order->payment_method }}</strong>
-            </div>
-        @endif
+                        @php
+                            $methodNames = ['cod' => 'Cash on Delivery', 'card_on_delivery' => 'Card on Delivery'];
+                        @endphp
+                        @if ($order->payment_method)
+                            <div class="muted" style="margin-bottom:6px">Payment method:
+                                <strong style="color:var(--text)">{{ $methodNames[$order->payment_method] ?? $order->payment_method }}</strong>
+                            </div>
+                        @endif
 
-        <div class="muted">
-            @foreach ($order->payments as $payment)
-                Paid ৳{{ number_format((float) $payment->amount) }} via {{ $payment->method?->getLabel() ?? 'Cash' }}<br>
-            @endforeach
-            @if ($status !== 'cancelled' && $due > 0)
-                ৳{{ number_format($due) }} to be paid on delivery
-            @endif
-        </div>
-    </div>
+                        <div class="muted">
+                            @foreach ($order->payments as $payment)
+                                Paid ৳{{ number_format((float) $payment->amount) }} via {{ $payment->method?->getLabel() ?? 'Cash' }}<br>
+                            @endforeach
+                            @if ($status !== 'cancelled' && $due > 0)
+                                ৳{{ number_format($due) }} to be paid on delivery
+                            @endif
+                        </div>
+                    </div>
 
-    <div class="od-sec" style="border-bottom:0">
-        <div class="two">
-            <div>
-                <h3>Delivery Information</h3>
-                <div class="pay-title">{{ $order->delivery_type_name ?: 'Standard delivery' }}</div>
-                @if ($order->delivery_instruction)
-                <div class="muted">Note: {{ $order->delivery_instruction }}</div> @endif
-            </div>
-            <div>
-                <h3>Shipping Address</h3>
-                <div class="muted">
-                    <strong style="color:var(--text)">{{ $ship['name'] ?? '' }}</strong><br>
-                    {{ $addressParts }}<br>
-                    Phone: {{ $ship['phone'] ?? '' }}
-                </div>
-            </div>
-        </div>
-    </div>
+                    <div class="od-sec" style="border-bottom:0">
+                        <div class="two">
+                            <div>
+                                <h3>Delivery Information</h3>
+                                <div class="pay-title">{{ $order->delivery_type_name ?: 'Standard delivery' }}</div>
+                                @if ($order->delivery_instruction)
+                                <div class="muted">Note: {{ $order->delivery_instruction }}</div> @endif
+                            </div>
+                            <div>
+                                <h3>Shipping Address</h3>
+                                <div class="muted">
+                                    <strong style="color:var(--text)">{{ $ship['name'] ?? '' }}</strong><br>
+                                    {{ $addressParts }}<br>
+                                    Phone: {{ $ship['phone'] ?? '' }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 @endsection
