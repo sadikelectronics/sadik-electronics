@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleRedirections;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->prepend(HandleRedirections::class);
         $middleware->append(SecurityHeaders::class);
+        $middleware->web(append: [SetLocale::class]);
 
         $middleware->trustHosts(at: [
             'sadikelectronics.com',

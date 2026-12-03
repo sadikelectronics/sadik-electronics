@@ -160,6 +160,13 @@ Route::domain(config('sadik.frontend_domain'))->group(function () {
         ]);
     })->middleware('signed')->where('code', '[A-Za-z0-9]+')->name('invoice.public');
 
+    // Language switch (English / Bangla). Remembered in a cookie for a year.
+    Route::get('/lang/{locale}', function (string $locale) {
+        abort_unless(in_array($locale, ['en', 'bn'], true), 404);
+
+        return redirect(url()->previous())->withCookie(cookie('lang', $locale, 60 * 24 * 365));
+    })->name('lang.switch');
+
     // Any other Custom Page (about-us, faq, refund-policy ...).
     // KEEP THIS LAST: add every new storefront route above it.
     Route::get('/{slug}', [PageController::class, 'show'])

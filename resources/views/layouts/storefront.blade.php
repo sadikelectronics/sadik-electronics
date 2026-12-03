@@ -11,6 +11,15 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
         rel="stylesheet">
+    @if (app()->getLocale() === 'bn')
+        <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <style>
+            html[lang="bn"] body,
+            html[lang="bn"] body :where(h1, h2, h3, h4, p, a, span, div, li, td, th, label, button, input, select, textarea) {
+                font-family: 'Hind Siliguri', Inter, system-ui, sans-serif !important;
+            }
+        </style>
+    @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 

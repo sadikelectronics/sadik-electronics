@@ -1,37 +1,37 @@
 @php
-    $customer = Auth::guard('customer')->user();
-    $logo = $site->logoUrl();
-    $cartUrl = Route::has('cart.index') ? route('cart.index') : '#';
-    $cartCount = $customer ? (int) app(\App\Services\CartService::class)->count() : 0;
+$customer = Auth::guard('customer')->user();
+$logo = $site->logoUrl();
+$cartUrl = Route::has('cart.index') ? route('cart.index') : '#';
+$cartCount = $customer ? (int) app(\App\Services\CartService::class)->count() : 0;
 
-    // Keep only items that have a label; clean children recursively (max 3 levels).
-    $clean = function ($items) use (&$clean) {
-        return collect($items ?? [])
-            ->filter(fn($i) => !empty($i['label']))
-            ->map(function ($i) use (&$clean) {
-                $i['children'] = $clean($i['children'] ?? [])->all();
-                return $i;
-            })
-            ->values();
-    };
-    $menu = $clean($site->header_menu);
+// Keep only items that have a label; clean children recursively (max 3 levels).
+$clean = function ($items) use (&$clean) {
+    return collect($items ?? [])
+        ->filter(fn($i) => !empty($i['label']))
+        ->map(function ($i) use (&$clean) {
+            $i['children'] = $clean($i['children'] ?? [])->all();
+            return $i;
+        })
+        ->values();
+};
+$menu = $clean($site->header_menu);
 
-    $current = rtrim(url()->current(), '/');
-    $isOn = function ($item) use (&$isOn, $current) {
-        if (!empty($item['url']) && rtrim(url($item['url']), '/') === $current) {
+$current = rtrim(url()->current(), '/');
+$isOn = function ($item) use (&$isOn, $current) {
+    if (!empty($item['url']) && rtrim(url($item['url']), '/') === $current) {
+        return true;
+    }
+    foreach ($item['children'] ?? [] as $child) {
+        if ($isOn($child)) {
             return true;
         }
-        foreach ($item['children'] ?? [] as $child) {
-            if ($isOn($child)) {
-                return true;
-            }
-        }
-        return false;
-    };
-    $href = fn($item) => !empty($item['url']) ? url($item['url']) : '#';
-    $caret = '<svg class="car" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
-    $chev = '<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';
-    $logoHeight = (int) ($site->logo_height ?: 44);
+    }
+    return false;
+};
+$href = fn($item) => !empty($item['url']) ? url($item['url']) : '#';
+$caret = '<svg class="car" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+$chev = '<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';
+$logoHeight = (int) ($site->logo_height ?: 44);
 @endphp
 
 <style>
@@ -252,6 +252,32 @@
 
     .sx-badge[hidden] {
         display: none;
+    }
+        /* Language switch */
+    .sx-lang {
+        display: flex;
+        border: 1.5px solid var(--border, #D6E3E0);
+        border-radius: 99px;
+        overflow: hidden;
+        font: 600 12.5px Inter, sans-serif;
+        flex-shrink: 0;
+    }
+
+    .sx-lang a {
+        padding: 6px 11px;
+        color: var(--muted, #6B7280);
+        text-decoration: none;
+    }
+
+    .sx-lang a.on {
+        background: var(--primary, #0F766E);
+        color: #fff;
+    }
+
+    @media (max-width: 900px) {
+        .sx-lang a {
+            padding: 6px 8px;
+        }
     }
 
     /* Nested menu */
