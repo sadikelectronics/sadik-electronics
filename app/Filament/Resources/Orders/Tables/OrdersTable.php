@@ -3,14 +3,18 @@
 namespace App\Filament\Resources\Orders\Tables;
 
 use App\Enums\OrderStatus;
+use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Order;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ViewField;
+use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -192,6 +196,79 @@ class OrdersTable
                         ->deselectRecordsAfterCompletion()
                         ->action(function (Collection $records, $livewire) {
                             $livewire->redirect(url('/orders-invoices?ids='.$records->pluck('id')->implode(',')));
+                        }),
+
+                    BulkAction::make('updateStatus')
+                        ->label('Update status')
+                        ->icon(Heroicon::OutlinedArrowPath)
+                        ->visible(fn (): bool => OrderResource::canEdit(new Order))
+                        ->modalHeading('Update status of the selected orders')
+                        ->modalDescription('Customers get the same status emails as when you change one order.')
+                        ->deselectRecordsAfterCompletion()
+                        ->schema([
+                            Select::make('status')
+                                ->label('New status')
+                                ->options(OrderStatus::class)
+                                ->required(),
+
+                            Select::make('assigned_to')
+                                ->label('Assign to (optional)')
+                                ->placeholder('Keep current')
+                                ->options(fn () => User::salesExecutiveOptions(null)),
+
+                            Textarea::make('note')
+                                ->label('Note (optional)')
+                                ->rows(2),
+                        ])
+                        ->action(function (Collection $records, array $data): void {
+                            $status = $data['status'] instanceof OrderStatus
+                                ? $data['status']
+                                : OrderStatus::from($data['status']);
+
+                            $staffId = filled($data['assigned_to'] ?? null) ? (int) $data['assigned_to'] : null;
+                            $staffName = $staffId ? User::find($staffId)?->name : null;
+                            $changed = 0;
+
+                            foreach ($records as $order) {
+                                $update = [];
+
+                                if ($order->status !== $status) {
+                                    $update['status'] = $status;
+                                }
+
+                                if ($staffId && (int) $order->assigned_to !== $staffId) {
+                                    $update['assigned_to'] = $staffId;
+                                }
+
+                                if ($update === []) {
+                                    continue;
+                                }
+
+                                $order->update($update);
+
+                                if (isset($update['status'])) {
+                                    $order->histories()->create([
+                                        'user_id' => auth()->id(),
+                                        'action' => 'Status updated to '.$status->getLabel(),
+                                        'meta' => ['note' => $data['note'] ?? null, 'bulk' => true],
+                                    ]);
+                                }
+
+                                if (isset($update['assigned_to'])) {
+                                    $order->histories()->create([
+                                        'user_id' => auth()->id(),
+                                        'action' => 'Assigned to '.$staffName,
+                                        'meta' => ['bulk' => true],
+                                    ]);
+                                }
+
+                                $changed++;
+                            }
+
+                            Notification::make()
+                                ->title("{$changed} of {$records->count()} orders updated")
+                                ->success()
+                                ->send();
                         }),
                 ]),
             ]);
