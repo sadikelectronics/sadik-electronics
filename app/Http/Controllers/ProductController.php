@@ -184,9 +184,8 @@ class ProductController extends Controller
 
         session(['recent_products' => collect([$product->id])->merge($recentIds)->unique()->take(12)->values()->all()]);
 
-        $related = $this->relatedProducts($product);
         $recent = $this->recentProducts($recentIds);
-        $cardMedia = $this->cardMedia($related->merge($recent));
+        $cardMedia = $this->cardMedia($recent);
 
         return view('product.show', [
             'product' => $product,
@@ -217,7 +216,6 @@ class ProductController extends Controller
             'banner' => $site->mediaUrl($site->product_banner),
             'bannerLink' => $site->product_banner_link,
             'emiBanks' => $emiBanks,
-            'related' => $related,
             'recent' => $recent,
             'cardMedia' => $cardMedia,
         ]);

@@ -1,4 +1,4 @@
-@if ($related->isNotEmpty() || $recent->isNotEmpty())
+@if ($recent->isNotEmpty())
     @include('partials.listing-styles')
 
     <style>
@@ -38,18 +38,14 @@
         }
     </style>
 
-    @foreach ([['title' => 'Related products', 'items' => $related], ['title' => 'Recently viewed', 'items' => $recent]] as $block)
-        @if ($block['items']->isNotEmpty())
-            <section class="mp">
-                <h2>{{ $block['title'] }}</h2>
-                <div class="mp-grid">
-                    @foreach ($block['items'] as $p)
-                        @include('partials.product-card', ['p' => $p, 'media' => $cardMedia, 'wishedIds' => $wishedIds ?? []])
-                    @endforeach
-                </div>
+    <section class="mp">
+        <h2>Recently viewed</h2>
+        <div class="mp-grid">
+            @foreach ($recent as $p)
+                @include('partials.product-card', ['p' => $p, 'media' => $cardMedia, 'wishedIds' => $wishedIds ?? []])
+            @endforeach
+            </div>
             </section>
-        @endif
-    @endforeach
 
     @include('partials.listing-scripts')
 @endif
