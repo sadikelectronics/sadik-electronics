@@ -13,6 +13,7 @@ use App\Models\RewardSetting;
 use App\Models\SiteSetting;
 use App\Support\ImageVariants;
 use Awcodes\Curator\Models\Media;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 
 class ProductController extends Controller
@@ -174,6 +175,19 @@ class ProductController extends Controller
             ->map(fn ($o) => $o + ['name' => $installNames[$o['id']]])
             ->values();
 
+        // ----- More to look at: related products + recently viewed -----
+        // Recently viewed = product ids remembered in the visitor's session (newest first, max 12).
+        $recentIds = collect(session('recent_products', []))
+            ->map(fn ($id) => (int) $id)
+            ->reject(fn ($id) => $id === $product->id)
+            ->values();
+
+        session(['recent_products' => collect([$product->id])->merge($recentIds)->unique()->take(12)->values()->all()]);
+
+        $related = $this->relatedProducts($product);
+        $recent = $this->recentProducts($recentIds);
+        $cardMedia = $this->cardMedia($related->merge($recent));
+
         return view('product.show', [
             'product' => $product,
             'images' => $images,
@@ -203,6 +217,9 @@ class ProductController extends Controller
             'banner' => $site->mediaUrl($site->product_banner),
             'bannerLink' => $site->product_banner_link,
             'emiBanks' => $emiBanks,
+            'related' => $related,
+            'recent' => $recent,
+            'cardMedia' => $cardMedia,
         ]);
     }
 
@@ -212,6 +229,58 @@ class ProductController extends Controller
      *
      * @return array<int,array>
      */
+
+    /** Up to 8 other published products from the same categories (in stock first, newest first). */
+    private function relatedProducts(Product $product, int $limit = 8): Collection
+    {
+        $categoryIds = $product->categories->pluck('id');
+
+        if ($categoryIds->isEmpty()) {
+            return new Collection;
+        }
+
+        return Product::with(['variations', 'image', 'reviews' => fn ($q) => $q->where('status', 'approved')])
+            ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $categoryIds))
+            ->where('id', '!=', $product->id)
+            ->where('status', '!=', 'draft')
+            ->latest('id')
+            ->limit(24)
+            ->get()
+            ->sortBy(fn ($p) => str_contains(strtolower((string) $p->stock_status), 'out') ? 1 : 0)
+            ->take($limit)
+            ->values();
+    }
+
+    /** The visitor's recently viewed products, newest first. */
+    private function recentProducts($ids, int $limit = 8): Collection
+    {
+        $ids = $ids->take($limit);
+
+        if ($ids->isEmpty()) {
+            return new Collection;
+        }
+
+        return Product::with(['variations', 'image', 'reviews' => fn ($q) => $q->where('status', 'approved')])
+            ->whereIn('id', $ids)
+            ->where('status', '!=', 'draft')
+            ->get()
+            ->sortBy(fn ($p) => $ids->search($p->id))
+            ->values();
+    }
+
+    /** Photos the product card needs (first two of each product), keyed by media id. */
+    private function cardMedia($products)
+    {
+        $ids = $products
+            ->flatMap(fn ($p) => array_slice(is_array($p->gallery) ? $p->gallery : [], 0, 2))
+            ->map(fn ($g) => is_array($g) ? ($g['id'] ?? null) : $g)
+            ->filter(fn ($id) => is_numeric($id))
+            ->unique()
+            ->values();
+
+        return Media::whereIn('id', $ids)->get()->keyBy('id');
+    }
+
     private function frequentlyBought(Product $product, int $limit = 5): array
     {
         // 1. Picked by hand in the admin (shown first)
