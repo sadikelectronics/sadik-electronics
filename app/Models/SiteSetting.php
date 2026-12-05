@@ -37,6 +37,7 @@ class SiteSetting extends Model
             'footer_columns' => 'array',
             'social_links' => 'array',
             'announcement_enabled' => 'boolean',
+            'bangla_enabled' => 'boolean',
         ];
     }
 

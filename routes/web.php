@@ -23,6 +23,7 @@ use App\Http\Controllers\TrackOrderController;
 use App\Http\Controllers\WishlistController;
 use App\Mail\OrderMail;
 use App\Models\Order;
+use App\Models\SiteSetting;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -163,6 +164,7 @@ Route::domain(config('sadik.frontend_domain'))->group(function () {
     // Language switch (English / Bangla). Remembered in a cookie for a year.
     Route::get('/lang/{locale}', function (string $locale) {
         abort_unless(in_array($locale, ['en', 'bn'], true), 404);
+        abort_unless($locale === 'en' || SiteSetting::current()->bangla_enabled, 404);
 
         return redirect(url()->previous())->withCookie(cookie('lang', $locale, 60 * 24 * 365));
     })->name('lang.switch');

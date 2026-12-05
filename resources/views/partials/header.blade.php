@@ -830,13 +830,15 @@ $logoHeight = (int) ($site->logo_height ?: 44);
             </button>
         </form>
 
-                <div class="sx-actions">
-            <div class="sx-lang notranslate" translate="no" role="group" aria-label="Language">
-                <a href="{{ route('lang.switch', ['locale' => 'en']) }}"
-                    class="{{ app()->getLocale() === 'en' ? 'on' : '' }}">EN</a>
-                <a href="{{ route('lang.switch', ['locale' => 'bn']) }}"
-                    class="{{ app()->getLocale() === 'bn' ? 'on' : '' }}">বাং</a>
-            </div>
+        <div class="sx-actions">
+            @if ($site->bangla_enabled)
+                <div class="sx-lang notranslate" translate="no" role="group" aria-label="Language">
+                    <a href="{{ route('lang.switch', ['locale' => 'en']) }}"
+                        class="{{ app()->getLocale() === 'en' ? 'on' : '' }}">EN</a>
+                    <a href="{{ route('lang.switch', ['locale' => 'bn']) }}"
+                        class="{{ app()->getLocale() === 'bn' ? 'on' : '' }}">বাং</a>
+                </div>
+            @endif
 
             <a class="sx-act hide-m" href="{{ Route::has('offers.index') ? route('offers.index') : '#' }}"
                 aria-label="{{ __('Offers') }}">

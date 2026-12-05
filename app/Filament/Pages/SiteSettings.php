@@ -101,6 +101,12 @@ class SiteSettings extends Page
                             Section::make('Search')->schema([
                                 TextInput::make('search_placeholder')->label('Search box placeholder')->maxLength(120),
                             ]),
+                            Section::make('Language')->schema([
+                                Toggle::make('bangla_enabled')
+                                    ->label('Enable Bangla language option')
+                                    ->default(true)
+                                    ->helperText('Shows an EN | বাং switch in the header. Bangla is translated automatically by Google, and product names stay in English. Turn off to hide the switch and show the site in English only.'),
+                            ]),
                             Section::make('Header menu')
                                 ->description('Three levels: menu → sub menu → sub-sub menu. Drag the handle to reorder items inside the same level. Leave the URL empty to make an item a dropdown title only.')
                                 ->schema([
