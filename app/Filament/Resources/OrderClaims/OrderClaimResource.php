@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Filament\Concerns\HasRolePermissions;
 use App\Filament\Resources\OrderClaims\Pages\ManageOrderClaims;
 use App\Models\OrderClaim;
+use App\Services\ClaimMailer;
 use Awcodes\Curator\Models\Media;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -131,6 +132,7 @@ class OrderClaimResource extends Resource
                             'handled_at' => now(),
                         ]);
 
+                        ClaimMailer::customer($record);
                         Notification::make()->title('Approved')->success()->send();
                     }),
 
@@ -147,6 +149,7 @@ class OrderClaimResource extends Resource
                             'handled_by' => auth()->id(),
                             'handled_at' => now(),
                         ]);
+                        ClaimMailer::customer($record);
 
                         $record->order->histories()->create([
                             'user_id' => auth()->id(),

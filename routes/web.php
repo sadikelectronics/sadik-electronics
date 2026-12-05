@@ -60,7 +60,7 @@ Route::domain(config('sadik.frontend_domain'))->group(function () {
             ->middleware('throttle:5,1')
             ->name('account.orders.cancel');
 
-        Route::post('/account/orders/{code}/claim', [\App\Http\Controllers\CustomerClaimController::class, 'claim'])
+        Route::post('/account/orders/{code}/claim', [CustomerClaimController::class, 'claim'])
             ->middleware('throttle:5,1')
             ->name('account.orders.claim');
 

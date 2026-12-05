@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\OrderClaim;
+use App\Services\ClaimMailer;
 use App\Services\ReviewImages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,17 +50,17 @@ class CustomerClaimController extends Controller
             'images.*.max' => 'Each photo must be under 1 MB.',
         ]);
 
-        if (!$order->canClaim()) {
+        if (! $order->canClaim()) {
             return back()->with('claim_error', 'Claims can only be made on delivered orders.');
         }
 
         $item = $order->items->firstWhere('id', (int) $data['order_item_id']);
 
-        if (!$item) {
+        if (! $item) {
             return back()->withInput()->withErrors(['order_item_id' => 'Please choose a product from this order.'], 'return');
         }
 
-        if (!in_array($data['reason'], self::CLAIM_REASONS[$data['type']], true)) {
+        if (! in_array($data['reason'], self::CLAIM_REASONS[$data['type']], true)) {
             return back()->withInput()->withErrors(['reason' => 'Please choose a reason from the list.'], 'return');
         }
 
@@ -74,7 +75,7 @@ class CustomerClaimController extends Controller
 
         $claim = DB::transaction(function () use ($request, $customer, $order, $item, $data) {
             $mediaIds = collect($request->file('images', []))
-                ->map(fn($file) => ReviewImages::store($file))
+                ->map(fn ($file) => ReviewImages::store($file))
                 ->values()
                 ->all();
 
@@ -91,14 +92,15 @@ class CustomerClaimController extends Controller
 
             $order->histories()->create([
                 'user_id' => null,
-                'action' => $claim->typeLabel() . ' requested by customer',
-                'meta' => ['note' => $item->product_name . ' — ' . $data['reason'], 'claim_id' => $claim->id],
+                'action' => $claim->typeLabel().' requested by customer',
+                'meta' => ['note' => $item->product_name.' — '.$data['reason'], 'claim_id' => $claim->id],
             ]);
 
             return $claim;
         });
+        ClaimMailer::staff($claim);
 
-        return back()->with('claim_status', 'Your ' . strtolower($claim->typeLabel()) . ' was submitted. We will review it and contact you soon.');
+        return back()->with('claim_status', 'Your '.strtolower($claim->typeLabel()).' was submitted. We will review it and contact you soon.');
     }
 
     public function cancel(Request $request, string $code): RedirectResponse
@@ -108,14 +110,14 @@ class CustomerClaimController extends Controller
         $order = $customer->orders()->where('code', $code)->firstOrFail();
 
         $data = $request->validateWithBag('claim', [
-            'reason' => ['required', 'in:' . implode(',', self::CANCEL_REASONS)],
+            'reason' => ['required', 'in:'.implode(',', self::CANCEL_REASONS)],
             'details' => ['nullable', 'string', 'max:1000'],
         ], [
             'reason.required' => 'Please choose a reason.',
             'reason.in' => 'Please choose a reason from the list.',
         ]);
 
-        if (!$order->canRequestCancel()) {
+        if (! $order->canRequestCancel()) {
             return back()->with('claim_error', 'This order can no longer be cancelled online. Please contact us.');
         }
 
@@ -133,6 +135,8 @@ class CustomerClaimController extends Controller
             'action' => 'Cancel requested by customer',
             'meta' => ['note' => $data['reason'], 'claim_id' => $claim->id],
         ]);
+
+        ClaimMailer::staff($claim);
 
         return back()->with('claim_status', 'Your cancel request was sent. We will review it and let you know soon.');
     }
