@@ -7,6 +7,7 @@ use App\Http\Controllers\CompareController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\CustomerAddressController;
 use App\Http\Controllers\CustomerAuthController;
+use App\Http\Controllers\CustomerClaimController;
 use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\CustomerReviewController;
 use App\Http\Controllers\CustomerRewardController;
@@ -54,6 +55,14 @@ Route::domain(config('sadik.frontend_domain'))->group(function () {
 
         Route::get('/account/orders', [CustomerOrderController::class, 'index'])->name('account.orders');
         Route::get('/account/orders/{code}', [CustomerOrderController::class, 'show'])->name('account.orders.show');
+
+        Route::post('/account/orders/{code}/cancel-request', [CustomerClaimController::class, 'cancel'])
+            ->middleware('throttle:5,1')
+            ->name('account.orders.cancel');
+
+        Route::post('/account/orders/{code}/claim', [\App\Http\Controllers\CustomerClaimController::class, 'claim'])
+            ->middleware('throttle:5,1')
+            ->name('account.orders.claim');
 
         Route::get('/account/rewards', [CustomerRewardController::class, 'index'])->name('account.rewards');
 

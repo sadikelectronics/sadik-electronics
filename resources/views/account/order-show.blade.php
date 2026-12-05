@@ -261,6 +261,70 @@
             font-size: 14px;
         }
 
+        /* ---------- Cancel request ---------- */
+        .claim-note {
+            margin: 14px 0 0;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .claim-note.ok {
+            background: #ECFDF5;
+            border: 1px solid #A7F3D0;
+            color: #065F46;
+        }
+
+        .claim-note.warn {
+            background: #FFFBEB;
+            border: 1px solid #FDE68A;
+            color: #92400E;
+        }
+
+        .claim-note.bad {
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            color: #991B1B;
+        }
+
+        .claim-box summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: #DC2626;
+        }
+
+        .claim-box form {
+            margin-top: 12px;
+            display: grid;
+            gap: 8px;
+            max-width: 460px;
+        }
+
+        .claim-box label {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .claim-box select,
+        .claim-box textarea {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        .claim-btn {
+            justify-self: start;
+            background: #DC2626;
+            color: #fff;
+            border: 0;
+            border-radius: 6px;
+            padding: 9px 18px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
         /* ---------- Mobile ---------- */
         @media (max-width: 760px) {
             .back {
@@ -398,7 +462,7 @@
     </style>
 @endpush
 
-@php
+    @php
 use App\Support\CustomerOrderStatus as S;
 
 $status = S::value($order);
@@ -427,155 +491,286 @@ $addressParts = collect([
     $order->shippingArea?->name,
     $order->shippingCity?->name,
 ])->filter()->implode(', ');
-@endphp
 
-@section('account')
-    <a href="{{ route('account.orders') }}" class="back">← Back to My Orders</a>
-    <h2 class="od-title">Order Details</h2>
+$claims = $order->claims()->latest()->get();
+$cancelClaim = $claims->firstWhere('type', 'cancel');
+    @endphp
 
-    <div class="od-top">
-        <div class="no">Order No: <b>{{ $order->code }}</b></div>
-        <div class="od-meta">
-            <span>{{ $order->created_at->timezone('Asia/Dhaka')->format('d F Y') }}</span>
-            <span>{{ $order->created_at->timezone('Asia/Dhaka')->format('h:i A') }}</span>
-            <span class="badge {{ S::tone($order) }}">{{ S::label($order) }}</span>
-        </div>
-    </div>
+    @section('account')
+                        <a href="{{ route('account.orders') }}" class="back">← Back to My Orders</a>
+                        <h2 class="od-title">Order Details</h2>
 
-    <div class="od-sec">
-        <h3>History</h3>
-        <div class="steps">
-            @foreach ($steps as $i => [$label, $icon])
-                <div class="step {{ $reached >= $i + 1 ? 'done' : '' }}">
-                    <div class="ic"><svg viewBox="0 0 24 24">{!! $icon !!}</svg></div>
-                    {{ $label }}
-                </div>
-            @endforeach
-        </div>
-    </div>
+                        <div class="od-top">
+                            <div class="no">Order No: <b>{{ $order->code }}</b></div>
+                            <div class="od-meta">
+                                <span>{{ $order->created_at->timezone('Asia/Dhaka')->format('d F Y') }}</span>
+                                <span>{{ $order->created_at->timezone('Asia/Dhaka')->format('h:i A') }}</span>
+                                <span class="badge {{ S::tone($order) }}">{{ S::label($order) }}</span>
+                            </div>
+                        </div>
 
-    <div class="od-sec">
-        <h3>Product Details</h3>
-        @foreach ($order->items as $item)
-                    @php
+                        <div class="od-sec">
+                            <h3>History</h3>
+                            <div class="steps">
+                                @foreach ($steps as $i => [$label, $icon])
+                                    <div class="step {{ $reached >= $i + 1 ? 'done' : '' }}">
+                                        <div class="ic"><svg viewBox="0 0 24 24">{!! $icon !!}</svg></div>
+                                        {{ $label }}
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        {{-- Cancel request --}}
+                        @if (session('claim_status'))
+                            <div class="claim-note ok">{{ session('claim_status') }}</div>
+                        @endif
+                        @if (session('claim_error'))
+                            <div class="claim-note bad">{{ session('claim_error') }}</div>
+                        @endif
+
+                        @if ($cancelClaim && $cancelClaim->status === 'pending')
+                            <div class="claim-note warn">Cancel request sent on
+                                {{ $cancelClaim->created_at->timezone('Asia/Dhaka')->format('d M Y') }} — waiting for review.
+                            </div>
+                        @elseif ($cancelClaim && $cancelClaim->status === 'rejected' && $status !== 'cancelled')
+                            <div class="claim-note bad">Your cancel request was not approved.
+                                @if ($cancelClaim->admin_note) Reason: {{ $cancelClaim->admin_note }} @endif
+                            </div>
+                        @endif
+
+                        @if ($order->canRequestCancel())
+                            <details class="od-sec claim-box" @if ($errors->claim->any()) open @endif>
+                                <summary>Request to cancel this order</summary>
+                                <form method="POST" action="{{ route('account.orders.cancel', $order->code) }}">
+                                    @csrf
+                                    <label>Reason</label>
+                                    <select name="reason" required>
+                                        <option value="">Choose a reason</option>
+                                        @foreach (\App\Http\Controllers\CustomerClaimController::CANCEL_REASONS as $r)
+                                            <option value="{{ $r }}" @selected(old('reason') === $r)>{{ $r }}</option>
+                                        @endforeach
+                                    </select>
+                                    <label>Details (optional)</label>
+                                    <textarea name="details" rows="3" maxlength="1000">{{ old('details') }}</textarea>
+                                    @if ($errors->claim->any())
+                                        <div class="claim-note bad">{{ $errors->claim->first() }}</div>
+                                    @endif
+                                    <button type="submit" class="claim-btn">Send cancel request</button>
+                                </form>
+                            </details>
+                        @endif
+
+                        {{-- Return / warranty claims --}}
+                        @php
+        $itemClaims = $claims->where('type', '!=', 'cancel');
+                        @endphp
+
+                        @if ($itemClaims->isNotEmpty())
+                            <div class="od-sec">
+                                <h3>Your requests</h3>
+                                @foreach ($itemClaims as $c)
+                                    <div class="claim-note {{ $c->status === 'approved' ? 'ok' : ($c->status === 'rejected' ? 'bad' : 'warn') }}">
+                                        <b>{{ $c->typeLabel() }}</b>
+                                        @if ($c->item)
+                                            — <span class="notranslate" translate="no">{{ $c->item->product_name }}</span>
+                                        @endif
+                                        · {{ $c->statusLabel() }}
+                                        <div style="font-size:13px;margin-top:3px">{{ $c->reason }}</div>
+                                        @if ($c->admin_note)
+                                            <div style="font-size:13px;margin-top:3px"><b>Our reply:</b> {{ $c->admin_note }}</div>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        @if ($order->canClaim())
+                            <details class="od-sec claim-box" @if ($errors->return->any()) open @endif>
+                                <summary style="color:var(--primary)">Return / warranty / wrong item</summary>
+                                <form method="POST" action="{{ route('account.orders.claim', $order->code) }}" enctype="multipart/form-data">
+                                    @csrf
+                                    <label>Product</label>
+                                    <select name="order_item_id" required>
+                                        <option value="">Choose the product</option>
+                                        @foreach ($order->items as $it)
+                                            <option value="{{ $it->id }}" @selected(old('order_item_id') == $it->id)>{{ $it->product_name }}</option>
+                                        @endforeach
+                                    </select>
+
+                                    <label>What do you need?*</label>
+                                    <select name="type" id="claimType" required>
+                                        <option value="">Choose</option>
+                                        <option value="return" @selected(old('type') === 'return')>Return</option>
+                                        <option value="warranty" @selected(old('type') === 'warranty')>Warranty claim</option>
+                                        <option value="wrong_item" @selected(old('type') === 'wrong_item')>Wrong / damaged item</option>
+                                    </select>
+
+                                    <label>Reason*</label>
+                                    <select name="reason" id="claimReason" required data-old="{{ old('reason') }}">
+                                        <option value="">Choose a reason</option>
+                                    </select>
+
+                                    <label>Describe the problem*</label>
+                                    <textarea name="details" rows="4" maxlength="1500" required>{{ old('details') }}</textarea>
+
+                                    <label>Photos* (up to 5, JPG/PNG/WEBP, 1 MB each)</label>
+                                    <input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple>
+
+                                    @if ($errors->return->any())
+                                        <div class="claim-note bad">{{ $errors->return->first() }}</div>
+                                    @endif
+                                    <button type="submit" class="claim-btn" style="background:var(--primary)">Submit request</button>
+                                </form>
+                            </details>
+
+                            <script>
+                                (function () {
+                                    var reasons = @json(\App\Http\Controllers\CustomerClaimController::CLAIM_REASONS);
+                                    var type = document.getElementById('claimType');
+                                    var reason = document.getElementById('claimReason');
+                                    function fill() {
+                                        var old = reason.dataset.old || '';
+                                        reason.innerHTML = '<option value="">Choose a reason</option>';
+                                        (reasons[type.value] || []).forEach(function (r) {
+                                            var o = document.createElement('option');
+                                            o.value = r;
+                                            o.textContent = r;
+                                            if (r === old) o.selected = true;
+                                            reason.appendChild(o);
+                                        });
+                                        reason.dataset.old = '';
+                                    }
+                                    type.addEventListener('change', fill);
+                                    fill();
+                                })();
+                            </script>
+                        @endif
+
+                        <div class="od-sec">
+                            <h3>Product Details</h3>
+                            @foreach ($order->items as $item)
+                                            @php
             $product = $products->get($item->product_id);
             $image = $product?->mainImage()?->url;
-                    @endphp
-                    <div class="p-box">
-                        <div class="thumb">
-                            @if ($image) <img src="{{ $image }}" alt=""> @else {!! $placeholder !!} @endif
-                        </div>
-                        <div>
-                            <h4 class="p-name notranslate" translate="no">{{ $item->product_name }}</h4>
-                            @if ($item->variation_label)
-                            <div class="p-sub">{{ $item->variation_label }}</div> @endif
-                            @php
-                                $brandMeta = array_filter([
-                                    $product?->brand?->name ? 'Brand: ' . $product->brand->name : null,
-                                    filled($product?->brand?->sold_by) ? 'Sold by: ' . trim($product->brand->sold_by) : null,
-                                ]);
-                            @endphp
-                            @if (count($brandMeta))
-                                <div class="p-sub" style="color:#111827;font-weight:600">{{ implode('  |  ', $brandMeta) }}</div>
-                            @endif
-                            <div class="p-price">৳{{ number_format((float) $item->unit_price) }}</div>
-                            <div class="p-sub">Qty: {{ $item->quantity }}</div>
-                            @if ($item->installation_name)
-                                <div class="p-sub">{{ $item->installation_name }}: ৳{{ number_format((float) $item->installation_charge) }}
-                                    each</div>
-                            @endif
-                            </div>
-                            </div>
-        @endforeach
-                    </div>
-
-                    <div class="od-sec">
-                        <div class="sum-head">
-                            <h3>Order Summary</h3>
-                            <h3>Order Total</h3>
-                        </div>
-
-                        <div class="sum-row"><span>Subtotal({{ $order->items->sum('quantity') }})</span><span>৳
-                                {{ number_format((float) $order->subtotal) }}</span></div>
-                        <div class="sum-row"><span>Shipping</span><span>৳ {{ number_format((float) $order->shipping_total) }}</span></div>
-                        @if ((float) $order->installation_total > 0)
-                            <div class="sum-row"><span>Installation</span><span>৳ {{ number_format((float) $order->installation_total) }}</span>
-                            </div>
-                        @endif
-                        @if ((float) $order->extra_charge > 0)
-                            <div class="sum-row"><span>Extra charge</span><span>৳ {{ number_format((float) $order->extra_charge) }}</span></div>
-                        @endif
-                        @php
-                            $couponOff = (float) $order->coupon_discount;
-                            $offerOff = (float) $order->checkout_discount;
-                            $pointsOff = max(0, (float) $order->discount - $couponOff - $offerOff);
-                        @endphp
-                        @if ($couponOff > 0)
-                            <div class="sum-row"><span>Coupon{{ $order->coupon_code ? ' (' . $order->coupon_code . ')' : '' }}</span><span>− ৳
-                                    {{ number_format($couponOff) }}</span></div>
-                        @endif
-                        @if ($offerOff > 0)
-                            <div class="sum-row"><span>Checkout Discount</span><span>− ৳ {{ number_format($offerOff) }}</span></div>
-                        @endif
-                        @if ($pointsOff > 0)
-                            <div class="sum-row"><span>Points Discount</span><span>− ৳ {{ number_format($pointsOff) }}</span></div>
-                        @endif
-
-                        <div class="sum-total"><span>Grand Total</span><span>৳ {{ number_format((float) $order->total) }}</span></div>
-
-                        @if ($status === 'delivered' && $rewardPoints > 0)
-                            <div class="reward">🎁 You earned {{ number_format($rewardPoints) }} reward points on this order.</div>
-                        @elseif (!in_array($status, ['delivered', 'cancelled'], true) && $rewardPoints > 0)
-                            <div class="reward">🎁 You will earn {{ number_format($rewardPoints) }} reward points once this order is delivered.
-                            </div>
-                        @endif
-                    </div>
-
-                    <div class="od-sec">
-                        <h3>Payment Information</h3>
-                        <div class="pay-title">
-                            @if ($status === 'cancelled') Cancelled
-                            @elseif ($due <= 0) Paid
-                            @elseif ($paid > 0) Partially paid
-                            @else Payment pending
-                            @endif
-                        </div>
-
-                        @php
-                            $methodNames = ['cod' => 'Cash on Delivery', 'card_on_delivery' => 'Card on Delivery'];
-                        @endphp
-                        @if ($order->payment_method)
-                            <div class="muted" style="margin-bottom:6px">Payment method:
-                                <strong style="color:var(--text)">{{ $methodNames[$order->payment_method] ?? $order->payment_method }}</strong>
-                            </div>
-                        @endif
-
-                        <div class="muted">
-                            @foreach ($order->payments as $payment)
-                                Paid ৳{{ number_format((float) $payment->amount) }} via {{ $payment->method?->getLabel() ?? 'Cash' }}<br>
+                                            @endphp
+                                            <div class="p-box">
+                                                <div class="thumb">
+                                                    @if ($image) <img src="{{ $image }}" alt=""> @else {!! $placeholder !!} @endif
+                                                </div>
+                                                <div>
+                                                    <h4 class="p-name notranslate" translate="no">{{ $item->product_name }}</h4>
+                                                    @if ($item->variation_label)
+                                                        <div class="p-sub">{{ $item->variation_label }}</div>
+                                                    @endif
+                                                        @php
+            $brandMeta = array_filter([
+                $product?->brand?->name ? 'Brand: ' . $product->brand->name : null,
+                filled($product?->brand?->sold_by) ? 'Sold by: ' . trim($product->brand->sold_by) : null,
+            ]);
+                                                        @endphp
+                                                        @if (count($brandMeta))
+                                                            <div class="p-sub" style="color:#111827;font-weight:600">{{ implode('  |  ', $brandMeta) }}</div>
+                                                        @endif
+                                                        <div class="p-price">৳{{ number_format((float) $item->unit_price) }}</div>
+                                                        <div class="p-sub">Qty: {{ $item->quantity }}</div>
+                                                        @if ($item->installation_name)
+                                                            <div class="p-sub">{{ $item->installation_name }}: ৳{{ number_format((float) $item->installation_charge) }}
+                                                                each</div>
+                                                        @endif
+                                                        </div>
+                                                        </div>
                             @endforeach
-                            @if ($status !== 'cancelled' && $due > 0)
-                                ৳{{ number_format($due) }} to be paid on delivery
-                            @endif
-                        </div>
-                    </div>
+                                            </div>
 
-                    <div class="od-sec" style="border-bottom:0">
-                        <div class="two">
-                            <div>
-                                <h3>Delivery Information</h3>
-                                <div class="pay-title">{{ $order->delivery_type_name ?: 'Standard delivery' }}</div>
-                                @if ($order->delivery_instruction)
-                                <div class="muted">Note: {{ $order->delivery_instruction }}</div> @endif
-                            </div>
-                            <div>
-                                <h3>Shipping Address</h3>
-                                <div class="muted">
-                                    <strong style="color:var(--text)">{{ $ship['name'] ?? '' }}</strong><br>
-                                    {{ $addressParts }}<br>
-                                    Phone: {{ $ship['phone'] ?? '' }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-@endsection
+                                            <div class="od-sec">
+                                                <div class="sum-head">
+                                                    <h3>Order Summary</h3>
+                                                    <h3>Order Total</h3>
+                                                </div>
+
+                                                <div class="sum-row"><span>Subtotal({{ $order->items->sum('quantity') }})</span><span>৳
+                                                        {{ number_format((float) $order->subtotal) }}</span></div>
+                                                <div class="sum-row"><span>Shipping</span><span>৳ {{ number_format((float) $order->shipping_total) }}</span></div>
+                                                @if ((float) $order->installation_total > 0)
+                                                    <div class="sum-row"><span>Installation</span><span>৳ {{ number_format((float) $order->installation_total) }}</span>
+                                                    </div>
+                                                @endif
+                                                @if ((float) $order->extra_charge > 0)
+                                                    <div class="sum-row"><span>Extra charge</span><span>৳ {{ number_format((float) $order->extra_charge) }}</span></div>
+                                                @endif
+                                                @php
+        $couponOff = (float) $order->coupon_discount;
+        $offerOff = (float) $order->checkout_discount;
+        $pointsOff = max(0, (float) $order->discount - $couponOff - $offerOff);
+                                                @endphp
+                                                @if ($couponOff > 0)
+                                                    <div class="sum-row"><span>Coupon{{ $order->coupon_code ? ' (' . $order->coupon_code . ')' : '' }}</span><span>− ৳
+                                                            {{ number_format($couponOff) }}</span></div>
+                                                @endif
+                                                @if ($offerOff > 0)
+                                                    <div class="sum-row"><span>Checkout Discount</span><span>− ৳ {{ number_format($offerOff) }}</span></div>
+                                                @endif
+                                                @if ($pointsOff > 0)
+                                                    <div class="sum-row"><span>Points Discount</span><span>− ৳ {{ number_format($pointsOff) }}</span></div>
+                                                @endif
+
+                                                <div class="sum-total"><span>Grand Total</span><span>৳ {{ number_format((float) $order->total) }}</span></div>
+
+                                                @if ($status === 'delivered' && $rewardPoints > 0)
+                                                    <div class="reward">🎁 You earned {{ number_format($rewardPoints) }} reward points on this order.</div>
+                                                @elseif (!in_array($status, ['delivered', 'cancelled'], true) && $rewardPoints > 0)
+                                                    <div class="reward">🎁 You will earn {{ number_format($rewardPoints) }} reward points once this order is delivered.
+                                                    </div>
+                                                @endif
+                                            </div>
+
+                                            <div class="od-sec">
+                                                <h3>Payment Information</h3>
+                                                <div class="pay-title">
+                                                    @if ($status === 'cancelled') Cancelled
+                                                    @elseif ($due <= 0) Paid
+                                                    @elseif ($paid > 0) Partially paid
+                                                    @else Payment pending
+                                                    @endif
+                                                </div>
+
+                                                @php
+        $methodNames = ['cod' => 'Cash on Delivery', 'card_on_delivery' => 'Card on Delivery'];
+                                                @endphp
+                                                @if ($order->payment_method)
+                                                    <div class="muted" style="margin-bottom:6px">Payment method:
+                                                        <strong style="color:var(--text)">{{ $methodNames[$order->payment_method] ?? $order->payment_method }}</strong>
+                                                    </div>
+                                                @endif
+
+                                                <div class="muted">
+                                                    @foreach ($order->payments as $payment)
+                                                        Paid ৳{{ number_format((float) $payment->amount) }} via {{ $payment->method?->getLabel() ?? 'Cash' }}<br>
+                                                    @endforeach
+                                                    @if ($status !== 'cancelled' && $due > 0)
+                                                        ৳{{ number_format($due) }} to be paid on delivery
+                                                    @endif
+                                                </div>
+                                                </div>
+
+                                                <div class="od-sec" style="border-bottom:0">
+                                                    <div class="two">
+                                                        <div>
+                                                            <h3>Delivery Information</h3>
+                                                            <div class="pay-title">{{ $order->delivery_type_name ?: 'Standard delivery' }}</div>
+                                                            @if ($order->delivery_instruction)
+                                                                <div class="muted">Note: {{ $order->delivery_instruction }}</div>
+                                                            @endif
+                                                        </div>
+                                                        <div>
+                                                            <h3>Shipping Address</h3>
+                                                            <div class="muted">
+                                                                <strong style="color:var(--text)">{{ $ship['name'] ?? '' }}</strong><br>
+                                                                {{ $addressParts }}<br>
+                                                                Phone: {{ $ship['phone'] ?? '' }}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+    @endsection

@@ -21,6 +21,11 @@ class OrderClaimResource extends Resource
 {
     use HasRolePermissions;
 
+    public static function permissionKey(): string
+    {
+        return 'orders';
+    }
+
     protected static ?string $model = OrderClaim::class;
 
     protected static string|BackedEnum|null $navigationIcon = null;
@@ -87,7 +92,7 @@ class OrderClaimResource extends Resource
                     ->label('Approve')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
-                    ->visible(fn (OrderClaim $record) => $record->status === 'pending')
+                    ->visible(fn (OrderClaim $record) => $record->status === 'pending' && static::allowed('edit'))
                     ->requiresConfirmation()
                     ->modalDescription(fn (OrderClaim $record) => $record->type === 'cancel'
                         ? 'This will set the order to Cancelled.'
@@ -133,7 +138,7 @@ class OrderClaimResource extends Resource
                     ->label('Reject')
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
-                    ->visible(fn (OrderClaim $record) => $record->status === 'pending')
+                    ->visible(fn (OrderClaim $record) => $record->status === 'pending' && static::allowed('edit'))
                     ->schema([Textarea::make('admin_note')->label('Reason shown to customer')->rows(3)->required()])
                     ->action(function (OrderClaim $record, array $data) {
                         $record->update([
