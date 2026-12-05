@@ -113,6 +113,28 @@ class Order extends Model
         return $this->hasMany(OrderHistory::class);
     }
 
+    public function claims(): HasMany
+    {
+        return $this->hasMany(OrderClaim::class);
+    }
+
+    /** Customer may ask to cancel only before the parcel leaves us. */
+    public function canRequestCancel(): bool
+    {
+        return in_array($this->status, [
+            OrderStatus::PendingPayment,
+            OrderStatus::Processing,
+            OrderStatus::Confirmed,
+            OrderStatus::ProductShortage,
+            OrderStatus::PreparedForDelivery,
+        ], true) && ! $this->claims()->where('type', 'cancel')->where('status', 'pending')->exists();
+    }
+
+    public function canClaim(): bool
+    {
+        return $this->status === OrderStatus::Delivered;
+    }
+
     public function careBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'care_by');
