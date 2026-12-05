@@ -135,6 +135,17 @@ class Order extends Model
         return $this->status === OrderStatus::Delivered;
     }
 
+    public function canCancelNow(): bool
+    {
+        return in_array($this->status, [
+            OrderStatus::PendingPayment,
+            OrderStatus::Processing,
+            OrderStatus::Confirmed,
+            OrderStatus::ProductShortage,
+            OrderStatus::PreparedForDelivery,
+        ], true);
+    }
+
     public function careBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'care_by');
