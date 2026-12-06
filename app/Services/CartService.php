@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\InstallationOption;
 use App\Models\Product;
 use App\Models\RewardSetting;
+use App\Support\ImageVariants;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -197,9 +198,9 @@ class CartService
             $chosen = collect($options)->firstWhere('id', $line['installation_id']);
             $installCharge = $chosen['charge'] ?? 0;
 
-            $image = $variation?->image?->url
-                ?: ($firstIds[$product->id] ? $media->get($firstIds[$product->id])?->url : null)
-                ?: $product->image?->url;
+            $image = ImageVariants::url($variation?->image, 600)
+                ?: ($firstIds[$product->id] ? ImageVariants::url($media->get($firstIds[$product->id]), 600) : null)
+                ?: ImageVariants::url($product->image, 600);
 
             $lines[] = [
                 'key' => $k,

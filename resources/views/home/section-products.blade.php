@@ -1,6 +1,6 @@
 @php
-    $items = collect($s->product_ids ?? [])->map(fn($id) => $products->get($id))->filter()->values();
-    $all = filled($s->url) ? (preg_match('#^https?://#i', $s->url) ? $s->url : url($s->url)) : null;
+$items = collect($s->product_ids ?? [])->map(fn($id) => $products->get($id))->filter()->values();
+$all = filled($s->url) ? (preg_match('#^https?://#i', $s->url) ? $s->url : url($s->url)) : null;
 @endphp
 
 @if ($items->isNotEmpty())
@@ -8,6 +8,9 @@
         <style>
             .hc-sec {
                 margin-top: 28px;
+                content-visibility: auto;
+                contain-intrinsic-size: auto 500px;
+                overflow-clip-margin: 24px;
             }
 
             .hc-head {
@@ -180,20 +183,20 @@
         </style>
     @endonce
 
-    <section class="hc-sec">
-        <div class="hc-head">
-            <h2 class="hc-title">{{ $s->name }}</h2>
-            @if ($all)
-                <a class="hc-all" href="{{ $all }}">View all <span>→</span></a>
-            @endif
-        </div>
+        <section class="hc-sec">
+            <div class="hc-head">
+                <h2 class="hc-title">{{ $s->name }}</h2>
+                @if ($all)
+                    <a class="hc-all" href="{{ $all }}">View all <span>→</span></a>
+                @endif
+            </div>
 
-        <div class="hc-grid">
-            @foreach ($items as $p)
-                <div class="hc-item">
-                    @include('partials.product-card', ['p' => $p, 'media' => $media, 'wishedIds' => $wishedIds])
-                </div>
-            @endforeach
-        </div>
-    </section>
+            <div class="hc-grid">
+                @foreach ($items as $p)
+                    <div class="hc-item">
+                        @include('partials.product-card', ['p' => $p, 'media' => $media, 'wishedIds' => $wishedIds])
+                    </div>
+                @endforeach
+            </div>
+        </section>
 @endif

@@ -124,7 +124,8 @@
                 });
                 dl('add_payment_info', items, { eco: { payment_type: method || '' } });
             },
-             purchase: function (orderId, items, value, extra) {
+            purchase: function (orderId, items, value, extra) {
+                  if (window.__later && window.__later.flush) { window.__later.flush(); }
                 once('trk_purchase_' + orderId, function () {
                     var v = value != null ? num(value) : total(items);
                     var x = extra || {};

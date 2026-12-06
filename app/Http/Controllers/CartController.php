@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\Review;
 use App\Models\RewardSetting;
 use App\Services\CartService;
+use App\Support\ImageVariants;
 use Awcodes\Curator\Models\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -193,7 +194,7 @@ class CartController extends Controller
                 'variation_id' => $default?->id ?? 0,
                 'name' => $p->name,
                 'url' => route('product.show', $p->slug),
-                'image' => ($firstIds[$p->id] ? $media->get($firstIds[$p->id])?->url : null) ?: $p->image?->url,
+                'image' => ($firstIds[$p->id] ? ImageVariants::url($media->get($firstIds[$p->id]), 600) : null) ?: ImageVariants::url($p->image, 600),
                 'price' => $onSale ? $sale : $regular,
                 'regular' => $regular,
                 'onSale' => $onSale,

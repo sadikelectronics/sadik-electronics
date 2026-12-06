@@ -1,5 +1,5 @@
 @php
-    $items = collect($s->category_ids ?? [])->map(fn($id) => $categories->get($id))->filter()->values();
+$items = collect($s->category_ids ?? [])->map(fn($id) => $categories->get($id))->filter()->values();
 @endphp
 
 @if ($items->isNotEmpty())
@@ -107,7 +107,7 @@
 
         <div class="hc-cats">
             @foreach ($items as $c)
-                @php $logo = $media->get($c->logo_id)?->url; @endphp
+                @php $logo = ($m = $media->get($c->logo_id)) ? \App\Support\Thumb::url($m, 240) : null; @endphp
                 <a class="hc-cat" href="{{ route('category.show', $c->slug) }}">
                     <span class="hc-cat-img">
                         @if ($logo)
@@ -117,6 +117,6 @@
                     <span class="hc-cat-name">{{ $c->name }}</span>
                 </a>
             @endforeach
-        </div>
-    </section>
+                </div>
+                </section>
 @endif
